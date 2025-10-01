@@ -1,0 +1,76 @@
+version: '3.8'
+
+services:
+  neo-core:
+    build: ./neo-core
+    ports:
+      - "8000:8000"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - LOG_LEVEL=INFO
+    volumes:
+      - ./neo-core:/app
+      - ./data:/app/data
+    networks:
+      - neo-network
+    depends_on:
+      - neo-parser
+      - neo-generator
+
+  neo-parser:
+    build: ./neo-parser
+    ports:
+      - "8001:8001"
+    environment:
+      - LOG_LEVEL=INFO
+    volumes:
+      - ./neo-parser:/app
+      - ./data:/app/data
+    networks:
+      - neo-network
+
+  neo-generator:
+    build: ./neo-generator
+    ports:
+      - "8002:8002"
+    environment:
+      - LOG_LEVEL=INFO
+    volumes:
+      - ./neo-generator:/app
+      - ./data:/app/data
+    networks:
+      - neo-network
+    depends_on:
+      - neo-parser
+
+  neo-runner:
+    build: ./neo-runner
+    ports:
+      - "8003:8003"
+    environment:
+      - LOG_LEVEL=INFO
+    volumes:
+      - ./neo-runner:/app
+      - ./data:/app/data
+    networks:
+      - neo-network
+
+  neo-ci:
+    build: ./neo-ci
+    ports:
+      - "8004:8004"
+    environment:
+      - LOG_LEVEL=INFO
+    volumes:
+      - ./neo-ci:/app
+      - ./data:/app/data
+    networks:
+      - neo-network
+
+networks:
+  neo-network:
+    driver: bridge
+
+volumes:
+  neo-data:
+    driver: local

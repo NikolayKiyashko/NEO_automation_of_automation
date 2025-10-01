@@ -1,0 +1,45 @@
+# NEO Framework - Project Configuration Template
+# Copy this file and customize for your project
+
+project:
+  name: "example-project"
+  url: "https://example.com"
+  description: "Example project for NEO Framework"
+
+# Project-specific parsing settings
+parsing:
+  level: "deep"  # Override global setting
+  custom_selectors:
+    - ".custom-button"
+    - "#special-form"
+  exclude_elements:
+    - ".advertisement"
+    - ".cookie-banner"
+
+# Project-specific test settings
+test_generation:
+  stack: "python"  # python, javascript
+  test_types:
+    - "e2e"
+    - "api"
+    - "load"
+  custom_assertions:
+    - "check_page_title"
+    - "verify_navigation"
+
+# Project-specific output settings
+output:
+  base_path: "./tests"
+  custom_structure:
+    e2e: "tests/e2e"
+    api: "tests/api"
+    load: "tests/load"
+    security: "tests/security"
+
+# Project-specific CI/CD settings
+cicd:
+  platform: "github"
+  workflow_file: ".github/workflows/tests.yml"
+  notifications:
+    slack: "#testing"
+    email: "team@example.com"

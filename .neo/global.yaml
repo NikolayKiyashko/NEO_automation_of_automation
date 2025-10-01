@@ -1,0 +1,38 @@
+# NEO Framework - Global Configuration
+# This file contains default settings for all projects
+
+# Default parsing settings
+parsing:
+  level: "medium"  # basic, medium, deep
+  timeout: 30
+  retry_attempts: 3
+  include_javascript: true
+  include_css: true
+
+# Default test generation settings
+test_generation:
+  default_stack: "python"  # python, javascript
+  include_e2e: true
+  include_api: true
+  include_load: false
+  include_security: false
+
+# Default output settings
+output:
+  structure: "hybrid"  # flat, by_type, by_function, hybrid
+  format: "pytest"  # pytest, jest, custom
+  include_page_objects: true
+  include_utilities: true
+
+# Default CI/CD settings
+cicd:
+  default_platform: "github"  # github, gitlab, jenkins
+  include_allure: true
+  include_screenshots: true
+  include_logs: true
+
+# Logging settings
+logging:
+  level: "INFO"
+  format: "json"
+  include_timestamps: true

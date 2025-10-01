@@ -1,0 +1,22 @@
+Sample Test Document
+====================
+
+This is a sample text document for testing the NEO Parser.
+
+Sections:
+1. Introduction
+2. Features
+3. Usage
+4. Conclusion
+
+Features:
+- Text parsing
+- Line counting
+- Header extraction
+- Content analysis
+
+Usage:
+The parser can extract text content, count lines, and identify headers.
+
+Conclusion:
+This is a simple test document to verify parser functionality.

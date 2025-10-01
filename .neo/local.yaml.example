@@ -1,0 +1,36 @@
+# NEO Framework - Local Configuration Template
+# Copy this file to local.yaml and customize with your sensitive data
+# This file should be in .gitignore
+
+# Sensitive credentials
+credentials:
+  test_user: "test@example.com"
+  test_password: "password123"
+  admin_user: "admin@example.com"
+  admin_password: "admin123"
+
+# API keys and tokens
+api_keys:
+  openai_api_key: "sk-your-openai-key"
+  github_token: "ghp_your-github-token"
+  figma_token: "figd_your-figma-token"
+
+# Local environment settings
+environment:
+  debug: true
+  log_level: "DEBUG"
+  data_path: "./data"
+  temp_path: "./temp"
+
+# Network settings
+network:
+  proxy_url: ""  # Optional proxy
+  vpn_required: false
+  custom_headers:
+    User-Agent: "NEO-Framework/1.0"
+
+# Docker settings
+docker:
+  registry: "ghcr.io/your-username"
+  image_tag: "latest"
+  pull_policy: "always"

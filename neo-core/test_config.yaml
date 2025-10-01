@@ -1,0 +1,29 @@
+# Test configuration for NEO Core AI Analyzer
+project:
+  name: "E-commerce Test App"
+  url: "https://demo.opencart.com"
+  description: "Demo e-commerce application for testing"
+
+credentials:
+  test_user: "demo@opencart.com"
+  test_password: "demo"
+  admin_user: "admin@opencart.com"
+  admin_password: "admin"
+
+documentation:
+  swagger_url: "https://demo.opencart.com/api/swagger.json"
+  requirements_doc: "requirements.pdf"
+  figma_url: "https://figma.com/design/opencart-demo"
+
+settings:
+  parsing_level: "deep"
+  test_types: ["e2e", "api", "load"]
+  stack: "python"
+  include_security: true
+  include_performance: true
+
+business_rules:
+  - "Users must register before making purchases"
+  - "Payment validation is required for all transactions"
+  - "Product inventory must be checked before checkout"
+  - "User sessions expire after 30 minutes of inactivity"

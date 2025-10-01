@@ -1,0 +1,23 @@
+{
+  "status": "success",
+  "framework": "python_selenium",
+  "output_directory": "generated_tests_python_selenium",
+  "generated_files": [
+    {
+      "file_name": "pytest.ini",
+      "file_path": "generated_tests_python_selenium\\pytest.ini",
+      "type": "configuration"
+    },
+    {
+      "file_name": "requirements.txt",
+      "file_path": "generated_tests_python_selenium\\requirements.txt",
+      "type": "configuration"
+    },
+    {
+      "file_name": "README.md",
+      "file_path": "generated_tests_python_selenium\\README.md",
+      "type": "documentation"
+    }
+  ],
+  "total_files": 3
+}

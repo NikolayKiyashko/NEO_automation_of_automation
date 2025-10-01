@@ -1,0 +1,18 @@
+{
+  "status": "success",
+  "framework": "javascript_playwright",
+  "output_directory": "generated_tests_javascript_playwright",
+  "generated_files": [
+    {
+      "file_name": "package.json",
+      "file_path": "generated_tests_javascript_playwright\\package.json",
+      "type": "configuration"
+    },
+    {
+      "file_name": "README.md",
+      "file_path": "generated_tests_javascript_playwright\\README.md",
+      "type": "documentation"
+    }
+  ],
+  "total_files": 2
+}

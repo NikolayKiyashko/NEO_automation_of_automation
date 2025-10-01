@@ -1,0 +1,42 @@
+{
+  "url": "https://httpbin.org/html",
+  "basic_info": {
+    "title": "No title",
+    "description": null,
+    "keywords": null,
+    "viewport": null,
+    "canonical": null,
+    "robots": null,
+    "language": "unknown",
+    "domain": "httpbin.org"
+  },
+  "elements": {
+    "forms": [],
+    "buttons": [],
+    "links": [],
+    "inputs": [],
+    "navigation": [],
+    "css_info": {
+      "stylesheets": [],
+      "inline_styles": [],
+      "css_classes": []
+    },
+    "js_info": {
+      "scripts": [],
+      "inline_scripts": [],
+      "event_handlers": []
+    },
+    "fetch_calls": [],
+    "ajax_calls": [],
+    "axios_calls": [],
+    "xhr_calls": []
+  },
+  "api_endpoints": [],
+  "metadata": {
+    "parse_level": "deep",
+    "timestamp": "2025-10-01T23:29:02Z",
+    "status": "success",
+    "page_size": 3741,
+    "response_time": 3.204286
+  }
+}

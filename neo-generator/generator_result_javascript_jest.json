@@ -1,0 +1,58 @@
+{
+  "status": "success",
+  "framework": "javascript_jest",
+  "output_directory": "generated_tests_javascript_jest",
+  "generated_files": [
+    {
+      "file_name": "test_e2e_navigation.js",
+      "file_path": "generated_tests_javascript_jest\\test_e2e_navigation.js",
+      "test_type": "e2e",
+      "group_name": "Navigation",
+      "framework": "javascript_jest",
+      "scenarios_count": 1
+    },
+    {
+      "file_name": "test_e2e_authentication.js",
+      "file_path": "generated_tests_javascript_jest\\test_e2e_authentication.js",
+      "test_type": "e2e",
+      "group_name": "Authentication",
+      "framework": "javascript_jest",
+      "scenarios_count": 1
+    },
+    {
+      "file_name": "test_e2e_general.js",
+      "file_path": "generated_tests_javascript_jest\\test_e2e_general.js",
+      "test_type": "e2e",
+      "group_name": "General",
+      "framework": "javascript_jest",
+      "scenarios_count": 1
+    },
+    {
+      "file_name": "test_api_authentication.js",
+      "file_path": "generated_tests_javascript_jest\\test_api_authentication.js",
+      "test_type": "api",
+      "group_name": "Authentication",
+      "framework": "javascript_jest",
+      "scenarios_count": 1
+    },
+    {
+      "file_name": "test_api_user_management.js",
+      "file_path": "generated_tests_javascript_jest\\test_api_user_management.js",
+      "test_type": "api",
+      "group_name": "User Management",
+      "framework": "javascript_jest",
+      "scenarios_count": 1
+    },
+    {
+      "file_name": "package.json",
+      "file_path": "generated_tests_javascript_jest\\package.json",
+      "type": "configuration"
+    },
+    {
+      "file_name": "README.md",
+      "file_path": "generated_tests_javascript_jest\\README.md",
+      "type": "documentation"
+    }
+  ],
+  "total_files": 7
+}
