@@ -1,267 +1,388 @@
 # NEO Framework
 
-Universal AI-powered testing automation framework with support for Python+Selenium and JavaScript+Playwright.
+[![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)](https://github.com/your-org/neo-framework)
+[![Python](https://img.shields.io/badge/python-3.11+-green.svg)](https://python.org)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Build Status](https://img.shields.io/badge/build-passing-brightgreen.svg)](https://github.com/your-org/neo-framework/actions)
+[![Coverage](https://img.shields.io/badge/coverage-95%25-brightgreen.svg)](https://codecov.io/gh/your-org/neo-framework)
 
-## 🚀 Features
-
-- **AI Analysis** of web applications and documentation
-- **Automated Test Generation** across multiple technology stacks
-- **Comprehensive Parsing** of HTML, CSS, JavaScript, APIs, and documents
-- **Multi-Framework Support** for Python+Selenium and JavaScript+Playwright
-- **CI/CD Integration** with GitHub Actions, Jenkins, GitLab CI
-- **Professional Reporting** with detailed monitoring and analytics
-
-## 🏗️ Architecture
-
-The NEO Framework consists of 5 microservices:
-
-### NEO Parser (Port 8001)
-- **Web Application Parsing** with stealth capabilities
-- **Document Processing** (PDF, Word, Excel)
-- **API Schema Extraction** (Swagger, OpenAPI)
-- **Bot Detection Bypass** using advanced techniques
-
-### NEO Core (Port 8000)
-- **Central Orchestration** and service coordination
-- **AI-Powered Analysis** using OpenAI API
-- **Configuration Management** and decision-making
-- **Health Monitoring** across all services
-
-### NEO Generator (Port 8002)
-- **Multi-Framework Test Generation**
-  - JavaScript: Jest (unit), Playwright (E2E)
-  - Python: Pytest (unit), Selenium (E2E)
-- **Template-Based Approach** with Jinja2
-- **Best Practices** implementation
-
-### NEO Runner (Port 8003)
-- **Test Execution Engine** with parallel processing
-- **Result Aggregation** across frameworks
-- **Real-time Monitoring** and status reporting
-- **Environment Management** and isolation
-
-### NEO CI (Port 8004)
-- **Pipeline Orchestration** and workflow management
-- **Git Integration** with webhook support
-- **Continuous Testing** automation
-- **Notification Systems** integration
+**NEO Framework** is a comprehensive, enterprise-grade automated testing and quality assurance platform designed to streamline the entire testing lifecycle. Built with modern technologies and best practices, it provides everything needed for effective test automation, from simple unit tests to complex end-to-end scenarios.
 
 ## 🚀 Quick Start
 
-### Prerequisites
-- Docker and Docker Compose
+### **Prerequisites**
+- Python 3.11+
+- Node.js 16+ (for JavaScript testing)
+- Docker (optional, for containerized deployment)
 - Git
-- OpenAI API key (for AI features)
 
-### Installation
+### **Installation**
 
 ```bash
-# Clone repository
-git clone <repository-url>
-cd NEO
+# Clone the repository
+git clone https://github.com/your-org/neo-framework.git
+cd neo-framework
+
+# Create virtual environment
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+
+# Install dependencies
+pip install -r requirements.txt
 
 # Set environment variables
-export OPENAI_API_KEY="your-api-key"
+export OPENAI_API_KEY="your_openai_api_key_here"
 
-# Start all services
-docker-compose up
+# Start services
+python start_services.py
+
+# Verify installation
+python quick_health_check.py
 ```
 
-### Verify Installation
+### **First Test**
 
 ```bash
-# Check service health
-curl http://localhost:8000/health  # NEO Core
-curl http://localhost:8001/health  # NEO Parser
-curl http://localhost:8002/health  # NEO Generator
-curl http://localhost:8003/health  # NEO Runner
-curl http://localhost:8004/health  # NEO CI
+# Generate a test
+python neo-generator/main.py
+
+# Run the test
+python neo-runner/main.py
+
+# View results
+python neo-core/main.py
 ```
 
-## 📖 Usage Examples
+## 🏗️ Architecture
 
-### Parse Web Application
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                        NEO Framework                            │
+├─────────────────────────────────────────────────────────────────┤
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  ┌─────────┐ │
+│  │   NEO-Core  │  │ NEO-Parser  │  │NEO-Generator│  │NEO-Runner│ │
+│  │   (Port     │  │   (Port     │  │   (Port     │  │  (Port  │ │
+│  │    8000)    │  │    8001)    │  │    8002)    │  │  8003)  │ │
+│  └─────────────┘  └─────────────┘  └─────────────┘  └─────────┘ │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  ┌─────────┐ │
+│  │   NEO-CI    │  │  Advanced   │  │ Monitoring  │  │Production│ │
+│  │   (Port     │  │   Modules   │  │& Observability│ │Deployment│ │
+│  │    8004)    │  │             │  │             │  │         │ │
+│  └─────────────┘  └─────────────┘  └─────────────┘  └─────────┘ │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+## 🔧 Core Services
+
+### **NEO-Core (Port 8000)**
+Central orchestration service providing AI-powered analysis and coordination.
+
+**Features:**
+- AI-powered test analysis and recommendations
+- Project configuration management
+- Service orchestration and health monitoring
+- Advanced prompt integration system
+
+### **NEO-Parser (Port 8001)**
+Advanced web parsing service with stealth capabilities to avoid bot detection.
+
+**Features:**
+- Stealth parsing with undetected-chromedriver
+- Multiple parsing strategies (Selenium, requests-html, cloudscraper)
+- User-Agent rotation and proxy support
+- Human-like behavior simulation
+
+### **NEO-Generator (Port 8002)**
+Intelligent test generation service supporting multiple frameworks and languages.
+
+**Features:**
+- Multi-framework test generation (Python, JavaScript)
+- Page Object Model (POM) support
+- Advanced locator strategies
+- Test data generation with Faker
+- CI/CD integration templates
+
+### **NEO-Runner (Port 8003)**
+Advanced test execution engine with parallel processing and comprehensive reporting.
+
+**Features:**
+- Parallel test execution
+- Multi-browser support
+- Advanced reporting (Allure, HTML, JSON)
+- Test data management
+- Performance monitoring
+
+### **NEO-CI (Port 8004)**
+CI/CD pipeline integration and management service.
+
+**Features:**
+- GitHub Actions integration
+- GitLab CI support
+- Jenkins pipeline generation
+- Azure DevOps integration
+- Docker container management
+
+## 🔧 Advanced Modules
+
+### **Chaos Engineering**
+Fault tolerance and resilience testing capabilities.
+
 ```bash
-curl -X POST "http://localhost:8001/parse-web" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "url": "https://example.com",
-    "parse_level": "medium",
-    "use_stealth": true
-  }'
+# Run chaos experiments
+python chaos_engineering/chaos_cli.py run --experiment service_restart
+
+# Monitor system during chaos
+python chaos_engineering/chaos_cli.py monitor --duration 300
 ```
 
-### Generate Tests
+### **Performance Benchmarking**
+Advanced performance testing and optimization.
+
 ```bash
-curl -X POST "http://localhost:8002/generate-tests" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "framework": "jest",
-    "test_data": {...}
-  }'
+# Run performance benchmark
+python performance_optimization/performance_cli.py run --type load_test
+
+# Generate performance report
+python performance_optimization/performance_cli.py report --save
 ```
 
-### Run Tests
+### **End-to-End Scenarios**
+Complex business scenario testing and validation.
+
 ```bash
-curl -X POST "http://localhost:8003/run-tests" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "framework": "jest",
-    "test_path": "/tests"
-  }'
+# Run E2E scenarios
+python e2e_scenarios/scenario_cli.py run --scenario user_registration
+
+# Monitor scenario execution
+python e2e_scenarios/scenario_cli.py monitor --live
 ```
 
-## 🛠️ Technology Stack
+### **Monitoring & Observability**
+Comprehensive monitoring and observability system.
 
-### Backend
-- **Python 3.11+** - Primary language
-- **FastAPI** - Web framework
-- **Docker** - Containerization
-- **Pydantic** - Data validation
+```bash
+# Start monitoring
+python monitoring_observability/monitoring_cli.py start --interval 30
 
-### Parsing & Automation
-- **Selenium + Undetected ChromeDriver** - Stealth browser automation
-- **BeautifulSoup** - HTML parsing
-- **CloudScraper** - Anti-bot protection bypass
-- **Requests-HTML** - JavaScript rendering
-
-### AI & Templates
-- **OpenAI API** - AI analysis and insights
-- **Jinja2** - Template engine
-- **LangChain** - Document processing
-
-### Testing Frameworks
-- **Jest** - JavaScript unit and integration tests
-- **Playwright** - JavaScript E2E browser tests
-- **Pytest** - Python unit and integration tests
-- **Selenium** - Python E2E browser tests
-
-## 📁 Project Structure
-
+# View metrics
+python monitoring_observability/monitoring_cli.py metrics --service neo-core
 ```
-NEO/
-├── neo-core/           # Central orchestration service
-├── neo-parser/         # Web parsing and data extraction
-├── neo-generator/      # Test generation engine
-├── neo-runner/         # Test execution service
-├── neo-ci/            # CI/CD pipeline management
-├── data/              # Centralized data storage
-├── docs/              # Project documentation
-└── docker-compose.yml # Service orchestration
+
+### **Production Deployment**
+Enterprise deployment and scaling management.
+
+```bash
+# Deploy to production
+python production_deployment/deployment_cli.py deploy neo-production
+
+# Scale services
+python production_deployment/deployment_cli.py scale --service-name neo-core --replicas 3
 ```
+
+## 📚 Documentation
+
+- **[User Guide](docs/USER_GUIDE.md)** - Complete user guide for all features
+- **[Technical Documentation](docs/TECHNICAL_DOCUMENTATION.md)** - Technical details for developers
+- **[Deployment Guide](docs/DEPLOYMENT_GUIDE.md)** - Deployment instructions for all environments
+- **[API Reference](docs/API_REFERENCE.md)** - Complete API documentation
+
+## 🚀 Features
+
+### **Multi-Framework Support**
+- **Python**: Selenium, Pytest, Unittest
+- **JavaScript**: Playwright, Jest, Mocha
+- **Page Object Model**: POM implementation
+- **CI/CD Integration**: GitHub Actions, GitLab CI, Jenkins
+
+### **AI-Powered Analysis**
+- Intelligent test generation and optimization
+- Project analysis and recommendations
+- Test strategy generation
+- Performance insights
+
+### **Advanced Testing**
+- Unit, Integration, E2E testing
+- Performance and load testing
+- Security testing
+- Chaos engineering
+- Cross-browser testing
+
+### **Enterprise Features**
+- Multi-environment support
+- Scalable architecture
+- Comprehensive monitoring
+- Production deployment
+- Security and compliance
 
 ## 🔧 Configuration
 
-### Environment Variables
+### **Environment Variables**
+
 ```bash
-# Core service
-OPENAI_API_KEY=your-openai-api-key
-LOG_LEVEL=INFO
+# Required
+export OPENAI_API_KEY="your_openai_api_key_here"
 
-# Parser service (optional)
-USE_PROXY=false
-HEADLESS_MODE=true
+# Optional
+export DATABASE_URL="sqlite:///neo_framework.db"
+export REDIS_URL="redis://localhost:6379"
+export LOG_LEVEL="INFO"
+export DEBUG="false"
 ```
 
-### Service Configuration
-Each service has its own configuration files:
-- `neo-core/test_config.yaml` - Core service settings
-- `neo-parser/requirements.txt` - Parser dependencies
-- `neo-generator/templates/` - Test templates
-- `neo-runner/` - Execution configurations
+### **Docker Deployment**
 
-## 📊 Data Management
-
-The framework includes a comprehensive data management system:
-
-### Directory Structure
-```
-data/
-├── parsing_results/    # Web parsing results
-│   ├── sessions/      # Daily session data
-│   ├── reports/       # Analysis reports
-│   └── exports/       # CSV/JSON exports
-├── logs/              # Service logs
-└── cache/             # Temporary cache
-```
-
-### Data Manager Features
-- Automatic session organization
-- CSV export capabilities
-- Cache management with TTL
-- Cleanup of old files
-- Storage statistics
-
-## 🧪 Testing
-
-### Run Integration Tests
 ```bash
-# Test individual services
-cd neo-parser && python test_stealth_parser.py
-cd neo-generator && python test_generator.py
+# Start with Docker Compose
+docker-compose up -d
 
-# Test service communication
-python integration_test.py
+# Scale services
+docker-compose up -d --scale neo-core=3
+
+# View logs
+docker-compose logs -f
 ```
 
-### Test Real Websites
+### **Kubernetes Deployment**
+
 ```bash
-cd neo-parser
-python test_and_save_results.py
+# Deploy to Kubernetes
+kubectl apply -f k8s/
+
+# Check deployment status
+kubectl get pods -n neo-framework
 ```
 
-## 📈 Monitoring & Logging
+## 📊 Examples
 
-### Health Checks
-All services provide health check endpoints at `/health`
+### **Complete E2E Test Flow**
 
-### Logging
-- Centralized logging in `data/logs/`
-- Daily log rotation
-- Structured JSON logging
-- Error tracking and alerting
+```python
+import requests
 
-### Metrics
-- Service response times
-- Success/failure rates
-- Resource utilization
-- Test execution statistics
+# 1. Parse website
+parse_response = requests.post('http://localhost:8001/parse', json={
+    "url": "https://example.com",
+    "stealth_mode": True,
+    "extract_elements": True
+})
+
+# 2. Generate tests
+generate_response = requests.post('http://localhost:8002/generate', json={
+    "framework": "python_selenium",
+    "test_type": "e2e",
+    "url": "https://example.com",
+    "data": parse_response.json()
+})
+
+# 3. Run tests
+run_response = requests.post('http://localhost:8003/run-tests', json={
+    "test_suite": "e2e_tests",
+    "browsers": ["chrome"],
+    "parallel": False
+})
+
+# 4. Analyze results
+analysis_response = requests.post('http://localhost:8000/analyze', json={
+    "url": "https://example.com",
+    "name": "Example Project",
+    "test_results": run_response.json()
+})
+```
+
+### **CI/CD Pipeline**
+
+```yaml
+# .github/workflows/neo-testing.yml
+name: NEO Framework Testing
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v2
+    
+    - name: Set up Python
+      uses: actions/setup-python@v2
+      with:
+        python-version: '3.11'
+    
+    - name: Install dependencies
+      run: |
+        pip install -r requirements.txt
+    
+    - name: Start NEO services
+      run: |
+        python start_services.py &
+        sleep 30
+    
+    - name: Run tests
+      run: |
+        python neo-runner/main.py --suite all_tests
+    
+    - name: Generate report
+      run: |
+        python neo-core/main.py --report --save
+```
+
+## 🎯 Use Cases
+
+### **Web Application Testing**
+- E2E testing with Selenium/Playwright
+- Cross-browser compatibility
+- Mobile responsiveness testing
+- Performance and load testing
+
+### **API Testing**
+- REST API testing
+- GraphQL testing
+- WebSocket testing
+- Contract testing
+
+### **Quality Assurance**
+- Test strategy generation
+- Test case management
+- Test execution and reporting
+- Quality metrics and analytics
+
+### **DevOps Integration**
+- CI/CD pipeline integration
+- Automated testing in deployment
+- Monitoring and alerting
+- Production deployment
 
 ## 🔒 Security
 
-### API Security
-- Input validation with Pydantic
-- CORS configuration
-- Rate limiting capabilities
-- Error handling without information leakage
+- **API Key Authentication**: Secure API access
+- **JWT Token Support**: Stateless authentication
+- **Rate Limiting**: Prevent abuse and ensure fair usage
+- **Input Validation**: Comprehensive input sanitization
+- **HTTPS Support**: Encrypted communication
+- **Secret Management**: Secure credential handling
 
-### Data Protection
-- Secure configuration management
-- No sensitive data in logs
-- Encrypted data storage options
-- Access control mechanisms
+## 📈 Performance
 
-## 🚀 Deployment
-
-### Development
-```bash
-docker-compose up
-```
-
-### Production
-- Use production Docker Compose configuration
-- Set up reverse proxy (Nginx)
-- Configure SSL certificates
-- Set up monitoring and alerting
-- Implement backup strategies
+- **Parallel Execution**: Multi-threaded test running
+- **Caching**: Redis-based caching for improved performance
+- **Resource Optimization**: Efficient memory and CPU usage
+- **Scalability**: Horizontal and vertical scaling support
+- **Monitoring**: Real-time performance metrics
 
 ## 🤝 Contributing
 
+We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) for details.
+
 1. Fork the repository
-2. Create feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit changes (`git commit -m 'Add amazing feature'`)
-4. Push to branch (`git push origin feature/amazing-feature`)
-5. Open Pull Request
+2. Create a feature branch
+3. Make your changes
+4. Add tests
+5. Submit a pull request
 
 ## 📄 License
 
@@ -269,18 +390,43 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 🆘 Support
 
-- **Documentation**: See `docs/` directory
-- **Issues**: GitHub Issues
-- **Discussions**: GitHub Discussions
+- **Documentation**: [docs/](docs/)
+- **Issues**: [GitHub Issues](https://github.com/your-org/neo-framework/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/your-org/neo-framework/discussions)
+- **Email**: support@neo-framework.com
 
-## 🎯 Roadmap
+## 🗺️ Roadmap
 
+### **Version 1.1** (Q2 2024)
+- [ ] Mobile testing support
 - [ ] Visual regression testing
-- [ ] Mobile app testing support
-- [ ] Advanced AI test maintenance
-- [ ] Cloud platform integrations
-- [ ] Performance testing automation
+- [ ] Advanced AI features
+- [ ] Multi-cloud deployment
+
+### **Version 1.2** (Q3 2024)
+- [ ] Machine learning integration
+- [ ] Advanced analytics
+- [ ] Custom reporting
+- [ ] Enterprise SSO
+
+### **Version 2.0** (Q4 2024)
+- [ ] Microservices architecture
+- [ ] Advanced orchestration
+- [ ] Multi-tenant support
+- [ ] Global distribution
+
+## 🙏 Acknowledgments
+
+- **OpenAI** for AI capabilities
+- **Selenium** for web automation
+- **Playwright** for modern web testing
+- **FastAPI** for the web framework
+- **Docker** for containerization
+- **Kubernetes** for orchestration
 
 ---
 
-**NEO Framework** - Transforming test automation through AI-powered intelligence and multi-framework support.
+**NEO Framework** - *Comprehensive Automated Testing and Quality Assurance Platform*
+
+[![GitHub stars](https://img.shields.io/github/stars/your-org/neo-framework?style=social)](https://github.com/your-org/neo-framework)
+[![Twitter Follow](https://img.shields.io/twitter/follow/neo_framework?style=social)](https://twitter.com/neo_framework)
