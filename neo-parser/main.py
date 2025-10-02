@@ -11,6 +11,8 @@ from bs4 import BeautifulSoup
 import json
 from web_parser import WebParser
 from document_parser import DocumentParser
+from stealth_web_parser import StealthWebParser
+from base_parser import WebParserBase
 
 app = FastAPI(
     title="NEO Parser Service",
@@ -30,6 +32,7 @@ app.add_middleware(
 # Initialize parsers
 web_parser = WebParser()
 document_parser = DocumentParser()
+stealth_parser = StealthWebParser()
 
 
 class ParseRequest(BaseModel):
@@ -39,6 +42,9 @@ class ParseRequest(BaseModel):
     parse_level: str = "medium"  # basic, medium, deep
     include_js: bool = True
     include_css: bool = True
+    use_stealth: bool = False  # Использовать стелс-режим
+    headless: bool = True  # Headless режим для Selenium
+    use_proxy: bool = False  # Использовать прокси
 
 
 class ParsedData(BaseModel):
@@ -69,13 +75,43 @@ async def parse_web(request: ParseRequest):
     Parse web application using advanced parser
     """
     try:
-        # Use advanced web parser
-        result = web_parser.parse_web_application(
-            url=request.url, parse_level=request.parse_level
-        )
+        if request.use_stealth:
+            # Используем стелс-парсер
+            stealth_parser_instance = StealthWebParser(
+                headless=request.headless, use_proxy=request.use_proxy
+            )
+            result = stealth_parser_instance.parse_with_multiple_methods(
+                url=request.url, parse_level=request.parse_level
+            )
+        else:
+            # Используем обычный парсер
+            result = web_parser.parse_web_application(
+                url=request.url, parse_level=request.parse_level
+            )
 
         if "error" in result:
             raise HTTPException(status_code=400, detail=result["error"])
+
+        return {"status": "success", "data": result}
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post("/parse-stealth")
+async def parse_stealth(request: ParseRequest):
+    """
+    Стелс-парсинг с максимальной защитой от детектирования
+    Автоматически использует несколько методов обхода защит
+    """
+    try:
+        stealth_parser_instance = StealthWebParser(
+            headless=request.headless, use_proxy=request.use_proxy
+        )
+
+        result = stealth_parser_instance.parse_with_multiple_methods(
+            url=request.url, parse_level=request.parse_level
+        )
 
         return {"status": "success", "data": result}
 

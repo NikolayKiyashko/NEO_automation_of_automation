@@ -59,6 +59,16 @@ def main():
             "port": 8002,
             "directory": project_root / "neo-generator",
         },
+        {
+            "name": "neo-runner",
+            "port": 8003,
+            "directory": project_root / "neo-runner",
+        },
+        {
+            "name": "neo-ci",
+            "port": 8004,
+            "directory": project_root / "neo-ci",
+        },
     ]
 
     processes = []
@@ -76,6 +86,8 @@ def main():
         print("  - neo-core: http://localhost:8000")
         print("  - neo-parser: http://localhost:8001")
         print("  - neo-generator: http://localhost:8002")
+        print("  - neo-runner: http://localhost:8003")
+        print("  - neo-ci: http://localhost:8004")
         print("\n⏳ Waiting for services to be ready...")
         time.sleep(5)
 
@@ -104,6 +116,8 @@ def test_services():
         ("neo-core", "http://localhost:8000/health"),
         ("neo-parser", "http://localhost:8001/health"),
         ("neo-generator", "http://localhost:8002/health"),
+        ("neo-runner", "http://localhost:8003/health"),
+        ("neo-ci", "http://localhost:8004/health"),
     ]
 
     print("\n🏥 Testing service health...")
