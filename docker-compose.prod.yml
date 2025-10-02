@@ -1,0 +1,372 @@
+version: '3.8'
+
+services:
+  neo-core:
+    build:
+      context: ./neo-core
+      dockerfile: Dockerfile
+    image: neo-framework/neo-core:2.0.0
+    container_name: neo-core-prod
+    ports:
+      - "8000:8000"
+    environment:
+      - NODE_ENV=production
+      - LOG_LEVEL=INFO
+      - METRICS_ENABLED=true
+      - ENABLE_HTTPS=true
+      - ENABLE_AUTH=true
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+    deploy:
+      replicas: 2
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+        reservations:
+          cpus: '0.5'
+          memory: 256M
+    networks:
+      - neo-network
+    depends_on:
+      - redis
+      - postgres
+
+  neo-parser:
+    build:
+      context: ./neo-parser
+      dockerfile: Dockerfile
+    image: neo-framework/neo-parser:2.0.0
+    container_name: neo-parser-prod
+    ports:
+      - "8001:8001"
+    environment:
+      - NODE_ENV=production
+      - LOG_LEVEL=INFO
+      - METRICS_ENABLED=true
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+    deploy:
+      replicas: 2
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+        reservations:
+          cpus: '0.5'
+          memory: 256M
+    networks:
+      - neo-network
+    depends_on:
+      - redis
+
+  neo-generator:
+    build:
+      context: ./neo-generator
+      dockerfile: Dockerfile
+    image: neo-framework/neo-generator:2.0.0
+    container_name: neo-generator-prod
+    ports:
+      - "8002:8002"
+    environment:
+      - NODE_ENV=production
+      - LOG_LEVEL=INFO
+      - METRICS_ENABLED=true
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8002/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+    deploy:
+      replicas: 2
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+        reservations:
+          cpus: '0.5'
+          memory: 256M
+    networks:
+      - neo-network
+
+  neo-runner:
+    build:
+      context: ./neo-runner
+      dockerfile: Dockerfile
+    image: neo-framework/neo-runner:2.0.0
+    container_name: neo-runner-prod
+    ports:
+      - "8003:8003"
+    environment:
+      - NODE_ENV=production
+      - LOG_LEVEL=INFO
+      - METRICS_ENABLED=true
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - /var/run/docker.sock:/var/run/docker.sock  # For Docker-in-Docker test execution
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8003/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+    deploy:
+      replicas: 2
+      resources:
+        limits:
+          cpus: '2.0'  # Higher CPU for test execution
+          memory: 1G
+        reservations:
+          cpus: '1.0'
+          memory: 512M
+    networks:
+      - neo-network
+
+  neo-ci:
+    build:
+      context: ./neo-ci
+      dockerfile: Dockerfile
+    image: neo-framework/neo-ci:2.0.0
+    container_name: neo-ci-prod
+    ports:
+      - "8004:8004"
+    environment:
+      - NODE_ENV=production
+      - LOG_LEVEL=INFO
+      - METRICS_ENABLED=true
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - /var/run/docker.sock:/var/run/docker.sock  # For CI/CD operations
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8004/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+    deploy:
+      replicas: 1  # Single instance for CI coordination
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+        reservations:
+          cpus: '0.5'
+          memory: 256M
+    networks:
+      - neo-network
+
+  # Supporting Services
+  redis:
+    image: redis:7-alpine
+    container_name: neo-redis-prod
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - neo-network
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: neo-postgres-prod
+    environment:
+      - POSTGRES_DB=neo_framework
+      - POSTGRES_USER=neo_user
+      - POSTGRES_PASSWORD=neo_secure_password_2024
+      - POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U neo_user -d neo_framework"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - neo-network
+
+  # Monitoring and Observability
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: neo-prometheus-prod
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=15d'
+      - '--web.enable-lifecycle'
+    restart: unless-stopped
+    networks:
+      - neo-network
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: neo-grafana-prod
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=neo_admin_2024
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning
+    restart: unless-stopped
+    networks:
+      - neo-network
+    depends_on:
+      - prometheus
+
+  # Log Management
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
+    container_name: neo-elasticsearch-prod
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    ports:
+      - "9200:9200"
+    restart: unless-stopped
+    networks:
+      - neo-network
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.11.0
+    container_name: neo-kibana-prod
+    ports:
+      - "5601:5601"
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    restart: unless-stopped
+    networks:
+      - neo-network
+    depends_on:
+      - elasticsearch
+
+  logstash:
+    image: docker.elastic.co/logstash/logstash:8.11.0
+    container_name: neo-logstash-prod
+    volumes:
+      - ./monitoring/logstash/pipeline:/usr/share/logstash/pipeline
+      - ./logs:/app/logs:ro
+    ports:
+      - "5044:5044"
+    restart: unless-stopped
+    networks:
+      - neo-network
+    depends_on:
+      - elasticsearch
+
+  # Performance Dashboard
+  performance-dashboard:
+    build:
+      context: ./performance_optimization
+      dockerfile: Dockerfile
+    image: neo-framework/performance-dashboard:2.0.0
+    container_name: neo-performance-dashboard-prod
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=production
+      - NEO_CORE_URL=http://neo-core:8000
+      - NEO_PARSER_URL=http://neo-parser:8001
+      - NEO_GENERATOR_URL=http://neo-generator:8002
+      - NEO_RUNNER_URL=http://neo-runner:8003
+      - NEO_CI_URL=http://neo-ci:8004
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+    networks:
+      - neo-network
+    depends_on:
+      - neo-core
+      - neo-parser
+      - neo-generator
+      - neo-runner
+      - neo-ci
+
+  # Load Balancer
+  nginx:
+    image: nginx:alpine
+    container_name: neo-nginx-prod
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+      - ./nginx/ssl:/etc/nginx/ssl
+      - ./nginx/html:/usr/share/nginx/html
+    restart: unless-stopped
+    networks:
+      - neo-network
+    depends_on:
+      - neo-core
+      - neo-parser
+      - neo-generator
+      - neo-runner
+      - neo-ci
+
+networks:
+  neo-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+
+volumes:
+  redis_data:
+    driver: local
+  postgres_data:
+    driver: local
+  prometheus_data:
+    driver: local
+  grafana_data:
+    driver: local
+  elasticsearch_data:
+    driver: local
