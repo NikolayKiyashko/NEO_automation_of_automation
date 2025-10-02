@@ -9,6 +9,7 @@ from typing import Dict, Any, List, Optional
 from jinja2 import Environment, FileSystemLoader
 import json
 from test_generator import TestGenerator
+from enterprise_framework_generator import EnterpriseFrameworkGenerator, FrameworkConfig, FrameworkType, TestingFramework
 
 app = FastAPI(
     title="NEO Generator Service",
@@ -28,8 +29,9 @@ app.add_middleware(
 # Jinja2 environment
 env = Environment(loader=FileSystemLoader("templates"))
 
-# Initialize test generator
+# Initialize generators
 test_generator = TestGenerator()
+enterprise_generator = EnterpriseFrameworkGenerator()
 
 
 class GenerateRequest(BaseModel):
@@ -48,6 +50,66 @@ class GeneratedTest(BaseModel):
     content: str
     test_type: str
     stack: str
+
+
+class EnterpriseFrameworkRequest(BaseModel):
+    """Enterprise framework generation request model"""
+    
+    project_name: str
+    framework_type: str = "enterprise"
+    testing_frameworks: List[str] = ["pytest", "selenium"]
+    
+    # Feature flags
+    include_email_integration: bool = True
+    include_api_testing: bool = True
+    include_mobile_testing: bool = False
+    include_performance_testing: bool = True
+    include_security_testing: bool = True
+    include_visual_testing: bool = False
+    
+    # Infrastructure
+    include_docker: bool = True
+    include_kubernetes: bool = False
+    include_ci_cd: bool = True
+    ci_platforms: List[str] = ["github_actions", "gitlab_ci"]
+    
+    # Reporting
+    include_allure: bool = True
+    include_html_reports: bool = True
+    include_slack_notifications: bool = False
+    include_email_notifications: bool = False
+    
+    # Database
+    include_database_testing: bool = False
+    database_type: str = "postgresql"
+    
+    # Environment configuration
+    environments: List[str] = ["local", "dev", "staging", "prod"]
+    browsers: List[str] = ["chrome", "firefox", "edge"]
+    
+    # Parallel execution
+    parallel_execution: bool = True
+    max_workers: int = 4
+    
+    # Output configuration
+    output_dir: str = "generated_framework"
+    
+    # Optional project analysis data
+    project_data: Optional[Dict[str, Any]] = None
+    test_plan: Optional[Dict[str, Any]] = None
+
+
+class EnterpriseFrameworkResponse(BaseModel):
+    """Enterprise framework generation response model"""
+    
+    success: bool
+    framework_type: str
+    project_name: str
+    output_directory: str
+    generated_files: List[str]
+    components_generated: int
+    features: List[str]
+    error: Optional[str] = None
 
 
 @app.get("/health")
@@ -201,6 +263,93 @@ async def list_templates():
                 "description": "JavaScript + Jest test template",
             },
         ]
+    }
+
+
+@app.post("/generate-enterprise-framework", response_model=EnterpriseFrameworkResponse)
+async def generate_enterprise_framework(request: EnterpriseFrameworkRequest):
+    """
+    Generate complete enterprise test automation framework
+    
+    Creates a full-featured test automation framework with:
+    - Page Object Model with smart locators
+    - Advanced driver management
+    - Email verification integration
+    - CI/CD pipeline templates
+    - Docker containerization
+    - Comprehensive reporting
+    - Performance and security testing
+    """
+    try:
+        # Convert request to FrameworkConfig
+        config = FrameworkConfig(
+            project_name=request.project_name,
+            framework_type=FrameworkType(request.framework_type),
+            testing_frameworks=[TestingFramework(fw) for fw in request.testing_frameworks],
+            include_email_integration=request.include_email_integration,
+            include_api_testing=request.include_api_testing,
+            include_mobile_testing=request.include_mobile_testing,
+            include_performance_testing=request.include_performance_testing,
+            include_security_testing=request.include_security_testing,
+            include_visual_testing=request.include_visual_testing,
+            include_docker=request.include_docker,
+            include_kubernetes=request.include_kubernetes,
+            include_ci_cd=request.include_ci_cd,
+            ci_platforms=request.ci_platforms,
+            include_allure=request.include_allure,
+            include_html_reports=request.include_html_reports,
+            include_slack_notifications=request.include_slack_notifications,
+            include_email_notifications=request.include_email_notifications,
+            include_database_testing=request.include_database_testing,
+            database_type=request.database_type,
+            environments=request.environments,
+            browsers=request.browsers,
+            parallel_execution=request.parallel_execution,
+            max_workers=request.max_workers
+        )
+        
+        # Generate enterprise framework
+        result = enterprise_generator.generate_enterprise_framework(
+            config=config,
+            output_dir=request.output_dir,
+            project_data=request.project_data,
+            test_plan=request.test_plan
+        )
+        
+        if result["success"]:
+            return EnterpriseFrameworkResponse(
+                success=True,
+                framework_type=result["framework_type"],
+                project_name=result["project_name"],
+                output_directory=result["output_directory"],
+                generated_files=result["generated_files"],
+                components_generated=result["components_generated"],
+                features=result["features"]
+            )
+        else:
+            raise HTTPException(status_code=500, detail=result.get("error", "Framework generation failed"))
+    
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/framework-types")
+async def get_framework_types():
+    """Get available framework types"""
+    return {
+        "framework_types": [ft.value for ft in FrameworkType],
+        "testing_frameworks": [tf.value for tf in TestingFramework],
+        "default_features": {
+            "email_integration": True,
+            "api_testing": True,
+            "mobile_testing": False,
+            "performance_testing": True,
+            "security_testing": True,
+            "visual_testing": False,
+            "docker": True,
+            "ci_cd": True,
+            "allure_reporting": True
+        }
     }
 
 
