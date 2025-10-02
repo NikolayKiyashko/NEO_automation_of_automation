@@ -31,15 +31,15 @@ class QualityAssuranceRunner:
         try:
             self.docker_client = docker.from_env()
         except:
-            self.console.print("⚠️ Docker not available - some tests may be skipped", style="yellow")
+            self.console.print("[WARNING] Docker not available - some tests may be skipped", style="yellow")
     
     def setup_test_environment(self):
         """Set up test environment"""
         
-        self.console.print("\n🔧 Setting up test environment...", style="blue bold")
+        self.console.print("\n[SETUP] Setting up test environment...", style="blue bold")
         
         # Install test dependencies
-        self.console.print("📦 Installing test dependencies...")
+        self.console.print("[INSTALL] Installing test dependencies...")
         result = subprocess.run([
             sys.executable, "-m", "pip", "install", "-r", "requirements.txt"
         ], capture_output=True, text=True)
@@ -103,7 +103,7 @@ class QualityAssuranceRunner:
     def run_integration_tests(self) -> Dict[str, Any]:
         """Run integration tests"""
         
-        self.console.print("\n🔗 Running Integration Tests...", style="blue bold")
+        self.console.print("\n[INTEGRATION] Running Integration Tests...", style="blue bold")
         
         with Progress(
             SpinnerColumn(),

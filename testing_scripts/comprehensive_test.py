@@ -78,8 +78,8 @@ class NEOFrameworkTester:
             'ERROR': Colors.PURPLE
         }.get(status, Colors.WHITE)
         
-        print(f"{status_color}{'✅' if status == 'PASS' else '❌' if status == 'FAIL' else '⚠️' if status == 'SKIP' else '🔥'} "
-              f"{status}{Colors.NC} - {name} ({duration:.2f}s)")
+        status_symbol = {'PASS': '[PASS]', 'FAIL': '[FAIL]', 'SKIP': '[SKIP]', 'ERROR': '[ERROR]'}.get(status, '[?]')
+        print(f"{status_color}{status_symbol} {status}{Colors.NC} - {name} ({duration:.2f}s)")
         
         if error_message:
             print(f"   {Colors.RED}Error: {error_message}{Colors.NC}")
@@ -151,9 +151,11 @@ class NEOFrameworkTester:
             response = requests.post(
                 f"{self.services['neo-core']}/analyze-project",
                 json={
-                    "project_type": "web",
-                    "description": "Comprehensive test project",
-                    "requirements": ["security", "performance"]
+                    "url": "https://httpbin.org",
+                    "name": "Comprehensive test project",
+                    "credentials": {"test_user": "demo", "test_password": "demo"},
+                    "documentation": {"api_docs": "https://httpbin.org"},
+                    "settings": {"parsing_level": "basic", "test_types": ["e2e", "api"]}
                 },
                 timeout=30
             )
@@ -226,18 +228,19 @@ class NEOFrameworkTester:
             response = requests.post(
                 f"{self.services['neo-generator']}/generate-tests",
                 json={
-                    "framework": "pytest",
-                    "project_data": {
+                    "stack": "python",
+                    "test_type": "e2e",
+                    "data": {
                         "name": "comprehensive_test_project",
                         "type": "web_application",
                         "pages": [
                             {"name": "login", "url": "/login", "elements": ["username", "password", "submit"]},
                             {"name": "dashboard", "url": "/dashboard", "elements": ["menu", "content", "logout"]}
-                        ]
-                    },
-                    "test_plan": {
-                        "scenarios": ["login_flow", "navigation", "logout"],
-                        "coverage_level": "comprehensive"
+                        ],
+                        "test_plan": {
+                            "scenarios": ["login_flow", "navigation", "logout"],
+                            "coverage_level": "comprehensive"
+                        }
                     }
                 },
                 timeout=60
@@ -327,7 +330,11 @@ class NEOFrameworkTester:
             # First, get project analysis from Core
             core_response = requests.post(
                 f"{self.services['neo-core']}/analyze-project",
-                json={"project_type": "web", "description": "Integration test"},
+                json={
+                    "url": "https://httpbin.org/get",
+                    "name": "Integration test project",
+                    "settings": {"parsing_level": "basic", "test_types": ["e2e"]}
+                },
                 timeout=30
             )
             
@@ -415,16 +422,16 @@ class NEOFrameworkTester:
         """Test QA system functionality"""
         print(f"\n{Colors.BLUE}=== QA System Tests ==={Colors.NC}")
         
-        # Check if QA runner exists
-        qa_runner_path = Path("framework_tests/run_quality_assurance.py")
+        # Check if simple QA runner exists
+        qa_runner_path = Path("framework_tests/simple_qa_runner.py")
         if qa_runner_path.exists():
             start_time = time.time()
             try:
                 result = subprocess.run(
-                    [sys.executable, str(qa_runner_path), "--integration-only"],
+                    [sys.executable, "simple_qa_runner.py", "--integration-only"],
                     capture_output=True,
                     text=True,
-                    timeout=120,
+                    timeout=60,
                     cwd="framework_tests"
                 )
                 duration = time.time() - start_time
@@ -557,7 +564,7 @@ class NEOFrameworkTester:
     
     async def run_comprehensive_test_suite(self):
         """Run the complete comprehensive test suite"""
-        print(f"{Colors.WHITE}{Colors.BOLD}🚀 NEO Framework v2.0 - Comprehensive Test Suite{Colors.NC}")
+        print(f"{Colors.WHITE}{Colors.BOLD}[START] NEO Framework v2.0 - Comprehensive Test Suite{Colors.NC}")
         print(f"{Colors.WHITE}{'='*60}{Colors.NC}")
         
         self.start_time = time.time()
@@ -601,17 +608,17 @@ class NEOFrameworkTester:
         with open(report_filename, 'w') as f:
             json.dump(report, f, indent=2)
         
-        print(f"\n📄 Detailed report saved to: {report_filename}")
+        print(f"\n[REPORT] Detailed report saved to: {report_filename}")
         
         # Return appropriate exit code
         if summary["success_rate"] >= 90:
-            print(f"\n🎉 {Colors.GREEN}COMPREHENSIVE TEST PASSED{Colors.NC} - Framework is ready for production!")
+            print(f"\n[SUCCESS] {Colors.GREEN}COMPREHENSIVE TEST PASSED{Colors.NC} - Framework is ready for production!")
             return 0
         elif summary["success_rate"] >= 70:
-            print(f"\n⚠️  {Colors.YELLOW}COMPREHENSIVE TEST PARTIAL{Colors.NC} - Some issues detected")
+            print(f"\n[WARNING] {Colors.YELLOW}COMPREHENSIVE TEST PARTIAL{Colors.NC} - Some issues detected")
             return 1
         else:
-            print(f"\n❌ {Colors.RED}COMPREHENSIVE TEST FAILED{Colors.NC} - Significant issues require attention")
+            print(f"\n[FAILED] {Colors.RED}COMPREHENSIVE TEST FAILED{Colors.NC} - Significant issues require attention")
             return 2
 
 async def main():

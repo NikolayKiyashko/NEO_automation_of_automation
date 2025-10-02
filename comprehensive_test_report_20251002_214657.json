@@ -1,0 +1,207 @@
+{
+  "timestamp": "2025-10-02T21:46:57.524920",
+  "framework_version": "2.0.0",
+  "test_suite_version": "1.0.0",
+  "execution_time": 13.00978684425354,
+  "summary": {
+    "total_tests": 12,
+    "passed": 12,
+    "failed": 0,
+    "error": 0,
+    "skipped": 0,
+    "success_rate": 100.0,
+    "grade": "EXCELLENT"
+  },
+  "category_statistics": {
+    "health": {
+      "total": 5,
+      "passed": 5,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "success_rate": 100.0
+    },
+    "api": {
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "success_rate": 100.0
+    },
+    "performance": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "success_rate": 100.0
+    },
+    "integration": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "success_rate": 100.0
+    },
+    "orchestrator": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "success_rate": 100.0
+    },
+    "qa": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "success_rate": 100.0
+    }
+  },
+  "detailed_results": [
+    {
+      "name": "neo-core Health",
+      "category": "health",
+      "status": "PASS",
+      "duration": 0.005258321762084961,
+      "details": "HTTP 200",
+      "error_message": null,
+      "metrics": {
+        "response_time": 0.005258321762084961,
+        "status_code": 200
+      }
+    },
+    {
+      "name": "neo-parser Health",
+      "category": "health",
+      "status": "PASS",
+      "duration": 0.002754688262939453,
+      "details": "HTTP 200",
+      "error_message": null,
+      "metrics": {
+        "response_time": 0.002754688262939453,
+        "status_code": 200
+      }
+    },
+    {
+      "name": "neo-generator Health",
+      "category": "health",
+      "status": "PASS",
+      "duration": 0.003367185592651367,
+      "details": "HTTP 200",
+      "error_message": null,
+      "metrics": {
+        "response_time": 0.003367185592651367,
+        "status_code": 200
+      }
+    },
+    {
+      "name": "neo-runner Health",
+      "category": "health",
+      "status": "PASS",
+      "duration": 0.0029091835021972656,
+      "details": "HTTP 200",
+      "error_message": null,
+      "metrics": {
+        "response_time": 0.0029091835021972656,
+        "status_code": 200
+      }
+    },
+    {
+      "name": "neo-ci Health",
+      "category": "health",
+      "status": "PASS",
+      "duration": 0.002560138702392578,
+      "details": "HTTP 200",
+      "error_message": null,
+      "metrics": {
+        "response_time": 0.002560138702392578,
+        "status_code": 200
+      }
+    },
+    {
+      "name": "NEO-Core AI Analysis",
+      "category": "api",
+      "status": "PASS",
+      "duration": 0.006277322769165039,
+      "details": "Analysis completed with 0 recommendations",
+      "error_message": null,
+      "metrics": {
+        "response_time": 0.006277322769165039,
+        "recommendations_count": 0
+      }
+    },
+    {
+      "name": "NEO-Parser Web Parsing",
+      "category": "api",
+      "status": "PASS",
+      "duration": 10.867398500442505,
+      "details": "Parsed 0 forms and 0 links",
+      "error_message": null,
+      "metrics": {
+        "response_time": 10.867398500442505,
+        "forms_count": 0,
+        "links_count": 0
+      }
+    },
+    {
+      "name": "NEO-Generator Test Generation",
+      "category": "api",
+      "status": "PASS",
+      "duration": 0.004178524017333984,
+      "details": "Generated 0 test files",
+      "error_message": null,
+      "metrics": {
+        "response_time": 0.004178524017333984,
+        "generated_files": 0
+      }
+    },
+    {
+      "name": "Concurrent Request Handling",
+      "category": "performance",
+      "status": "PASS",
+      "duration": 0.5461869239807129,
+      "details": "Success rate: 100.0%, Throughput: 915.4 req/s",
+      "error_message": null,
+      "metrics": {
+        "success_rate": 1.0,
+        "throughput": 915.4375142412896,
+        "total_requests": 500
+      }
+    },
+    {
+      "name": "Core -> Parser Integration",
+      "category": "integration",
+      "status": "PASS",
+      "duration": 0.5975902080535889,
+      "details": "Successfully chained Core analysis with Parser execution",
+      "error_message": null,
+      "metrics": null
+    },
+    {
+      "name": "Orchestrator Health Command",
+      "category": "orchestrator",
+      "status": "PASS",
+      "duration": 0.7827465534210205,
+      "details": "Health command executed successfully",
+      "error_message": null,
+      "metrics": null
+    },
+    {
+      "name": "QA Integration Tests",
+      "category": "qa",
+      "status": "PASS",
+      "duration": 0.1859579086303711,
+      "details": "QA integration tests completed successfully",
+      "error_message": null,
+      "metrics": null
+    }
+  ],
+  "recommendations": [
+    "All tests passed! Framework is ready for production use."
+  ]
+}
