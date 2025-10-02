@@ -1,4 +1,4 @@
-version: '3.8'
+# NEO Framework Docker Compose Configuration
 
 services:
   neo-core:
@@ -6,8 +6,10 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
       - LOG_LEVEL=INFO
+      - DEBUG=false
+      - PYTHONPATH=/app
     volumes:
       - ./neo-core:/app
       - ./data:/app/data
@@ -23,6 +25,9 @@ services:
       - "8001:8001"
     environment:
       - LOG_LEVEL=INFO
+      - HEADLESS_MODE=true
+      - USE_PROXY=false
+      - PYTHONPATH=/app
     volumes:
       - ./neo-parser:/app
       - ./data:/app/data
@@ -35,6 +40,7 @@ services:
       - "8002:8002"
     environment:
       - LOG_LEVEL=INFO
+      - PYTHONPATH=/app
     volumes:
       - ./neo-generator:/app
       - ./data:/app/data
@@ -49,6 +55,7 @@ services:
       - "8003:8003"
     environment:
       - LOG_LEVEL=INFO
+      - PYTHONPATH=/app
     volumes:
       - ./neo-runner:/app
       - ./data:/app/data
@@ -61,6 +68,7 @@ services:
       - "8004:8004"
     environment:
       - LOG_LEVEL=INFO
+      - PYTHONPATH=/app
     volumes:
       - ./neo-ci:/app
       - ./data:/app/data

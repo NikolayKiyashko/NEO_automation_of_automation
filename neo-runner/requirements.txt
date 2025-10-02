@@ -2,8 +2,7 @@
 fastapi==0.104.1
 uvicorn[standard]==0.24.0
 
-# Async support
-asyncio-subprocess==0.1.0
+# Async support (asyncio-subprocess is built-in with Python 3.11+)
 
 # Data Processing
 pydantic>=2.8.0
@@ -18,7 +17,7 @@ loguru==0.7.2
 # Development & Testing
 pytest==7.4.3
 pytest-asyncio==0.21.1
-pytest-json-report==1.5.0
-pytest-xdist==3.5.0
+pytest-json-report>=1.5.0
+pytest-xdist>=3.5.0
 black==23.11.0
 isort==5.12.0

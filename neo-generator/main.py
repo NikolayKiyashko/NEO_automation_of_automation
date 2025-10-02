@@ -9,12 +9,36 @@ from typing import Dict, Any, List, Optional
 from jinja2 import Environment, FileSystemLoader
 import json
 from test_generator import TestGenerator
-from enterprise_framework_generator import EnterpriseFrameworkGenerator, FrameworkConfig, FrameworkType, TestingFramework
-from generator_prompts import GeneratorPrompts, get_test_design_prompt, get_code_generation_prompt, get_page_object_prompt
+from enterprise_framework_generator import (
+    EnterpriseFrameworkGenerator,
+    FrameworkConfig,
+    FrameworkType,
+    TestingFramework,
+)
+from generator_prompts import (
+    GeneratorPrompts,
+    get_test_design_prompt,
+    get_code_generation_prompt,
+    get_page_object_prompt,
+)
 import sys
 import os
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from prompt_integration_system import with_prompts, ServiceType, get_generator_prompt
+
+# Import prompt integration system (local copy)
+try:
+    from prompt_integration_system import (
+        with_prompts,
+        ServiceType,
+        get_generator_prompt,
+    )
+except ImportError:
+    # Fallback for Docker environment
+    sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from prompt_integration_system import (
+        with_prompts,
+        ServiceType,
+        get_generator_prompt,
+    )
 
 app = FastAPI(
     title="NEO Generator Service",
@@ -59,11 +83,11 @@ class GeneratedTest(BaseModel):
 
 class EnterpriseFrameworkRequest(BaseModel):
     """Enterprise framework generation request model"""
-    
+
     project_name: str
     framework_type: str = "enterprise"
     testing_frameworks: List[str] = ["pytest", "selenium"]
-    
+
     # Feature flags
     include_email_integration: bool = True
     include_api_testing: bool = True
@@ -71,34 +95,34 @@ class EnterpriseFrameworkRequest(BaseModel):
     include_performance_testing: bool = True
     include_security_testing: bool = True
     include_visual_testing: bool = False
-    
+
     # Infrastructure
     include_docker: bool = True
     include_kubernetes: bool = False
     include_ci_cd: bool = True
     ci_platforms: List[str] = ["github_actions", "gitlab_ci"]
-    
+
     # Reporting
     include_allure: bool = True
     include_html_reports: bool = True
     include_slack_notifications: bool = False
     include_email_notifications: bool = False
-    
+
     # Database
     include_database_testing: bool = False
     database_type: str = "postgresql"
-    
+
     # Environment configuration
     environments: List[str] = ["local", "dev", "staging", "prod"]
     browsers: List[str] = ["chrome", "firefox", "edge"]
-    
+
     # Parallel execution
     parallel_execution: bool = True
     max_workers: int = 4
-    
+
     # Output configuration
     output_dir: str = "generated_framework"
-    
+
     # Optional project analysis data
     project_data: Optional[Dict[str, Any]] = None
     test_plan: Optional[Dict[str, Any]] = None
@@ -106,7 +130,7 @@ class EnterpriseFrameworkRequest(BaseModel):
 
 class EnterpriseFrameworkResponse(BaseModel):
     """Enterprise framework generation response model"""
-    
+
     success: bool
     framework_type: str
     project_name: str
@@ -275,7 +299,7 @@ async def list_templates():
 async def generate_enterprise_framework(request: EnterpriseFrameworkRequest):
     """
     Generate complete enterprise test automation framework
-    
+
     Creates a full-featured test automation framework with:
     - Page Object Model with smart locators
     - Advanced driver management
@@ -290,7 +314,9 @@ async def generate_enterprise_framework(request: EnterpriseFrameworkRequest):
         config = FrameworkConfig(
             project_name=request.project_name,
             framework_type=FrameworkType(request.framework_type),
-            testing_frameworks=[TestingFramework(fw) for fw in request.testing_frameworks],
+            testing_frameworks=[
+                TestingFramework(fw) for fw in request.testing_frameworks
+            ],
             include_email_integration=request.include_email_integration,
             include_api_testing=request.include_api_testing,
             include_mobile_testing=request.include_mobile_testing,
@@ -310,17 +336,17 @@ async def generate_enterprise_framework(request: EnterpriseFrameworkRequest):
             environments=request.environments,
             browsers=request.browsers,
             parallel_execution=request.parallel_execution,
-            max_workers=request.max_workers
+            max_workers=request.max_workers,
         )
-        
+
         # Generate enterprise framework
         result = enterprise_generator.generate_enterprise_framework(
             config=config,
             output_dir=request.output_dir,
             project_data=request.project_data,
-            test_plan=request.test_plan
+            test_plan=request.test_plan,
         )
-        
+
         if result["success"]:
             return EnterpriseFrameworkResponse(
                 success=True,
@@ -329,11 +355,14 @@ async def generate_enterprise_framework(request: EnterpriseFrameworkRequest):
                 output_directory=result["output_directory"],
                 generated_files=result["generated_files"],
                 components_generated=result["components_generated"],
-                features=result["features"]
+                features=result["features"],
             )
         else:
-            raise HTTPException(status_code=500, detail=result.get("error", "Framework generation failed"))
-    
+            raise HTTPException(
+                status_code=500,
+                detail=result.get("error", "Framework generation failed"),
+            )
+
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -353,15 +382,17 @@ async def get_framework_types():
             "visual_testing": False,
             "docker": True,
             "ci_cd": True,
-            "allure_reporting": True
-        }
+            "allure_reporting": True,
+        },
     }
 
 
 # New AI-Enhanced Endpoints
 
+
 class TestDesignRequest(BaseModel):
     """Test design request model"""
+
     app_data: Dict[str, Any]
     user_flows: List[Dict[str, Any]]
     requirements: Dict[str, Any]
@@ -371,6 +402,7 @@ class TestDesignRequest(BaseModel):
 
 class CodeGenerationRequest(BaseModel):
     """Code generation request model"""
+
     test_scenarios: List[Dict[str, Any]]
     page_elements: Dict[str, Any]
     test_data: Dict[str, Any]
@@ -380,6 +412,7 @@ class CodeGenerationRequest(BaseModel):
 
 class PageObjectDesignRequest(BaseModel):
     """Page Object design request model"""
+
     page_analysis: Dict[str, Any]
     elements: List[Dict[str, Any]]
     actions: List[str]
@@ -400,9 +433,9 @@ async def design_test_cases(request: TestDesignRequest, ai_prompt: str = None):
                 request.app_data,
                 request.user_flows,
                 request.requirements,
-                request.framework
+                request.framework,
             )
-            
+
             # TODO: Integrate with AI service for test design
             ai_design = {
                 "status": "ai_designed",
@@ -416,19 +449,19 @@ async def design_test_cases(request: TestDesignRequest, ai_prompt: str = None):
                     "cross_browser": [],
                     "performance": [],
                     "security": [],
-                    "accessibility": []
+                    "accessibility": [],
                 },
                 "priority_matrix": {},
                 "coverage_analysis": {},
-                "risk_assessment": {}
+                "risk_assessment": {},
             }
-            
+
             return {
                 "status": "success",
                 "ai_designed": True,
                 "test_design": ai_design,
                 "framework": request.framework,
-                "estimated_test_count": 0
+                "estimated_test_count": 0,
             }
         else:
             # Basic test design without AI
@@ -438,10 +471,10 @@ async def design_test_cases(request: TestDesignRequest, ai_prompt: str = None):
                 "basic_design": {
                     "framework": request.framework,
                     "user_flows_count": len(request.user_flows),
-                    "recommendation": "Use AI design for comprehensive test strategy"
-                }
+                    "recommendation": "Use AI design for comprehensive test strategy",
+                },
             }
-            
+
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -459,9 +492,9 @@ async def generate_test_code(request: CodeGenerationRequest, ai_prompt: str = No
                 request.framework,
                 request.test_scenarios,
                 request.page_elements,
-                request.test_data
+                request.test_data,
             )
-            
+
             # TODO: Integrate with AI service for code generation
             ai_generated = {
                 "status": "ai_generated",
@@ -472,34 +505,34 @@ async def generate_test_code(request: CodeGenerationRequest, ai_prompt: str = No
                     "maintainability_score": 0.9,
                     "readability_score": 0.85,
                     "test_coverage": 0.95,
-                    "best_practices_compliance": 0.92
+                    "best_practices_compliance": 0.92,
                 },
                 "framework_features": [],
-                "optimization_applied": []
+                "optimization_applied": [],
             }
-            
+
             return {
                 "status": "success",
                 "ai_generated": True,
                 "code_generation": ai_generated,
                 "framework": request.framework,
-                "scenarios_processed": len(request.test_scenarios)
+                "scenarios_processed": len(request.test_scenarios),
             }
         else:
             # Basic code generation without AI
             basic_result = generator.generate_tests(
                 framework=request.framework,
                 project_data={"elements": request.page_elements},
-                test_plan={"scenarios": request.test_scenarios}
+                test_plan={"scenarios": request.test_scenarios},
             )
-            
+
             return {
                 "status": "success",
                 "ai_generated": False,
                 "basic_generation": basic_result,
-                "recommendation": "Use AI generation for optimized code quality"
+                "recommendation": "Use AI generation for optimized code quality",
             }
-            
+
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -517,9 +550,9 @@ async def design_page_objects(request: PageObjectDesignRequest, ai_prompt: str =
                 request.page_analysis,
                 request.elements,
                 request.actions,
-                request.framework
+                request.framework,
             )
-            
+
             # TODO: Integrate with AI service for Page Object design
             ai_design = {
                 "status": "ai_designed",
@@ -533,16 +566,16 @@ async def design_page_objects(request: PageObjectDesignRequest, ai_prompt: str =
                 "quality_metrics": {
                     "reusability_score": 0.88,
                     "maintainability_score": 0.91,
-                    "locator_stability": 0.85
-                }
+                    "locator_stability": 0.85,
+                },
             }
-            
+
             return {
                 "status": "success",
                 "ai_designed": True,
                 "page_object_design": ai_design,
                 "framework": request.framework,
-                "elements_processed": len(request.elements)
+                "elements_processed": len(request.elements),
             }
         else:
             # Basic Page Object design
@@ -553,10 +586,10 @@ async def design_page_objects(request: PageObjectDesignRequest, ai_prompt: str =
                     "framework": request.framework,
                     "elements_count": len(request.elements),
                     "actions_count": len(request.actions),
-                    "recommendation": "Use AI design for optimized Page Object architecture"
-                }
+                    "recommendation": "Use AI design for optimized Page Object architecture",
+                },
             }
-            
+
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -567,7 +600,7 @@ async def review_code_quality(
     generated_code: str,
     framework: str,
     quality_standards: Dict[str, Any] = {},
-    ai_prompt: str = None
+    ai_prompt: str = None,
 ):
     """
     AI-enhanced code quality review and improvement suggestions
@@ -575,12 +608,16 @@ async def review_code_quality(
     try:
         if ai_prompt:
             # Use AI for code quality review
-            review_prompt = get_generator_prompt("code_quality_review", {
-                "generated_code": generated_code,
-                "framework": framework,
-                "quality_standards": quality_standards
-            }, framework)
-            
+            review_prompt = get_generator_prompt(
+                "code_quality_review",
+                {
+                    "generated_code": generated_code,
+                    "framework": framework,
+                    "quality_standards": quality_standards,
+                },
+                framework,
+            )
+
             # TODO: Integrate with AI service for code review
             ai_review = {
                 "status": "ai_reviewed",
@@ -591,20 +628,20 @@ async def review_code_quality(
                     "readability": 0.9,
                     "maintainability": 0.85,
                     "performance": 0.88,
-                    "security": 0.92
+                    "security": 0.92,
                 },
                 "issues_found": [],
                 "improvements_suggested": [],
                 "best_practices_compliance": {},
-                "refactoring_recommendations": []
+                "refactoring_recommendations": [],
             }
-            
+
             return {
                 "status": "success",
                 "ai_reviewed": True,
                 "quality_review": ai_review,
                 "framework": framework,
-                "code_length": len(generated_code)
+                "code_length": len(generated_code),
             }
         else:
             # Basic code quality check
@@ -614,11 +651,11 @@ async def review_code_quality(
                 "basic_review": {
                     "framework": framework,
                     "code_length": len(generated_code),
-                    "lines_count": len(generated_code.split('\n')),
-                    "recommendation": "Use AI review for detailed quality analysis"
-                }
+                    "lines_count": len(generated_code.split("\n")),
+                    "recommendation": "Use AI review for detailed quality analysis",
+                },
             }
-            
+
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -634,46 +671,46 @@ async def get_available_generator_prompts():
                 {
                     "name": "test_case_design",
                     "description": "Design comprehensive test cases and strategies",
-                    "endpoint": "/design-tests"
+                    "endpoint": "/design-tests",
                 },
                 {
                     "name": "framework_code_generation",
                     "description": "Generate high-quality test code with best practices",
-                    "endpoint": "/generate-code"
+                    "endpoint": "/generate-code",
                 },
                 {
                     "name": "page_object_design",
                     "description": "Design optimal Page Object Model architecture",
-                    "endpoint": "/design-page-objects"
+                    "endpoint": "/design-page-objects",
                 },
                 {
                     "name": "test_data_strategy",
                     "description": "Design comprehensive test data strategies",
-                    "endpoint": "/generate-tests (with AI enhancement)"
+                    "endpoint": "/generate-tests (with AI enhancement)",
                 },
                 {
                     "name": "code_quality_review",
                     "description": "Review and improve generated code quality",
-                    "endpoint": "/review-code-quality"
+                    "endpoint": "/review-code-quality",
                 },
                 {
                     "name": "api_test_generation",
                     "description": "Generate comprehensive API test suites",
-                    "endpoint": "/generate-tests (API framework)"
+                    "endpoint": "/generate-tests (API framework)",
                 },
                 {
                     "name": "mobile_test_generation",
                     "description": "Generate mobile test automation code",
-                    "endpoint": "/generate-tests (Mobile framework)"
-                }
+                    "endpoint": "/generate-tests (Mobile framework)",
+                },
             ],
             "integration_status": "active",
             "ai_service": "integrated",
-            "supported_frameworks": [tf.value for tf in TestingFramework]
+            "supported_frameworks": [tf.value for tf in TestingFramework],
         }
-        
+
         return prompts_info
-        
+
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

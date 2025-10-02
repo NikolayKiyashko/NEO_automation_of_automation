@@ -5,11 +5,11 @@ FROM python:3.11-slim-buster
 WORKDIR /app
 
 # Copy requirements file and install dependencies
-COPY ./neo-runner/requirements.txt /app/requirements.txt
+COPY requirements.txt /app/requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy the application code
-COPY ./neo-runner /app
+COPY . /app
 
 # Expose the port the app runs on
 EXPOSE 8003

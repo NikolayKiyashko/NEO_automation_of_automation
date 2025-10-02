@@ -13,11 +13,21 @@ from web_parser import WebParser
 from document_parser import DocumentParser
 from stealth_web_parser import StealthWebParser
 from base_parser import WebParserBase
-from parser_prompts import ParserPrompts, get_element_analysis_prompt, get_stealth_strategy_prompt
+from parser_prompts import (
+    ParserPrompts,
+    get_element_analysis_prompt,
+    get_stealth_strategy_prompt,
+)
 import sys
 import os
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from prompt_integration_system import with_prompts, ServiceType, get_parser_prompt
+
+# Import prompt integration system (local copy)
+try:
+    from prompt_integration_system import with_prompts, ServiceType, get_parser_prompt
+except ImportError:
+    # Fallback for Docker environment
+    sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from prompt_integration_system import with_prompts, ServiceType, get_parser_prompt
 
 app = FastAPI(
     title="NEO Parser Service",
@@ -161,8 +171,10 @@ async def parse_api(api_url: str, api_type: str = "swagger"):
 
 # New AI-Enhanced Endpoints
 
+
 class ElementAnalysisRequest(BaseModel):
     """Element analysis request model"""
+
     elements_data: Dict[str, Any]
     page_context: str
     app_type: str = "web"
@@ -171,6 +183,7 @@ class ElementAnalysisRequest(BaseModel):
 
 class StealthStrategyRequest(BaseModel):
     """Stealth strategy request model"""
+
     website_data: Dict[str, Any]
     protections: List[str] = []
     target_elements: List[str] = []
@@ -187,11 +200,9 @@ async def analyze_elements(request: ElementAnalysisRequest, ai_prompt: str = Non
         if request.use_ai_analysis and ai_prompt:
             # Use AI for enhanced element analysis
             analysis_prompt = get_element_analysis_prompt(
-                request.elements_data,
-                request.page_context,
-                request.app_type
+                request.elements_data, request.page_context, request.app_type
             )
-            
+
             # TODO: Integrate with AI service for analysis
             ai_recommendations = {
                 "status": "ai_enhanced",
@@ -201,15 +212,15 @@ async def analyze_elements(request: ElementAnalysisRequest, ai_prompt: str = Non
                     "primary_locators": [],
                     "fallback_strategies": [],
                     "stability_score": 0.85,
-                    "optimization_suggestions": []
-                }
+                    "optimization_suggestions": [],
+                },
             }
-            
+
             return {
                 "status": "success",
                 "ai_enhanced": True,
                 "analysis": ai_recommendations,
-                "raw_data": request.elements_data
+                "raw_data": request.elements_data,
             }
         else:
             # Basic element analysis without AI
@@ -219,17 +230,19 @@ async def analyze_elements(request: ElementAnalysisRequest, ai_prompt: str = Non
                 "analysis": {
                     "basic_analysis": True,
                     "elements_count": len(request.elements_data.get("elements", [])),
-                    "recommendations": "Use AI analysis for detailed recommendations"
-                }
+                    "recommendations": "Use AI analysis for detailed recommendations",
+                },
             }
-            
+
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
 
 @app.post("/optimize-stealth")
 @with_prompts(ServiceType.PARSER)
-async def optimize_stealth_strategy(request: StealthStrategyRequest, ai_prompt: str = None):
+async def optimize_stealth_strategy(
+    request: StealthStrategyRequest, ai_prompt: str = None
+):
     """
     AI-enhanced stealth parsing strategy optimization
     """
@@ -237,11 +250,9 @@ async def optimize_stealth_strategy(request: StealthStrategyRequest, ai_prompt: 
         if request.use_ai_optimization and ai_prompt:
             # Use AI for stealth strategy optimization
             strategy_prompt = get_stealth_strategy_prompt(
-                request.website_data,
-                request.protections,
-                request.target_elements
+                request.website_data, request.protections, request.target_elements
             )
-            
+
             # TODO: Integrate with AI service for strategy optimization
             ai_strategy = {
                 "status": "ai_optimized",
@@ -253,18 +264,18 @@ async def optimize_stealth_strategy(request: StealthStrategyRequest, ai_prompt: 
                     "user_agent_rotation": True,
                     "proxy_recommendation": "high_risk_detected",
                     "risk_level": "medium",
-                    "success_probability": 0.92
-                }
+                    "success_probability": 0.92,
+                },
             }
-            
+
             return {
                 "status": "success",
                 "ai_optimized": True,
                 "strategy": ai_strategy,
                 "configuration": {
                     "stealth_config": stealth_parser.get_stealth_config(),
-                    "recommended_changes": []
-                }
+                    "recommended_changes": [],
+                },
             }
         else:
             # Basic stealth configuration without AI
@@ -274,10 +285,10 @@ async def optimize_stealth_strategy(request: StealthStrategyRequest, ai_prompt: 
                 "strategy": {
                     "basic_stealth": True,
                     "default_config": stealth_parser.get_stealth_config(),
-                    "recommendation": "Use AI optimization for advanced strategies"
-                }
+                    "recommendation": "Use AI optimization for advanced strategies",
+                },
             }
-            
+
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -285,8 +296,7 @@ async def optimize_stealth_strategy(request: StealthStrategyRequest, ai_prompt: 
 @app.post("/analyze-performance")
 @with_prompts(ServiceType.PARSER)
 async def analyze_parsing_performance(
-    performance_data: Dict[str, Any],
-    ai_prompt: str = None
+    performance_data: Dict[str, Any], ai_prompt: str = None
 ):
     """
     AI-enhanced parsing performance analysis and optimization
@@ -294,8 +304,10 @@ async def analyze_parsing_performance(
     try:
         if ai_prompt:
             # Use AI for performance analysis
-            performance_prompt = get_parser_prompt("performance_optimization", performance_data)
-            
+            performance_prompt = get_parser_prompt(
+                "performance_optimization", performance_data
+            )
+
             # TODO: Integrate with AI service for performance analysis
             ai_analysis = {
                 "status": "ai_analyzed",
@@ -303,14 +315,14 @@ async def analyze_parsing_performance(
                 "bottlenecks_identified": [],
                 "optimization_recommendations": [],
                 "expected_improvements": {},
-                "implementation_priority": []
+                "implementation_priority": [],
             }
-            
+
             return {
                 "status": "success",
                 "ai_analyzed": True,
                 "performance_analysis": ai_analysis,
-                "current_metrics": performance_data
+                "current_metrics": performance_data,
             }
         else:
             # Basic performance analysis
@@ -319,10 +331,10 @@ async def analyze_parsing_performance(
                 "ai_analyzed": False,
                 "basic_analysis": {
                     "metrics_received": len(performance_data),
-                    "recommendation": "Use AI analysis for detailed performance insights"
-                }
+                    "recommendation": "Use AI analysis for detailed performance insights",
+                },
             }
-            
+
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -338,40 +350,40 @@ async def get_available_prompts():
                 {
                     "name": "element_analysis",
                     "description": "Analyze elements and recommend optimal locator strategies",
-                    "endpoint": "/analyze-elements"
+                    "endpoint": "/analyze-elements",
                 },
                 {
                     "name": "stealth_strategy",
                     "description": "Optimize stealth parsing strategies for bot detection bypass",
-                    "endpoint": "/optimize-stealth"
+                    "endpoint": "/optimize-stealth",
                 },
                 {
                     "name": "performance_optimization",
                     "description": "Analyze and optimize parsing performance",
-                    "endpoint": "/analyze-performance"
+                    "endpoint": "/analyze-performance",
                 },
                 {
                     "name": "page_structure_analysis",
                     "description": "Analyze page structure and identify testing areas",
-                    "endpoint": "/parse-web (with AI enhancement)"
+                    "endpoint": "/parse-web (with AI enhancement)",
                 },
                 {
                     "name": "content_extraction",
                     "description": "Optimize content extraction strategies",
-                    "endpoint": "/parse-web (with AI enhancement)"
+                    "endpoint": "/parse-web (with AI enhancement)",
                 },
                 {
                     "name": "error_handling",
                     "description": "Analyze errors and recommend recovery strategies",
-                    "endpoint": "/analyze-performance"
-                }
+                    "endpoint": "/analyze-performance",
+                },
             ],
             "integration_status": "active",
-            "ai_service": "integrated"
+            "ai_service": "integrated",
         }
-        
+
         return prompts_info
-        
+
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
