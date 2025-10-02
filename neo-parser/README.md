@@ -1,37 +1,44 @@
 # NEO Parser Service
 
-Сервис для парсинга веб-приложений, API и документации.
+Web application parsing service with stealth capabilities and comprehensive data extraction.
 
-## Описание
+## Overview
 
-NEO Parser - это сервис, который:
-- Парсит веб-приложения (HTML, CSS, JavaScript)
-- Обрабатывает документацию (PDF, Word, Excel)
-- Извлекает API схемы (Swagger, OpenAPI)
-- Анализирует дизайн-системы (Figma)
+NEO Parser is a service that:
+- Parses web applications (HTML, CSS, JavaScript)
+- Processes documents (PDF, Word, Excel)
+- Extracts API schemas (Swagger, OpenAPI)
+- Analyzes design systems (Figma)
+- Provides stealth parsing to bypass bot detection
 
-## Архитектура
+## Architecture
 
-- **FastAPI** - веб-фреймворк
-- **BeautifulSoup** - HTML парсинг
-- **Selenium** - JavaScript выполнение
-- **LangChain** - обработка документов
+- **FastAPI** - Web framework
+- **BeautifulSoup** - HTML parsing
+- **Selenium** - JavaScript execution
+- **Undetected ChromeDriver** - Stealth browser automation
+- **CloudScraper** - Cloudflare bypass
+- **LangChain** - Document processing
 
-## Использование
+## Usage
 
 ```bash
-# Локальная разработка
+# Local development
 docker-compose up neo-parser
 
-# API вызов
+# API call
 curl -X POST "http://localhost:8001/parse-web" \
   -H "Content-Type: application/json" \
-  -d '{"url": "https://example.com"}'
+  -d '{"url": "https://example.com", "use_stealth": true}'
 ```
 
-## Поддерживаемые форматы
+## Supported Formats
 
-- **Веб**: HTML, CSS, JavaScript
-- **Документы**: PDF, Word, Excel, CSV
+- **Web**: HTML, CSS, JavaScript
+- **Documents**: PDF, Word, Excel, CSV
 - **API**: Swagger, OpenAPI, Postman
-- **Дизайн**: Figma, Sketch
+- **Design**: Figma, Sketch
+
+## Documentation
+
+For detailed documentation, see [docs/README.md](docs/README.md)

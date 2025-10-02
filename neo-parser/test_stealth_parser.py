@@ -11,29 +11,29 @@ from stealth_config import StealthConfig, TEST_SITES, CLOUDFLARE_TEST_SITES
 
 def test_basic_stealth():
     """Базовый тест стелс-парсера"""
-    print("🕵️ Тестируем базовый стелс-парсер...")
+    print("[STEALTH] Тестируем базовый стелс-парсер...")
 
     parser = StealthWebParser(headless=True)
 
     # Тестируем на простом сайте
     test_url = "https://httpbin.org/headers"
-    print(f"📡 Тестируем на: {test_url}")
+    print(f"[TEST] Тестируем на: {test_url}")
 
     start_time = time.time()
     result = parser.parse_with_multiple_methods(test_url, "medium")
     end_time = time.time()
 
-    print(f"⏱️ Время выполнения: {end_time - start_time:.2f} секунд")
-    print(f"✅ Успешный метод: {result.get('successful_method', 'Неизвестно')}")
-    print(f"🔄 Попробованные методы: {result.get('methods_tried', [])}")
+    print(f"[TIME] Время выполнения: {end_time - start_time:.2f} секунд")
+    print(f"[SUCCESS] Успешный метод: {result.get('successful_method', 'Неизвестно')}")
+    print(f"[METHODS] Попробованные методы: {result.get('methods_tried', [])}")
 
     if result.get("data") and result["data"].get("status") == "success":
-        print("✅ Парсинг успешен!")
+        print("[SUCCESS] Парсинг успешен!")
         basic_info = result["data"].get("basic_info", {})
-        print(f"📄 Заголовок страницы: {basic_info.get('title', 'Не найден')}")
-        print(f"🌐 Домен: {basic_info.get('domain', 'Не найден')}")
+        print(f"[INFO] Заголовок страницы: {basic_info.get('title', 'Не найден')}")
+        print(f"[INFO] Домен: {basic_info.get('domain', 'Не найден')}")
     else:
-        print("❌ Парсинг не удался")
+        print("[ERROR] Парсинг не удался")
         print(f"Ошибка: {result.get('error', 'Неизвестная ошибка')}")
 
     return result
@@ -41,28 +41,28 @@ def test_basic_stealth():
 
 def test_bot_detection_sites():
     """Тест на сайтах с детектированием ботов"""
-    print("\n🤖 Тестируем на сайтах с детектированием ботов...")
+    print("\n[BOT_TEST] Тестируем на сайтах с детектированием ботов...")
 
     parser = StealthWebParser(headless=False)  # Не headless для лучшего обхода
 
     for site in TEST_SITES[:2]:  # Тестируем только первые 2
-        print(f"\n🎯 Тестируем: {site}")
+        print(f"\n[TARGET] Тестируем: {site}")
 
         try:
             start_time = time.time()
             result = parser.parse_with_multiple_methods(site, "basic")
             end_time = time.time()
 
-            print(f"⏱️ Время: {end_time - start_time:.2f}s")
-            print(f"✅ Метод: {result.get('successful_method', 'Неизвестно')}")
+            print(f"[TIME] Время: {end_time - start_time:.2f}s")
+            print(f"[SUCCESS] Метод: {result.get('successful_method', 'Неизвестно')}")
 
             if result.get("data") and result["data"].get("status") == "success":
-                print("✅ Обход успешен!")
+                print("[SUCCESS] Обход успешен!")
             else:
-                print("❌ Обход не удался")
+                print("[ERROR] Обход не удался")
 
         except Exception as e:
-            print(f"❌ Ошибка: {e}")
+            print(f"[ERROR] Ошибка: {e}")
 
 
 def test_cloudflare_bypass():
@@ -72,28 +72,28 @@ def test_cloudflare_bypass():
     parser = StealthWebParser(headless=False)
 
     for site in CLOUDFLARE_TEST_SITES[:1]:  # Тестируем только первый
-        print(f"\n🛡️ Тестируем Cloudflare на: {site}")
+        print(f"\n[CLOUDFLARE] Тестируем Cloudflare на: {site}")
 
         try:
             start_time = time.time()
             result = parser.parse_with_multiple_methods(site, "basic")
             end_time = time.time()
 
-            print(f"⏱️ Время: {end_time - start_time:.2f}s")
-            print(f"✅ Метод: {result.get('successful_method', 'Неизвестно')}")
+            print(f"[TIME] Время: {end_time - start_time:.2f}s")
+            print(f"[SUCCESS] Метод: {result.get('successful_method', 'Неизвестно')}")
 
             if result.get("data") and result["data"].get("status") == "success":
-                print("✅ Cloudflare обойден!")
+                print("[SUCCESS] Cloudflare обойден!")
             else:
-                print("❌ Cloudflare не обойден")
+                print("[ERROR] Cloudflare не обойден")
 
         except Exception as e:
-            print(f"❌ Ошибка: {e}")
+            print(f"[ERROR] Ошибка: {e}")
 
 
 def test_different_methods():
     """Тест различных методов парсинга"""
-    print("\n🔄 Тестируем различные методы парсинга...")
+    print("\n[METHODS] Тестируем различные методы парсинга...")
 
     test_url = "https://example.com"
 
@@ -102,9 +102,9 @@ def test_different_methods():
     parser = StealthWebParser()
     result = parser._bypass_cloudflare(test_url)
     if result:
-        print("✅ CloudScraper работает")
+        print("[SUCCESS] CloudScraper работает")
     else:
-        print("❌ CloudScraper не работает")
+        print("[ERROR] CloudScraper не работает")
 
     # Тест 2: Полный стелс-парсер
     print("\n2️⃣ Тест полного стелс-парсера...")
@@ -123,7 +123,7 @@ def test_human_behavior():
         delay = config.get_human_delay(delay_type)
         print(f"  {delay_type}: {delay:.3f}s")
 
-    print("\n🕵️ Случайные User-Agent'ы:")
+    print("\n[STEALTH] Случайные User-Agent'ы:")
     for i in range(3):
         ua = config.get_random_user_agent()
         print(f"  {i+1}: {ua[:50]}...")
@@ -141,7 +141,7 @@ def save_test_results(results: dict, filename: str = "stealth_test_results.json"
             json.dump(results, f, ensure_ascii=False, indent=2)
         print(f"💾 Результаты сохранены в {filename}")
     except Exception as e:
-        print(f"❌ Ошибка сохранения: {e}")
+        print(f"[ERROR] Ошибка сохранения: {e}")
 
 
 def main():
@@ -182,7 +182,7 @@ def main():
     except KeyboardInterrupt:
         print("\n⏹️ Тесты прерваны пользователем")
     except Exception as e:
-        print(f"\n❌ Критическая ошибка: {e}")
+        print(f"\n[ERROR] Критическая ошибка: {e}")
 
     finally:
         print("\n" + "=" * 50)

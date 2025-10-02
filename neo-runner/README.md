@@ -1,30 +1,67 @@
 # NEO Runner Service
 
-Сервис для выполнения сгенерированных тестов.
+Test execution service that runs generated tests across different frameworks and environments.
 
-## Описание
+## Overview
 
-NEO Runner - это сервис, который:
-- Выполняет E2E тесты (Python+Selenium, JavaScript+Playwright)
-- Запускает API тесты
-- Проводит нагрузочное тестирование
-- Генерирует отчеты Allure
+NEO Runner is a service that:
+- Executes tests from multiple frameworks
+- Manages test environments
+- Collects and aggregates results
+- Provides parallel execution capabilities
+- Generates comprehensive reports
 
-## Архитектура
+## Architecture
 
-- **FastAPI** - веб-фреймворк
-- **Pytest** - Python тесты
-- **Jest** - JavaScript тесты
-- **Allure** - отчетность
+- **FastAPI** - Web framework
+- **Docker** - Containerized execution
+- **Multi-framework support** - Jest, Playwright, Pytest, Selenium
 
-## Использование
+## Supported Test Types
+
+### JavaScript
+- **Jest** - Unit and integration tests
+- **Playwright** - E2E browser automation
+
+### Python
+- **Pytest** - Unit and integration tests
+- **Selenium** - E2E browser automation
+
+## Usage
 
 ```bash
-# Локальная разработка
+# Local development
 docker-compose up neo-runner
 
-# Запуск тестов
+# API call
 curl -X POST "http://localhost:8003/run-tests" \
   -H "Content-Type: application/json" \
-  -d '{"test_path": "./tests", "stack": "python"}'
+  -d '{"framework": "jest", "test_path": "/tests"}'
 ```
+
+## Features
+
+- **Parallel Execution** - Run multiple test suites simultaneously
+- **Environment Isolation** - Each test run in clean environment
+- **Result Aggregation** - Unified reporting across frameworks
+- **Real-time Status** - Live execution monitoring
+
+## Result Format
+
+```json
+{
+  "run_id": "unique_id",
+  "framework": "jest|playwright|pytest|selenium",
+  "status": "success|failure|error",
+  "tests_total": 10,
+  "tests_passed": 8,
+  "tests_failed": 2,
+  "execution_time": "30.5s",
+  "results": [...],
+  "logs": [...]
+}
+```
+
+## Documentation
+
+For detailed documentation, see [docs/README.md](docs/README.md)

@@ -8,6 +8,7 @@
 # Parsing results and generated data
 .neo/data/
 parsing_results/
+data/  # Новая структура данных
 project_context.json
 ui_elements.json
 api_endpoints.json

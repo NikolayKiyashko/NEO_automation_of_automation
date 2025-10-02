@@ -1,202 +1,286 @@
 # NEO Framework
 
-Универсальный AI-фреймворк для автоматизации тестирования с поддержкой Python+Selenium и JavaScript+Playwright.
+Universal AI-powered testing automation framework with support for Python+Selenium and JavaScript+Playwright.
 
-## 🚀 Возможности
+## 🚀 Features
 
-- **AI-анализ** веб-приложений и документации
-- **Автоматическая генерация** тестов на разных стеках
-- **Парсинг** HTML, CSS, JavaScript, API, документов
-- **Поддержка** Python+Selenium и JavaScript+Playwright
-- **CI/CD интеграция** (GitHub Actions, Jenkins, GitLab CI)
-- **Allure отчетность** с полным мониторингом
+- **AI Analysis** of web applications and documentation
+- **Automated Test Generation** across multiple technology stacks
+- **Comprehensive Parsing** of HTML, CSS, JavaScript, APIs, and documents
+- **Multi-Framework Support** for Python+Selenium and JavaScript+Playwright
+- **CI/CD Integration** with GitHub Actions, Jenkins, GitLab CI
+- **Professional Reporting** with detailed monitoring and analytics
 
-## 🏗️ Архитектура
+## 🏗️ Architecture
 
-Микросервисная архитектура из 5 сервисов:
+The NEO Framework consists of 5 microservices:
 
-- **neo-core** - AI ядро для анализа и принятия решений
-- **neo-parser** - парсинг веб-приложений и документации
-- **neo-generator** - генерация тестов на разных стеках
-- **neo-runner** - выполнение тестов
-- **neo-ci** - интеграция с CI/CD пайплайнами
+### NEO Parser (Port 8001)
+- **Web Application Parsing** with stealth capabilities
+- **Document Processing** (PDF, Word, Excel)
+- **API Schema Extraction** (Swagger, OpenAPI)
+- **Bot Detection Bypass** using advanced techniques
 
-## 🚀 Быстрый старт
+### NEO Core (Port 8000)
+- **Central Orchestration** and service coordination
+- **AI-Powered Analysis** using OpenAI API
+- **Configuration Management** and decision-making
+- **Health Monitoring** across all services
 
-### 1. Клонирование репозитория
+### NEO Generator (Port 8002)
+- **Multi-Framework Test Generation**
+  - JavaScript: Jest (unit), Playwright (E2E)
+  - Python: Pytest (unit), Selenium (E2E)
+- **Template-Based Approach** with Jinja2
+- **Best Practices** implementation
+
+### NEO Runner (Port 8003)
+- **Test Execution Engine** with parallel processing
+- **Result Aggregation** across frameworks
+- **Real-time Monitoring** and status reporting
+- **Environment Management** and isolation
+
+### NEO CI (Port 8004)
+- **Pipeline Orchestration** and workflow management
+- **Git Integration** with webhook support
+- **Continuous Testing** automation
+- **Notification Systems** integration
+
+## 🚀 Quick Start
+
+### Prerequisites
+- Docker and Docker Compose
+- Git
+- OpenAI API key (for AI features)
+
+### Installation
 
 ```bash
+# Clone repository
 git clone <repository-url>
 cd NEO
-```
 
-### 2. Настройка конфигурации
+# Set environment variables
+export OPENAI_API_KEY="your-api-key"
 
-```bash
-# Скопируйте пример локальной конфигурации
-cp .neo/local.yaml.example .neo/local.yaml
-
-# Отредактируйте конфигурацию
-nano .neo/local.yaml
-```
-
-### 3. Запуск локальной разработки
-
-```bash
-# Запуск всех сервисов
+# Start all services
 docker-compose up
-
-# Или запуск конкретного сервиса
-docker-compose up neo-core
 ```
 
-### 4. Использование
+### Verify Installation
 
 ```bash
-# Анализ проекта
-curl -X POST "http://localhost:8000/analyze-project" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "url": "https://example.com",
-    "name": "Example Project",
-    "settings": {"parsing_level": "deep"}
-  }'
+# Check service health
+curl http://localhost:8000/health  # NEO Core
+curl http://localhost:8001/health  # NEO Parser
+curl http://localhost:8002/health  # NEO Generator
+curl http://localhost:8003/health  # NEO Runner
+curl http://localhost:8004/health  # NEO CI
+```
 
-# Парсинг веб-приложения
+## 📖 Usage Examples
+
+### Parse Web Application
+```bash
 curl -X POST "http://localhost:8001/parse-web" \
   -H "Content-Type: application/json" \
   -d '{
     "url": "https://example.com",
-    "parse_level": "deep"
+    "parse_level": "medium",
+    "use_stealth": true
   }'
+```
 
-# Генерация тестов
+### Generate Tests
+```bash
 curl -X POST "http://localhost:8002/generate-tests" \
   -H "Content-Type: application/json" \
   -d '{
-    "stack": "python",
-    "test_type": "e2e",
-    "data": {"project_name": "Example", "test_scenarios": []}
+    "framework": "jest",
+    "test_data": {...}
   }'
 ```
 
-## 📁 Структура проекта
+### Run Tests
+```bash
+curl -X POST "http://localhost:8003/run-tests" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "framework": "jest",
+    "test_path": "/tests"
+  }'
+```
+
+## 🛠️ Technology Stack
+
+### Backend
+- **Python 3.11+** - Primary language
+- **FastAPI** - Web framework
+- **Docker** - Containerization
+- **Pydantic** - Data validation
+
+### Parsing & Automation
+- **Selenium + Undetected ChromeDriver** - Stealth browser automation
+- **BeautifulSoup** - HTML parsing
+- **CloudScraper** - Anti-bot protection bypass
+- **Requests-HTML** - JavaScript rendering
+
+### AI & Templates
+- **OpenAI API** - AI analysis and insights
+- **Jinja2** - Template engine
+- **LangChain** - Document processing
+
+### Testing Frameworks
+- **Jest** - JavaScript unit and integration tests
+- **Playwright** - JavaScript E2E browser tests
+- **Pytest** - Python unit and integration tests
+- **Selenium** - Python E2E browser tests
+
+## 📁 Project Structure
 
 ```
 NEO/
-├── neo-core/              # AI ядро (приватный)
-├── neo-parser/            # Парсинг (приватный)
-├── neo-generator/         # Генерация тестов (приватный)
-├── neo-runner/            # Выполнение тестов (открытый)
-├── neo-ci/                # CI/CD интеграция (открытый)
-├── .neo/                  # Конфигурация
-│   ├── global.yaml        # Глобальные настройки
-│   ├── project.yaml       # Настройки проекта
-│   └── local.yaml.example # Пример локальной конфигурации
-├── docker-compose.yml     # Локальная разработка
-└── docs/                  # Документация
+├── neo-core/           # Central orchestration service
+├── neo-parser/         # Web parsing and data extraction
+├── neo-generator/      # Test generation engine
+├── neo-runner/         # Test execution service
+├── neo-ci/            # CI/CD pipeline management
+├── data/              # Centralized data storage
+├── docs/              # Project documentation
+└── docker-compose.yml # Service orchestration
 ```
 
-## ⚙️ Конфигурация
+## 🔧 Configuration
 
-### Иерархия конфигов
-
-1. **global.yaml** - глобальные настройки (в репозитории)
-2. **project.yaml** - настройки проекта (в репозитории)
-3. **local.yaml** - локальные настройки (gitignored)
-4. **core-token.yaml** - токены доступа (gitignored)
-
-### Пример конфигурации
-
-```yaml
-# .neo/project.yaml
-project:
-  name: "my-project"
-  url: "https://myapp.com"
-  description: "My awesome app"
-
-parsing:
-  level: "deep"
-  include_javascript: true
-  include_css: true
-
-test_generation:
-  stack: "python"  # или "javascript"
-  test_types: ["e2e", "api", "load"]
-```
-
-## 🔒 Безопасность
-
-- **Core сервисы** в приватных репозиториях
-- **Docker + Private Registry** для защиты
-- **Токены** в gitignored файлах
-- **Локальное выполнение** без утечки данных
-
-## 📊 Отчетность
-
-- **Allure Framework** для детальных отчетов
-- **Скриншоты** при падениях тестов
-- **Логи консоли** браузера
-- **Network трафик** для отладки
-- **Метрики производительности**
-
-## 🛠️ Разработка
-
-### Требования
-
-- Docker & Docker Compose
-- Python 3.11+
-- Node.js 18+ (для JS тестов)
-
-### Запуск тестов
-
+### Environment Variables
 ```bash
-# Python тесты
-cd neo-core
-pytest
+# Core service
+OPENAI_API_KEY=your-openai-api-key
+LOG_LEVEL=INFO
 
-# JavaScript тесты
-cd neo-runner
-npm test
+# Parser service (optional)
+USE_PROXY=false
+HEADLESS_MODE=true
 ```
 
-### Линтинг
+### Service Configuration
+Each service has its own configuration files:
+- `neo-core/test_config.yaml` - Core service settings
+- `neo-parser/requirements.txt` - Parser dependencies
+- `neo-generator/templates/` - Test templates
+- `neo-runner/` - Execution configurations
 
+## 📊 Data Management
+
+The framework includes a comprehensive data management system:
+
+### Directory Structure
+```
+data/
+├── parsing_results/    # Web parsing results
+│   ├── sessions/      # Daily session data
+│   ├── reports/       # Analysis reports
+│   └── exports/       # CSV/JSON exports
+├── logs/              # Service logs
+└── cache/             # Temporary cache
+```
+
+### Data Manager Features
+- Automatic session organization
+- CSV export capabilities
+- Cache management with TTL
+- Cleanup of old files
+- Storage statistics
+
+## 🧪 Testing
+
+### Run Integration Tests
 ```bash
-# Python
-black .
-isort .
+# Test individual services
+cd neo-parser && python test_stealth_parser.py
+cd neo-generator && python test_generator.py
 
-# JavaScript
-npm run lint
+# Test service communication
+python integration_test.py
 ```
 
-## 📈 Roadmap
+### Test Real Websites
+```bash
+cd neo-parser
+python test_and_save_results.py
+```
 
-- [x] **Фаза 1**: Инфраструктура и базовые сервисы
-- [ ] **Фаза 2**: MVP Core сервиса с AI логикой
-- [ ] **Фаза 3**: Расширенный парсинг документов
-- [ ] **Фаза 4**: Продвинутая генерация тестов
-- [ ] **Фаза 5**: CI/CD интеграция
-- [ ] **Фаза 6**: Оптимизация и масштабирование
+## 📈 Monitoring & Logging
 
-## 🤝 Вклад в проект
+### Health Checks
+All services provide health check endpoints at `/health`
 
-1. Fork репозитория
-2. Создайте feature branch
-3. Внесите изменения
-4. Создайте Pull Request
+### Logging
+- Centralized logging in `data/logs/`
+- Daily log rotation
+- Structured JSON logging
+- Error tracking and alerting
 
-## 📄 Лицензия
+### Metrics
+- Service response times
+- Success/failure rates
+- Resource utilization
+- Test execution statistics
 
-MIT License - см. [LICENSE](LICENSE) файл.
+## 🔒 Security
 
-## 📞 Поддержка
+### API Security
+- Input validation with Pydantic
+- CORS configuration
+- Rate limiting capabilities
+- Error handling without information leakage
 
-- GitHub Issues для багов и feature requests
-- Discussions для вопросов и обсуждений
-- Wiki для документации
+### Data Protection
+- Secure configuration management
+- No sensitive data in logs
+- Encrypted data storage options
+- Access control mechanisms
+
+## 🚀 Deployment
+
+### Development
+```bash
+docker-compose up
+```
+
+### Production
+- Use production Docker Compose configuration
+- Set up reverse proxy (Nginx)
+- Configure SSL certificates
+- Set up monitoring and alerting
+- Implement backup strategies
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit changes (`git commit -m 'Add amazing feature'`)
+4. Push to branch (`git push origin feature/amazing-feature`)
+5. Open Pull Request
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 🆘 Support
+
+- **Documentation**: See `docs/` directory
+- **Issues**: GitHub Issues
+- **Discussions**: GitHub Discussions
+
+## 🎯 Roadmap
+
+- [ ] Visual regression testing
+- [ ] Mobile app testing support
+- [ ] Advanced AI test maintenance
+- [ ] Cloud platform integrations
+- [ ] Performance testing automation
 
 ---
 
-**NEO Framework** - делаем автоматизацию тестирования простой и быстрой! 🚀
+**NEO Framework** - Transforming test automation through AI-powered intelligence and multi-framework support.

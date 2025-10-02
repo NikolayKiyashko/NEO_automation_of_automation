@@ -1,36 +1,49 @@
 # NEO Core Service
 
-Основной AI сервис для анализа требований и генерации тестов.
+Central AI service for analysis and decision-making in the testing automation pipeline.
 
-## Описание
+## Overview
 
-NEO Core - это центральный сервис, который:
-- Анализирует входные данные проекта
-- Принимает решения о стратегии тестирования
-- Координирует работу других сервисов
-- Генерирует финальные тесты
+NEO Core is the central service that:
+- Analyzes project input data
+- Makes testing strategy decisions
+- Coordinates other services
+- Provides AI-powered insights
+- Manages configuration and orchestration
 
-## Архитектура
+## Architecture
 
-- **FastAPI** - веб-фреймворк
-- **OpenAI API** - AI логика
-- **LangChain** - работа с документацией
-- **Docker** - контейнеризация
+- **FastAPI** - Web framework
+- **OpenAI API** - AI analysis capabilities
+- **Pydantic** - Data validation
+- **YAML** - Configuration management
 
-## Использование
+## Features
+
+- **AI Analysis** - Intelligent test strategy recommendations
+- **Service Orchestration** - Coordinates parser, generator, runner, CI
+- **Configuration Management** - Centralized settings
+- **Health Monitoring** - Service status tracking
+
+## Usage
 
 ```bash
-# Локальная разработка
+# Local development
 docker-compose up neo-core
 
-# Продакшен
-docker run --rm -v $(pwd):/output \
-  -e GITHUB_TOKEN=your_token \
-  ghcr.io/your-username/neo-core:latest \
-  --project-url https://app.com \
-  --output /output/tests
+# API call
+curl -X POST "http://localhost:8000/analyze" \
+  -H "Content-Type: application/json" \
+  -d '{"project_data": {...}}'
 ```
 
-## Конфигурация
+## Configuration
 
-См. `.neo/` директорию для конфигурационных файлов.
+Edit `test_config.yaml` to configure:
+- OpenAI API settings
+- Service endpoints
+- Analysis parameters
+
+## Documentation
+
+For detailed documentation, see [docs/README.md](docs/README.md)

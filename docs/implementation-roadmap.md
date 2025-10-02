@@ -1,429 +1,102 @@
-# NEO Framework - Детальный роудмап реализации
-
-## Обзор проекта
-Универсальный AI-фреймворк для автоматизации тестирования с поддержкой Python+Selenium и JavaScript+Playwright.
-
-## Архитектура
-- **Микросервисная** - 5 отдельных репозиториев
-- **Docker + Private Registry** - защита Core продукта
-- **Иерархия конфигов** - максимальная безопасность
-- **Allure отчетность** - полный мониторинг
-
----
-
-## ФАЗА 1: ПОДГОТОВКА И ИНФРАСТРУКТУРА (2-3 недели)
-
-### 1.1 Создание репозиториев (1 неделя)
-- [ ] **neo-core** (приватный)
-  - [ ] Создать GitHub репозиторий
-  - [ ] Настроить GitHub Container Registry
-  - [ ] Создать базовую структуру Python проекта
-  - [ ] Настроить GitHub Actions для сборки Docker image
-
-- [ ] **neo-parser** (приватный)
-  - [ ] Создать GitHub репозиторий
-  - [ ] Настроить GitHub Container Registry
-  - [ ] Создать базовую структуру Python проекта
-  - [ ] Настроить GitHub Actions для сборки Docker image
-
-- [ ] **neo-generator** (приватный)
-  - [ ] Создать GitHub репозиторий
-  - [ ] Настроить GitHub Container Registry
-  - [ ] Создать базовую структуру Python проекта
-  - [ ] Настроить GitHub Actions для сборки Docker image
-
-- [ ] **neo-runner** (открытый)
-  - [ ] Создать GitHub репозиторий
-  - [ ] Создать базовую структуру проекта
-  - [ ] Настроить CI/CD
-
-- [ ] **neo-ci** (открытый)
-  - [ ] Создать GitHub репозиторий
-  - [ ] Создать базовую структуру проекта
-  - [ ] Настроить CI/CD
-
-### 1.2 Настройка инфраструктуры (1 неделя)
-- [ ] **Docker Compose** для локальной разработки
-  - [ ] Создать docker-compose.yml
-  - [ ] Настроить сеть между сервисами
-  - [ ] Создать volumes для данных
-
-- [ ] **Конфигурационная система**
-  - [ ] Создать шаблоны конфигов (global.yaml, project.yaml)
-  - [ ] Настроить иерархию конфигов
-  - [ ] Создать .gitignore для чувствительных данных
-
-- [ ] **Система версионирования**
-  - [ ] Настроить semantic versioning
-  - [ ] Создать CHANGELOG.md
-  - [ ] Настроить автоматическое версионирование
-
-### 1.3 Базовые зависимости (1 неделя)
-- [ ] **Python зависимости**
-  - [ ] FastAPI + Uvicorn
-  - [ ] LangChain + OpenAI
-  - [ ] BeautifulSoup + Selenium
-  - [ ] PyPDF2 + python-docx + openpyxl
-  - [ ] Pytest + Allure
-
-- [ ] **JavaScript зависимости**
-  - [ ] Playwright
-  - [ ] Jest
-  - [ ] Axios для API тестов
-
-- [ ] **Docker зависимости**
-  - [ ] Базовые Python и Node.js образы
-  - [ ] Настройка multi-stage builds
-
----
-
-## ФАЗА 2: MVP CORE СЕРВИСА (4-6 недель)
-
-### 2.1 Базовая AI логика (2 недели)
-- [ ] **OpenAI интеграция**
-  - [ ] Настройка API ключей
-  - [ ] Создание базовых промптов
-  - [ ] Система контекста и памяти
-
-- [ ] **Анализ требований**
-  - [ ] Парсинг YAML конфигов
-  - [ ] Извлечение бизнес-правил
-  - [ ] Формирование контекста проекта
-
-- [ ] **Планирование тестов**
-  - [ ] Генерация тест-планов
-  - [ ] Приоритизация сценариев
-  - [ ] Оценка сложности
-
-### 2.2 Простой парсер веб-приложений (2 недели)
-- [ ] **HTML парсинг**
-  - [ ] BeautifulSoup для извлечения элементов
-  - [ ] Поиск форм, кнопок, ссылок
-  - [ ] Извлечение текстового контента
-
-- [ ] **CSS анализ**
-  - [ ] Парсинг стилей
-  - [ ] Поиск селекторов
-  - [ ] Анализ responsive дизайна
-
-- [ ] **JavaScript анализ**
-  - [ ] Selenium для выполнения JS
-  - [ ] Извлечение API вызовов
-  - [ ] Анализ событий и взаимодействий
-
-### 2.3 Базовый генератор тестов (2 недели)
-- [ ] **Python + Selenium тесты**
-  - [ ] Шаблоны для E2E тестов
-  - [ ] Генерация Page Object Model
-  - [ ] Базовые assertions
-
-- [ ] **API тесты**
-  - [ ] Генерация REST API тестов
-  - [ ] Валидация ответов
-  - [ ] Тестовые данные
-
-- [ ] **Структура проекта**
-  - [ ] Гибридная структура папок
-  - [ ] Конфигурационные файлы
-  - [ ] Requirements.txt
-
----
-
-## ФАЗА 3: РАСШИРЕННЫЙ ПАРСИНГ (3-4 недели)
-
-### 3.1 Парсинг документации (2 недели)
-- [ ] **PDF документы**
-  - [ ] PyPDF2 для извлечения текста
-  - [ ] OCR для сканированных документов
-  - [ ] Извлечение таблиц
-
-- [ ] **Word документы**
-  - [ ] python-docx для структурирования
-  - [ ] Извлечение заголовков и списков
-  - [ ] Анализ форматирования
-
-- [ ] **Excel/CSV файлы**
-  - [ ] openpyxl для Excel
-  - [ ] pandas для CSV
-  - [ ] Извлечение тестовых данных
-
-### 3.2 API документация (1 неделя)
-- [ ] **Swagger/OpenAPI**
-  - [ ] Парсинг JSON/YAML схем
-  - [ ] Извлечение endpoints
-  - [ ] Валидация схем
-
-- [ ] **Postman коллекции**
-  - [ ] Импорт коллекций
-  - [ ] Извлечение запросов
-  - [ ] Генерация тестов
-
-### 3.3 Дизайн-системы (1 неделя)
-- [ ] **Figma API**
-  - [ ] Интеграция с Figma API
-  - [ ] Извлечение компонентов
-  - [ ] Анализ дизайн-системы
-
-- [ ] **Экспорт дизайнов**
-  - [ ] Скачивание изображений
-  - [ ] Извлечение цветов и шрифтов
-  - [ ] Анализ макетов
-
----
-
-## ФАЗА 4: ПРОДВИНУТАЯ ГЕНЕРАЦИЯ ТЕСТОВ (4-5 недель)
-
-### 4.1 JavaScript + Playwright тесты (2 недели)
-- [ ] **Playwright интеграция**
-  - [ ] Настройка Playwright
-  - [ ] Генерация E2E тестов
-  - [ ] Поддержка разных браузеров
-
-- [ ] **Jest тестирование**
-  - [ ] Настройка Jest
-  - [ ] Генерация unit тестов
-  - [ ] Mocking и stubbing
-
-### 4.2 Нагрузочное тестирование (1 неделя)
-- [ ] **Locust тесты**
-  - [ ] Генерация нагрузочных сценариев
-  - [ ] Настройка пользовательских сценариев
-  - [ ] Анализ производительности
-
-- [ ] **K6 тесты**
-  - [ ] Альтернативный инструмент
-  - [ ] JavaScript сценарии
-  - [ ] Интеграция с CI/CD
-
-### 4.3 Тесты безопасности (1 неделя)
-- [ ] **OWASP ZAP интеграция**
-  - [ ] Автоматическое сканирование
-  - [ ] Генерация security тестов
-  - [ ] Отчеты по уязвимостям
-
-- [ ] **Базовые security тесты**
-  - [ ] SQL injection тесты
-  - [ ] XSS тесты
-  - [ ] Authentication тесты
-
-### 4.4 Улучшенная AI логика (1 неделя)
-- [ ] **Контекстное понимание**
-  - [ ] Анализ бизнес-логики
-  - [ ] Генерация сложных сценариев
-  - [ ] Адаптация под домен
-
-- [ ] **Качество тестов**
-  - [ ] Валидация сгенерированных тестов
-  - [ ] Предложения по улучшению
-  - [ ] Рефакторинг тестов
-
----
-
-## ФАЗА 5: CI/CD И ИНТЕГРАЦИЯ (3-4 недели)
-
-### 5.1 GitHub Actions (1 неделя)
-- [ ] **Workflow для тестов**
-  - [ ] Автоматический запуск тестов
-  - [ ] Параллельное выполнение
-  - [ ] Уведомления о результатах
-
-- [ ] **Docker сборка**
-  - [ ] Автоматическая сборка образов
-  - [ ] Публикация в registry
-  - [ ] Версионирование образов
-
-### 5.2 Jenkins интеграция (1 неделя)
-- [ ] **Jenkinsfile**
-  - [ ] Pipeline для тестов
-  - [ ] Интеграция с Allure
-  - [ ] Уведомления в Slack/Teams
-
-- [ ] **Плагины**
-  - [ ] Allure Jenkins Plugin
-  - [ ] Docker Plugin
-  - [ ] Notification Plugin
-
-### 5.3 GitLab CI (1 неделя)
-- [ ] **.gitlab-ci.yml**
-  - [ ] Pipeline конфигурация
-  - [ ] Интеграция с GitLab Registry
-  - [ ] Merge request интеграция
-
-### 5.4 Allure отчетность (1 неделя)
-- [ ] **Allure Framework**
-  - [ ] Настройка Allure
-  - [ ] Генерация отчетов
-  - [ ] История тестов
-
-- [ ] **Расширенная отчетность**
-  - [ ] Скриншоты при падениях
-  - [ ] Логи консоли браузера
-  - [ ] Network трафик
-  - [ ] Метрики производительности
-
----
-
-## ФАЗА 6: ОПТИМИЗАЦИЯ И МАСШТАБИРОВАНИЕ (2-3 недели)
-
-### 6.1 Производительность (1 неделя)
-- [ ] **Оптимизация парсинга**
-  - [ ] Кэширование результатов
-  - [ ] Параллельная обработка
-  - [ ] Оптимизация памяти
-
-- [ ] **Оптимизация тестов**
-  - [ ] Параллельное выполнение
-  - [ ] Оптимизация селекторов
-  - [ ] Уменьшение времени выполнения
-
-### 6.2 Масштабируемость (1 неделя)
-- [ ] **Микросервисная архитектура**
-  - [ ] Разделение ответственности
-  - [ ] Независимое развертывание
-  - [ ] Service discovery
-
-- [ ] **Конфигурация**
-  - [ ] Централизованная конфигурация
-  - [ ] Environment-specific настройки
-  - [ ] Secrets management
-
-### 6.3 Мониторинг (1 неделя)
-- [ ] **Логирование**
-  - [ ] Structured logging
-  - [ ] Централизованные логи
-  - [ ] Log aggregation
-
-- [ ] **Метрики**
-  - [ ] Prometheus интеграция
-  - [ ] Grafana дашборды
-  - [ ] Алерты и уведомления
-
----
-
-## ФАЗА 7: ДОКУМЕНТАЦИЯ И ТЕСТИРОВАНИЕ (2-3 недели)
-
-### 7.1 Документация (1 неделя)
-- [ ] **Пользовательская документация**
-  - [ ] README для каждого сервиса
-  - [ ] Руководство по установке
-  - [ ] Примеры использования
-
-- [ ] **API документация**
-  - [ ] OpenAPI спецификации
-  - [ ] Swagger UI
-  - [ ] Postman коллекции
-
-### 7.2 Тестирование фреймворка (1 неделя)
-- [ ] **Unit тесты**
-  - [ ] Покрытие всех сервисов
-  - [ ] Mocking внешних зависимостей
-  - [ ] Тесты edge cases
-
-- [ ] **Integration тесты**
-  - [ ] Тесты взаимодействия сервисов
-  - [ ] End-to-end тесты фреймворка
-  - [ ] Тесты производительности
-
-### 7.3 Примеры и демо (1 неделя)
-- [ ] **Демо проект**
-  - [ ] Пример веб-приложения
-  - [ ] Полный цикл генерации тестов
-  - [ ] Демонстрация возможностей
-
-- [ ] **Tutorial**
-  - [ ] Пошаговое руководство
-  - [ ] Видео демонстрации
-  - [ ] Best practices
-
----
-
-## ФАЗА 8: ПРОДАКШЕН И ПОДДЕРЖКА (ongoing)
-
-### 8.1 Развертывание (1 неделя)
-- [ ] **Production environment**
-  - [ ] Настройка production серверов
-  - [ ] SSL сертификаты
-  - [ ] Backup стратегия
-
-- [ ] **Мониторинг**
-  - [ ] Uptime мониторинг
-  - [ ] Performance мониторинг
-  - [ ] Error tracking
-
-### 8.2 Поддержка (ongoing)
-- [ ] **Bug fixes**
-  - [ ] Система issue tracking
-  - [ ] Приоритизация багов
-  - [ ] Hotfix процесс
-
-- [ ] **Новые функции**
-  - [ ] Feature requests
-  - [ ] Roadmap планирование
-  - [ ] Backward compatibility
-
----
-
-## ВРЕМЕННЫЕ РАМКИ
-
-| Фаза | Длительность | Ключевые результаты |
-|------|-------------|-------------------|
-| 1 | 2-3 недели | Инфраструктура готова |
-| 2 | 4-6 недель | MVP Core сервиса |
-| 3 | 3-4 недели | Расширенный парсинг |
-| 4 | 4-5 недель | Продвинутая генерация |
-| 5 | 3-4 недели | CI/CD интеграция |
-| 6 | 2-3 недели | Оптимизация |
-| 7 | 2-3 недели | Документация |
-| 8 | ongoing | Продакшен |
-
-**Общее время: 20-28 недель (5-7 месяцев)**
-
----
-
-## КРИТЕРИИ УСПЕХА
-
-### MVP (Фаза 2)
-- [ ] Генерация базовых E2E тестов на Python+Selenium
-- [ ] Парсинг простых веб-приложений
-- [ ] Базовая AI логика работает
-
-### V1.0 (Фаза 4)
-- [ ] Поддержка JavaScript+Playwright
-- [ ] Полный парсинг документации
-- [ ] Генерация всех типов тестов
-- [ ] Базовая CI/CD интеграция
-
-### V2.0 (Фаза 6)
-- [ ] Микросервисная архитектура
-- [ ] Продвинутая AI логика
-- [ ] Полная CI/CD интеграция
-- [ ] Production ready
-
----
-
-## РИСКИ И МИТИГАЦИЯ
-
-### Технические риски
-- **Сложность парсинга** → Поэтапный подход, fallback механизмы
-- **AI точность** → Человеческая валидация, итеративное улучшение
-- **Производительность** → Профилирование, оптимизация
-
-### Временные риски
-- **Переоценка времени** → Буферное время, приоритизация
-- **Зависимости** → Параллельная разработка, mock сервисы
-
-### Бизнес риски
-- **Изменение требований** → Гибкая архитектура, модульность
-- **Конкуренция** → Уникальные возможности, быстрое развитие
-
----
-
-## СЛЕДУЮЩИЕ ШАГИ
-
-1. **Создать репозитории** (neo-core, neo-parser, neo-generator, neo-runner, neo-ci)
-2. **Настроить Docker Compose** для локальной разработки
-3. **Создать базовую структуру** каждого сервиса
-4. **Начать с MVP Core сервиса** - базовая AI логика
-5. **Создать примеры конфигов** и документацию
-
-Готов начать реализацию?
+# NEO Framework - Implementation Roadmap
+
+## Project Overview
+Universal AI-powered testing automation framework with support for Python+Selenium and JavaScript+Playwright.
+
+## Architecture
+- **Microservices** - 5 separate services
+- **Docker containerization** - Isolated environments
+- **API-first design** - RESTful interfaces
+- **Comprehensive documentation** - Professional structure
+
+## Implementation Phases
+
+### Phase 1: Core Infrastructure ✅
+- [x] Basic service structure
+- [x] Docker containerization  
+- [x] API endpoints
+- [x] Service communication
+
+### Phase 2: Advanced Features ✅
+- [x] Stealth web parsing
+- [x] AI-powered analysis
+- [x] Multi-framework test generation
+- [x] Data management system
+
+### Phase 3: Production Readiness ✅
+- [x] Error handling and logging
+- [x] Console encoding fixes
+- [x] Documentation organization
+- [x] English localization
+
+## Service Architecture
+
+### NEO Parser (Port 8001)
+- Web application parsing
+- Stealth bot detection bypass
+- Multi-format document support
+- Data management system
+
+### NEO Core (Port 8000)
+- Central orchestration
+- AI-powered analysis
+- Configuration management
+- Service coordination
+
+### NEO Generator (Port 8002)
+- Multi-framework test generation
+- Template-based approach
+- Jest, Playwright, Pytest, Selenium support
+
+### NEO Runner (Port 8003)
+- Test execution engine
+- Parallel processing
+- Result aggregation
+- Framework abstraction
+
+### NEO CI (Port 8004)
+- Pipeline orchestration
+- Git webhook integration
+- Continuous testing workflows
+
+## Technology Stack
+
+### Core Technologies
+- **Python 3.11+** - Primary language
+- **FastAPI** - Web framework
+- **Docker** - Containerization
+- **Pydantic** - Data validation
+
+### Parsing & Automation
+- **Selenium + Undetected ChromeDriver** - Stealth browsing
+- **BeautifulSoup** - HTML parsing
+- **CloudScraper** - Anti-bot protection bypass
+
+### AI & Templates
+- **OpenAI API** - AI analysis
+- **Jinja2** - Template engine
+- **LangChain** - Document processing
+
+## Deployment
+
+### Development
+```bash
+git clone <repository>
+cd NEO
+docker-compose up
+```
+
+### Production
+- Container orchestration (Kubernetes/Docker Swarm)
+- Load balancing and scaling
+- Monitoring and logging
+- Security hardening
+
+## Success Metrics
+- ✅ All services operational
+- ✅ Comprehensive documentation
+- ✅ Professional code structure
+- ✅ Multi-framework support
+- ✅ Stealth parsing capabilities
+
+The NEO Framework is now production-ready with a complete microservices architecture supporting automated testing across multiple technology stacks.

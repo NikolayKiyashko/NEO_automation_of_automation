@@ -10,7 +10,7 @@ from document_parser import DocumentParser
 def test_web_parser():
     """Test web parser with sample URL"""
 
-    print("🌐 Testing NEO Web Parser")
+    print("[WEB] Testing NEO Web Parser")
     print("=" * 50)
 
     parser = WebParser()
@@ -18,24 +18,24 @@ def test_web_parser():
     # Test with a simple website
     test_url = "https://httpbin.org/html"
 
-    print(f"\n📊 Parsing URL: {test_url}")
+    print(f"\n[PARSE] Parsing URL: {test_url}")
 
     try:
         result = parser.parse_web_application(test_url, parse_level="deep")
 
         if "error" in result:
-            print(f"❌ Error: {result['error']}")
+            print(f"[ERROR] Error: {result['error']}")
             return
 
-        print(f"\n✅ Parsing successful!")
-        print(f"📄 Title: {result['basic_info']['title']}")
-        print(f"🌍 Domain: {result['basic_info']['domain']}")
-        print(f"📏 Page size: {result['metadata']['page_size']} bytes")
-        print(f"⏱️ Response time: {result['metadata']['response_time']:.2f}s")
+        print(f"\n[SUCCESS] Parsing successful!")
+        print(f"[INFO] Title: {result['basic_info']['title']}")
+        print(f"[INFO] Domain: {result['basic_info']['domain']}")
+        print(f"[INFO] Page size: {result['metadata']['page_size']} bytes")
+        print(f"[INFO] Response time: {result['metadata']['response_time']:.2f}s")
 
         # Show elements found
         elements = result.get("elements", {})
-        print(f"\n🔍 Elements found:")
+        print(f"\n[ELEMENTS] Elements found:")
         for element_type, element_list in elements.items():
             if isinstance(element_list, list):
                 print(f"  - {element_type}: {len(element_list)} items")
@@ -45,22 +45,22 @@ def test_web_parser():
         # Show API endpoints
         api_endpoints = result.get("api_endpoints", [])
         if api_endpoints:
-            print(f"\n🔗 API Endpoints found:")
+            print(f"\n[API] API Endpoints found:")
             for endpoint in api_endpoints[:5]:  # Show first 5
                 print(f"  - {endpoint['method']} {endpoint['url']}")
 
-        print(f"\n📋 Full result saved to 'web_parse_result.json'")
+        print(f"\n[SAVE] Full result saved to 'web_parse_result.json'")
         with open("web_parse_result.json", "w", encoding="utf-8") as f:
             json.dump(result, f, indent=2, ensure_ascii=False)
 
     except Exception as e:
-        print(f"❌ Error: {e}")
+        print(f"[ERROR] Error: {e}")
 
 
 def test_document_parser():
     """Test document parser with sample files"""
 
-    print("\n\n📄 Testing NEO Document Parser")
+    print("\n\n[DOC] Testing NEO Document Parser")
     print("=" * 50)
 
     parser = DocumentParser()
@@ -72,38 +72,38 @@ def test_document_parser():
     create_sample_files()
 
     for file_path in test_files:
-        print(f"\n📊 Parsing file: {file_path}")
+        print(f"\n[PARSE] Parsing file: {file_path}")
 
         try:
             result = parser.parse_document(file_path)
 
             if result["status"] == "error":
-                print(f"❌ Error: {result['error']}")
+                print(f"[ERROR] Error: {result['error']}")
                 continue
 
-            print(f"✅ Parsing successful!")
-            print(f"📄 Type: {result['type']}")
-            print(f"📏 File size: {result['metadata']['file_size']} bytes")
+            print(f"[SUCCESS] Parsing successful!")
+            print(f"[INFO] Type: {result['type']}")
+            print(f"[INFO] File size: {result['metadata']['file_size']} bytes")
 
             # Show content summary
             if result["type"] == "text":
                 lines = result.get("lines", [])
-                print(f"📝 Lines: {len(lines)}")
+                print(f"[INFO] Lines: {len(lines)}")
                 if lines:
-                    print(f"📝 First line: {lines[0][:50]}...")
+                    print(f"[INFO] First line: {lines[0][:50]}...")
 
             elif result["type"] == "markdown":
                 headers = result.get("headers", [])
                 links = result.get("links", [])
-                print(f"📝 Headers: {len(headers)}")
-                print(f"🔗 Links: {len(links)}")
+                print(f"[INFO] Headers: {len(headers)}")
+                print(f"[INFO] Links: {len(links)}")
 
-            print(f"📋 Full result saved to '{file_path}_parse_result.json'")
+            print(f"[SAVE] Full result saved to '{file_path}_parse_result.json'")
             with open(f"{file_path}_parse_result.json", "w", encoding="utf-8") as f:
                 json.dump(result, f, indent=2, ensure_ascii=False)
 
         except Exception as e:
-            print(f"❌ Error: {e}")
+            print(f"[ERROR] Error: {e}")
 
 
 def create_sample_files():
@@ -194,7 +194,7 @@ def main():
     test_document_parser()
 
     print("\n" + "=" * 60)
-    print("✅ All tests completed!")
+    print("[SUCCESS] All tests completed!")
 
 
 if __name__ == "__main__":
