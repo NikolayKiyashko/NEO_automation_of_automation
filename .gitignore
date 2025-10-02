@@ -78,6 +78,10 @@ test-results/
 allure-results/
 allure-report/
 coverage/
+*_results.json
+*_result.json
+generator_result_*.json
+*_parse_result.json
 
 # Environment variables
 .env
