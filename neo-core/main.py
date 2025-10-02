@@ -53,6 +53,45 @@ class TestPlan(BaseModel):
     priority: str
 
 
+class WebAppAnalysisRequest(BaseModel):
+    """Web application analysis request"""
+
+    parsed_data: Dict[str, Any]
+    business_context: Optional[Dict[str, Any]] = None
+
+
+class TestStrategyRequest(BaseModel):
+    """Test strategy generation request"""
+
+    technology_stack: str
+    application_type: str = "Web Application"
+    team_size: str = "Small (2-5)"
+    timeline: str = "3-6 months"
+    budget_constraints: str = "Medium"
+    parsed_data: Optional[Dict[str, Any]] = None
+    requirements: Optional[Dict[str, Any]] = None
+
+
+class FrameworkRecommendationRequest(BaseModel):
+    """Framework recommendation request"""
+
+    technology_stack: Dict[str, Any]
+    team_skills: Dict[str, Any]
+    requirements: Dict[str, Any]
+    constraints: Optional[Dict[str, Any]] = None
+    application_type: str = "Web Application"
+
+
+class SecurityAnalysisRequest(BaseModel):
+    """Security analysis request"""
+
+    security_model: Dict[str, Any]
+    authentication: Dict[str, Any]
+    data_handling: Dict[str, Any]
+    api_endpoints: Dict[str, Any]
+    compliance_requirements: Optional[Dict[str, Any]] = None
+
+
 @app.get("/health")
 async def health_check():
     """Health check endpoint"""
@@ -77,36 +116,36 @@ async def analyze_project(config: ProjectConfig):
                 project_name=config.name,
                 test_scenarios=[
                     "Login functionality",
-                    "User registration", 
+                    "User registration",
                     "Main navigation",
                     "API endpoints validation",
                 ],
                 estimated_time="2-3 hours",
                 priority="high",
             )
-            
+
             return {
                 "status": "success",
                 "test_plan": test_plan.dict(),
                 "next_steps": [
                     "Parse web application",
-                    "Extract UI elements", 
+                    "Extract UI elements",
                     "Generate test code",
                 ],
-                "ai_available": False
+                "ai_available": False,
             }
-        
+
         # Use AI analyzer
         project_data = {
             "name": config.name,
             "url": config.url,
             "credentials": config.credentials,
             "documentation": config.documentation,
-            "settings": config.settings
+            "settings": config.settings,
         }
-        
+
         analysis_result = ai_analyzer.analyze_project(project_data)
-        
+
         if analysis_result["status"] == "success":
             return {
                 "status": "success",
@@ -119,7 +158,7 @@ async def analyze_project(config: ProjectConfig):
                     "Extract UI elements",
                     "Generate test code",
                 ],
-                "ai_available": True
+                "ai_available": True,
             }
         else:
             # Use fallback plan
@@ -134,9 +173,9 @@ async def analyze_project(config: ProjectConfig):
                     "Generate test code",
                 ],
                 "ai_available": False,
-                "ai_error": analysis_result["error"]
+                "ai_error": analysis_result["error"],
             }
-            
+
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -156,6 +195,108 @@ async def generate_tests(project_data: Dict[str, Any]):
                 "tests/api/auth_test.py",
                 "tests/load/performance_test.py",
             ],
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post("/analyze-web-app")
+async def analyze_web_application(request: WebAppAnalysisRequest):
+    """Analyze web application using specialized AI prompts"""
+    if not ai_analyzer:
+        raise HTTPException(status_code=503, detail="AI Analyzer not available")
+
+    try:
+        result = ai_analyzer.analyze_web_application(
+            request.parsed_data, request.business_context
+        )
+        return {"status": "success", "analysis": result}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post("/generate-test-strategy")
+async def generate_test_strategy(request: TestStrategyRequest):
+    """Generate comprehensive test strategy"""
+    if not ai_analyzer:
+        raise HTTPException(status_code=503, detail="AI Analyzer not available")
+
+    try:
+        project_details = {
+            "technology_stack": request.technology_stack,
+            "application_type": request.application_type,
+            "team_size": request.team_size,
+            "timeline": request.timeline,
+            "budget_constraints": request.budget_constraints,
+            "parsed_data": request.parsed_data or {},
+            "requirements": request.requirements or {},
+        }
+
+        result = ai_analyzer.generate_test_strategy(project_details)
+        return {"status": "success", "strategy": result}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post("/recommend-frameworks")
+async def recommend_frameworks(request: FrameworkRecommendationRequest):
+    """Recommend optimal testing frameworks"""
+    if not ai_analyzer:
+        raise HTTPException(status_code=503, detail="AI Analyzer not available")
+
+    try:
+        project_context = {
+            "technology_stack": request.technology_stack,
+            "team_skills": request.team_skills,
+            "requirements": request.requirements,
+            "constraints": request.constraints or {},
+            "application_type": request.application_type,
+        }
+
+        result = ai_analyzer.recommend_frameworks(project_context)
+        return {"status": "success", "recommendations": result}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post("/analyze-security")
+async def analyze_security(request: SecurityAnalysisRequest):
+    """Analyze security aspects of the application"""
+    if not ai_analyzer:
+        raise HTTPException(status_code=503, detail="AI Analyzer not available")
+
+    try:
+        security_data = {
+            "security_model": request.security_model,
+            "authentication": request.authentication,
+            "data_handling": request.data_handling,
+            "api_endpoints": request.api_endpoints,
+            "compliance_requirements": request.compliance_requirements or {},
+        }
+
+        result = ai_analyzer.analyze_security(security_data)
+        return {"status": "success", "security_analysis": result}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/analysis-types")
+async def get_analysis_types():
+    """Get available analysis types"""
+    if not ai_analyzer:
+        raise HTTPException(status_code=503, detail="AI Analyzer not available")
+
+    try:
+        types = ai_analyzer.get_available_analysis_types()
+        return {
+            "status": "success",
+            "available_types": types,
+            "endpoints": {
+                "web_app_analysis": "/analyze-web-app",
+                "test_strategy": "/generate-test-strategy",
+                "framework_selection": "/recommend-frameworks",
+                "security_analysis": "/analyze-security",
+            },
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
