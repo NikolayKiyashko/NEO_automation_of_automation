@@ -1,0 +1,209 @@
+{
+  "timestamp": "2025-10-02T22:32:03.234901",
+  "framework_version": "2.3.1",
+  "test_suite_version": "advanced_1.0.0",
+  "execution_time": 872.1777060031891,
+  "summary": {
+    "total_tests": 10,
+    "passed": 7,
+    "failed": 3,
+    "error": 0,
+    "skipped": 0,
+    "success_rate": 70.0,
+    "grade": "ACCEPTABLE"
+  },
+  "category_statistics": {
+    "load_stress": {
+      "total": 5,
+      "passed": 2,
+      "failed": 3,
+      "error": 0,
+      "skipped": 0,
+      "success_rate": 40.0
+    },
+    "security": {
+      "total": 5,
+      "passed": 5,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "success_rate": 100.0
+    }
+  },
+  "detailed_results": [
+    {
+      "name": "High Concurrent Load Test",
+      "category": "load_stress",
+      "subcategory": "concurrent_load",
+      "status": "FAIL",
+      "duration": 5.228358745574951,
+      "metrics": {
+        "concurrent_requests": 200,
+        "total_requests": 1000,
+        "successful_requests": 436,
+        "success_rate": 0.436,
+        "throughput_rps": 191.26461068616518,
+        "duration_seconds": 5.228358745574951
+      },
+      "details": "Success rate 43.6% below 95% threshold",
+      "error_message": null,
+      "severity": "critical"
+    },
+    {
+      "name": "Sustained Load Test",
+      "category": "load_stress",
+      "subcategory": "sustained_load",
+      "status": "FAIL",
+      "duration": 861.8184807300568,
+      "metrics": {
+        "duration_minutes": 2,
+        "requests_per_second": 10,
+        "total_requests": 1200,
+        "successful_requests": 670,
+        "failed_requests": 530,
+        "success_rate": 0.5583333333333333,
+        "actual_duration": 861.8184807300568
+      },
+      "details": "Success rate 55.8% below 98% threshold",
+      "error_message": null,
+      "severity": "critical"
+    },
+    {
+      "name": "Burst Load Test",
+      "category": "load_stress",
+      "subcategory": "burst_load",
+      "status": "FAIL",
+      "duration": 0.08634400367736816,
+      "metrics": {
+        "burst_size": 100,
+        "burst_duration": 0.08634400367736816,
+        "total_responses": 100,
+        "successful_responses": 16,
+        "success_rate": 0.16,
+        "burst_throughput": 1158.1580160871233
+      },
+      "details": "Burst handling success rate 16.0% below 90% threshold",
+      "error_message": null,
+      "severity": "critical"
+    },
+    {
+      "name": "Memory Stress Test",
+      "category": "load_stress",
+      "subcategory": "memory_stress",
+      "status": "PASS",
+      "duration": 0.27666735649108887,
+      "metrics": {
+        "initial_memory_percent": 66.8,
+        "final_memory_percent": 66.9,
+        "memory_increase": 0.10000000000000853,
+        "stress_requests": 500,
+        "duration": 0.27666735649108887
+      },
+      "details": "Memory usage increased by only 0.1% under stress",
+      "error_message": null,
+      "severity": "medium"
+    },
+    {
+      "name": "CPU Stress Test",
+      "category": "load_stress",
+      "subcategory": "cpu_stress",
+      "status": "PASS",
+      "duration": 2.193094491958618,
+      "metrics": {
+        "initial_cpu_percent": 16.8,
+        "final_cpu_percent": 13.9,
+        "cpu_increase": -2.9000000000000004,
+        "stress_requests": 300,
+        "duration": 2.193094491958618
+      },
+      "details": "CPU usage increased by only -2.9% under stress",
+      "error_message": null,
+      "severity": "medium"
+    },
+    {
+      "name": "SQL Injection Protection",
+      "category": "security",
+      "subcategory": "sql_injection",
+      "status": "PASS",
+      "duration": 0.14810538291931152,
+      "metrics": {
+        "payloads_tested": 5,
+        "services_tested": 5,
+        "vulnerabilities_found": 0,
+        "total_tests": 25
+      },
+      "details": "No SQL injection vulnerabilities detected",
+      "error_message": null,
+      "severity": "critical"
+    },
+    {
+      "name": "XSS Protection",
+      "category": "security",
+      "subcategory": "xss",
+      "status": "PASS",
+      "duration": 0.19415068626403809,
+      "metrics": {
+        "payloads_tested": 5,
+        "services_tested": 5,
+        "vulnerabilities_found": 0,
+        "total_tests": 25
+      },
+      "details": "No XSS vulnerabilities detected",
+      "error_message": null,
+      "severity": "critical"
+    },
+    {
+      "name": "Authentication Bypass Protection",
+      "category": "security",
+      "subcategory": "auth_bypass",
+      "status": "PASS",
+      "duration": 0.18564772605895996,
+      "metrics": {
+        "bypass_attempts": 5,
+        "services_tested": 5,
+        "bypass_successful": 0,
+        "total_tests": 25
+      },
+      "details": "No authentication bypass vulnerabilities detected",
+      "error_message": null,
+      "severity": "critical"
+    },
+    {
+      "name": "Input Validation",
+      "category": "security",
+      "subcategory": "input_validation",
+      "status": "PASS",
+      "duration": 0.45428895950317383,
+      "metrics": {
+        "malicious_inputs_tested": 12,
+        "services_tested": 5,
+        "validation_failures": 0,
+        "total_tests": 60
+      },
+      "details": "All malicious inputs properly validated",
+      "error_message": null,
+      "severity": "high"
+    },
+    {
+      "name": "Rate Limiting Protection",
+      "category": "security",
+      "subcategory": "rate_limiting",
+      "status": "PASS",
+      "duration": 1.5865581035614014,
+      "metrics": {
+        "rapid_requests": 100,
+        "successful_requests": 0,
+        "rate_limited_requests": 38,
+        "request_interval": 0.01,
+        "duration": 1.5865581035614014
+      },
+      "details": "Rate limiting active - 38 requests were rate limited",
+      "error_message": null,
+      "severity": "medium"
+    }
+  ],
+  "recommendations": [
+    "URGENT: Fix 3 critical security/performance issues",
+    "Performance optimization needed: Load/stress test failures detected"
+  ]
+}

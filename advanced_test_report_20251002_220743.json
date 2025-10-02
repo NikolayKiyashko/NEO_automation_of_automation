@@ -1,0 +1,210 @@
+{
+  "timestamp": "2025-10-02T22:07:43.472484",
+  "framework_version": "2.3.1",
+  "test_suite_version": "advanced_1.0.0",
+  "execution_time": 288.4082307815552,
+  "summary": {
+    "total_tests": 10,
+    "passed": 7,
+    "failed": 3,
+    "error": 0,
+    "skipped": 0,
+    "success_rate": 70.0,
+    "grade": "ACCEPTABLE"
+  },
+  "category_statistics": {
+    "load_stress": {
+      "total": 5,
+      "passed": 5,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "success_rate": 100.0
+    },
+    "security": {
+      "total": 5,
+      "passed": 2,
+      "failed": 3,
+      "error": 0,
+      "skipped": 0,
+      "success_rate": 40.0
+    }
+  },
+  "detailed_results": [
+    {
+      "name": "High Concurrent Load Test",
+      "category": "load_stress",
+      "subcategory": "concurrent_load",
+      "status": "PASS",
+      "duration": 0.2316131591796875,
+      "metrics": {
+        "concurrent_requests": 200,
+        "total_requests": 1000,
+        "successful_requests": 1000,
+        "success_rate": 1.0,
+        "throughput_rps": 4317.543975228935,
+        "duration_seconds": 0.2316131591796875
+      },
+      "details": "Handled 200 concurrent requests with 100.0% success rate",
+      "error_message": null,
+      "severity": "high"
+    },
+    {
+      "name": "Sustained Load Test",
+      "category": "load_stress",
+      "subcategory": "sustained_load",
+      "status": "PASS",
+      "duration": 130.39824032783508,
+      "metrics": {
+        "duration_minutes": 2,
+        "requests_per_second": 10,
+        "total_requests": 1200,
+        "successful_requests": 1200,
+        "failed_requests": 0,
+        "success_rate": 1.0,
+        "actual_duration": 130.39824032783508
+      },
+      "details": "Maintained 100.0% success rate over 2 minutes",
+      "error_message": null,
+      "severity": "high"
+    },
+    {
+      "name": "Burst Load Test",
+      "category": "load_stress",
+      "subcategory": "burst_load",
+      "status": "PASS",
+      "duration": 0.06221294403076172,
+      "metrics": {
+        "burst_size": 100,
+        "burst_duration": 0.06221294403076172,
+        "total_responses": 100,
+        "successful_responses": 100,
+        "success_rate": 1.0,
+        "burst_throughput": 1607.3825400475205
+      },
+      "details": "Handled burst of 100 requests with 100.0% success rate",
+      "error_message": null,
+      "severity": "high"
+    },
+    {
+      "name": "Memory Stress Test",
+      "category": "load_stress",
+      "subcategory": "memory_stress",
+      "status": "PASS",
+      "duration": 0.14815878868103027,
+      "metrics": {
+        "initial_memory_percent": 67.9,
+        "final_memory_percent": 68.0,
+        "memory_increase": 0.09999999999999432,
+        "stress_requests": 500,
+        "duration": 0.14815878868103027
+      },
+      "details": "Memory usage increased by only 0.1% under stress",
+      "error_message": null,
+      "severity": "medium"
+    },
+    {
+      "name": "CPU Stress Test",
+      "category": "load_stress",
+      "subcategory": "cpu_stress",
+      "status": "PASS",
+      "duration": 2.169508695602417,
+      "metrics": {
+        "initial_cpu_percent": 7.6,
+        "final_cpu_percent": 14.3,
+        "cpu_increase": 6.700000000000001,
+        "stress_requests": 300,
+        "duration": 2.169508695602417
+      },
+      "details": "CPU usage increased by only 6.7% under stress",
+      "error_message": null,
+      "severity": "medium"
+    },
+    {
+      "name": "SQL Injection Protection",
+      "category": "security",
+      "subcategory": "sql_injection",
+      "status": "PASS",
+      "duration": 25.14842414855957,
+      "metrics": {
+        "payloads_tested": 5,
+        "services_tested": 5,
+        "vulnerabilities_found": 0,
+        "total_tests": 25
+      },
+      "details": "No SQL injection vulnerabilities detected",
+      "error_message": null,
+      "severity": "critical"
+    },
+    {
+      "name": "XSS Protection",
+      "category": "security",
+      "subcategory": "xss",
+      "status": "FAIL",
+      "duration": 25.23512840270996,
+      "metrics": {
+        "payloads_tested": 5,
+        "services_tested": 5,
+        "vulnerabilities_found": 5,
+        "total_tests": 25
+      },
+      "details": "Found 5 potential XSS vulnerabilities",
+      "error_message": null,
+      "severity": "critical"
+    },
+    {
+      "name": "Authentication Bypass Protection",
+      "category": "security",
+      "subcategory": "auth_bypass",
+      "status": "PASS",
+      "duration": 25.177627325057983,
+      "metrics": {
+        "bypass_attempts": 5,
+        "services_tested": 5,
+        "bypass_successful": 0,
+        "total_tests": 25
+      },
+      "details": "No authentication bypass vulnerabilities detected",
+      "error_message": null,
+      "severity": "critical"
+    },
+    {
+      "name": "Input Validation",
+      "category": "security",
+      "subcategory": "input_validation",
+      "status": "FAIL",
+      "duration": 60.4840407371521,
+      "metrics": {
+        "malicious_inputs_tested": 12,
+        "services_tested": 5,
+        "validation_failures": 10,
+        "total_tests": 60
+      },
+      "details": "Found 10 input validation failures",
+      "error_message": null,
+      "severity": "critical"
+    },
+    {
+      "name": "Rate Limiting Protection",
+      "category": "security",
+      "subcategory": "rate_limiting",
+      "status": "FAIL",
+      "duration": 19.346782445907593,
+      "metrics": {
+        "rapid_requests": 100,
+        "successful_requests": 82,
+        "rate_limited_requests": 0,
+        "request_interval": 0.01,
+        "duration": 19.346782445907593
+      },
+      "details": "No rate limiting detected - potential DoS vulnerability",
+      "error_message": null,
+      "severity": "high"
+    }
+  ],
+  "recommendations": [
+    "URGENT: Fix 2 critical security/performance issues",
+    "High Priority: Address 1 high-severity issues",
+    "Security hardening required: Security test failures detected"
+  ]
+}

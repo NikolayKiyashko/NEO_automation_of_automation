@@ -2,14 +2,16 @@
 NEO Core Service - Main Application
 """
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from typing import Dict, Any, Optional
 import yaml
 import os
 from pathlib import Path
 from ai_analyzer import AIAnalyzer
+from security_middleware import security_middleware
 
 app = FastAPI(
     title="NEO Core Service",
@@ -25,6 +27,42 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Security middleware
+@app.middleware("http")
+async def security_middleware_handler(request: Request, call_next):
+    """Security middleware handler"""
+    try:
+        # Rate limiting check
+        client_ip = security_middleware.get_client_ip(request)
+        if not security_middleware.check_rate_limit(client_ip):
+            return JSONResponse(
+                status_code=429,
+                content={"detail": "Rate limit exceeded"},
+                headers=security_middleware.create_security_headers()
+            )
+        
+        # Process request
+        response = await call_next(request)
+        
+        # Add security headers
+        for header, value in security_middleware.create_security_headers().items():
+            response.headers[header] = value
+        
+        return response
+        
+    except HTTPException as e:
+        return JSONResponse(
+            status_code=e.status_code,
+            content={"detail": e.detail},
+            headers=security_middleware.create_security_headers()
+        )
+    except Exception as e:
+        return JSONResponse(
+            status_code=500,
+            content={"detail": "Internal server error"},
+            headers=security_middleware.create_security_headers()
+        )
 
 # Initialize AI Analyzer
 ai_analyzer = None
@@ -105,11 +143,14 @@ async def root():
 
 
 @app.post("/analyze-project")
-async def analyze_project(config: ProjectConfig):
+async def analyze_project(config: ProjectConfig, request: Request):
     """
     Analyze project and generate test plan using AI
     """
     try:
+        # Security check
+        await security_middleware.security_check(request, config.dict())
+        
         if not ai_analyzer:
             # Fallback when AI is not available
             test_plan = TestPlan(

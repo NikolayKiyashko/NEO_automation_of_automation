@@ -2,7 +2,8 @@
 NEO Generator Service - Main Application
 """
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import Dict, Any, List, Optional
@@ -54,6 +55,43 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+# Security middleware - temporarily disabled
+# @app.middleware("http")
+# async def security_middleware_handler(request: Request, call_next):
+#     """Security middleware handler"""
+#     try:
+#         # Rate limiting check
+#         client_ip = security_middleware.get_client_ip(request)
+#         if not security_middleware.check_rate_limit(client_ip):
+#             return JSONResponse(
+#                 status_code=429,
+#                 content={"detail": "Rate limit exceeded"},
+#                 headers=security_middleware.create_security_headers()
+#             )
+#         
+#         # Process request
+#         response = await call_next(request)
+#         
+#         # Add security headers
+#         for header, value in security_middleware.create_security_headers().items():
+#             response.headers[header] = value
+#         
+#         return response
+#         
+#     except HTTPException as e:
+#         return JSONResponse(
+#             status_code=e.status_code,
+#             content={"detail": e.detail},
+#             headers=security_middleware.create_security_headers()
+#         )
+#     except Exception as e:
+#         return JSONResponse(
+#             status_code=500,
+#             content={"detail": "Internal server error"},
+#             headers=security_middleware.create_security_headers()
+#         )
 
 # Jinja2 environment
 env = Environment(loader=FileSystemLoader("templates"))
@@ -717,5 +755,4 @@ async def get_available_generator_prompts():
 
 if __name__ == "__main__":
     import uvicorn
-
     uvicorn.run(app, host="0.0.0.0", port=8002)

@@ -3,7 +3,8 @@ NEO Runner Service - Main Application
 Executes generated tests and manages test runs
 """
 
-from fastapi import FastAPI, HTTPException, BackgroundTasks
+from fastapi import FastAPI, HTTPException, BackgroundTasks, Request
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import Dict, Any, List, Optional
@@ -15,6 +16,7 @@ import time
 from pathlib import Path
 import uuid
 from test_runner import TestRunner
+from security_middleware import security_middleware
 from runner_prompts import (
     RunnerPrompts,
     get_execution_strategy_prompt,
@@ -46,6 +48,43 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+# Security middleware
+@app.middleware("http")
+async def security_middleware_handler(request: Request, call_next):
+    """Security middleware handler"""
+    try:
+        # Rate limiting check
+        client_ip = security_middleware.get_client_ip(request)
+        if not security_middleware.check_rate_limit(client_ip):
+            return JSONResponse(
+                status_code=429,
+                content={"detail": "Rate limit exceeded"},
+                headers=security_middleware.create_security_headers()
+            )
+        
+        # Process request
+        response = await call_next(request)
+        
+        # Add security headers
+        for header, value in security_middleware.create_security_headers().items():
+            response.headers[header] = value
+        
+        return response
+        
+    except HTTPException as e:
+        return JSONResponse(
+            status_code=e.status_code,
+            content={"detail": e.detail},
+            headers=security_middleware.create_security_headers()
+        )
+    except Exception as e:
+        return JSONResponse(
+            status_code=500,
+            content={"detail": "Internal server error"},
+            headers=security_middleware.create_security_headers()
+        )
 
 # Initialize test runner
 test_runner = TestRunner()
@@ -605,5 +644,4 @@ async def get_available_runner_prompts():
 
 if __name__ == "__main__":
     import uvicorn
-
     uvicorn.run(app, host="0.0.0.0", port=8003)
