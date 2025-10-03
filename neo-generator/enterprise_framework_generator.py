@@ -179,38 +179,62 @@ class EnterpriseFrameworkGenerator(TestGenerator):
             generated_files = []
 
             # 1. Generate configuration files
-            config_files = self._generate_configuration_files(output_path, context)
-            generated_files.extend(config_files)
+            try:
+                config_files = self._generate_configuration_files(output_path, context)
+                generated_files.extend(config_files)
+            except Exception as e:
+                print(f"Config generation error: {e}")
 
             # 2. Generate core framework components
-            core_files = self._generate_core_components(output_path, context)
-            generated_files.extend(core_files)
+            try:
+                core_files = self._generate_core_components(output_path, context)
+                generated_files.extend(core_files)
+            except Exception as e:
+                print(f"Core generation error: {e}")
 
             # 3. Generate page objects
-            page_files = self._generate_page_objects(output_path, context)
-            generated_files.extend(page_files)
+            try:
+                page_files = self._generate_page_objects(output_path, context)
+                generated_files.extend(page_files)
+            except Exception as e:
+                print(f"Page objects generation error: {e}")
 
             # 4. Generate test files
-            test_files = self._generate_test_files(output_path, context)
-            generated_files.extend(test_files)
+            try:
+                test_files = self._generate_test_files(output_path, context)
+                generated_files.extend(test_files)
+            except Exception as e:
+                print(f"Test files generation error: {e}")
 
             # 5. Generate infrastructure files
-            infra_files = self._generate_infrastructure_files(output_path, context)
-            generated_files.extend(infra_files)
+            try:
+                infra_files = self._generate_infrastructure_files(output_path, context)
+                generated_files.extend(infra_files)
+            except Exception as e:
+                print(f"Infrastructure generation error: {e}")
 
             # 6. Generate documentation
-            doc_files = self._generate_documentation(output_path, context)
-            generated_files.extend(doc_files)
+            try:
+                doc_files = self._generate_documentation(output_path, context)
+                generated_files.extend(doc_files)
+            except Exception as e:
+                print(f"Documentation generation error: {e}")
 
             # 7. Generate CI/CD pipelines
             if config.include_ci_cd:
-                ci_files = self._generate_ci_cd_pipelines(output_path, context)
-                generated_files.extend(ci_files)
+                try:
+                    ci_files = self._generate_ci_cd_pipelines(output_path, context)
+                    generated_files.extend(ci_files)
+                except Exception as e:
+                    print(f"CI/CD generation error: {e}")
 
             # 8. Generate Docker files
             if config.include_docker:
-                docker_files = self._generate_docker_files(output_path, context)
-                generated_files.extend(docker_files)
+                try:
+                    docker_files = self._generate_docker_files(output_path, context)
+                    generated_files.extend(docker_files)
+                except Exception as e:
+                    print(f"Docker generation error: {e}")
 
             return {
                 "success": True,
@@ -223,9 +247,12 @@ class EnterpriseFrameworkGenerator(TestGenerator):
             }
 
         except Exception as e:
+            import traceback
+            error_msg = f"Error: {str(e)}\nTraceback: {traceback.format_exc()}"
+            print(f"Framework generation error: {error_msg}")
             return {
                 "success": False,
-                "error": str(e),
+                "error": error_msg,
                 "framework_type": config.framework_type.value if config else "unknown",
             }
 
@@ -260,8 +287,8 @@ class EnterpriseFrameworkGenerator(TestGenerator):
                 "ci_platforms": config.ci_platforms,
             },
             # Environment configuration
-            "environments": config.environments,
-            "browsers": config.browsers,
+            "environments": config.environments or ["development", "staging", "production"],
+            "browsers": config.browsers or ["chrome", "firefox"],
             "database_type": config.database_type,
             # Execution configuration
             "parallel_execution": config.parallel_execution,

@@ -293,7 +293,7 @@ class FollowTheWhiteRabbit:
         self.console.print("\n🏗️  Generating enterprise framework...")
 
         generate_data = {
-            "project_name": Path(project_data.url).netloc.replace("www.", ""),
+            "project_name": project_data.url.replace("https://", "").replace("http://", "").replace("www.", "").split("/")[0],
             "framework_type": "enterprise",
             "testing_frameworks": ["selenium", "playwright"],
             "include_email_integration": True,

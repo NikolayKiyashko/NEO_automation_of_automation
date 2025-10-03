@@ -390,7 +390,10 @@ async def generate_enterprise_framework(request: EnterpriseFrameworkRequest):
             )
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        import traceback
+        error_detail = f"Error: {str(e)}\nTraceback: {traceback.format_exc()}"
+        print(f"Generation error: {error_detail}")
+        raise HTTPException(status_code=500, detail=error_detail)
 
 
 @app.get("/framework-types")
