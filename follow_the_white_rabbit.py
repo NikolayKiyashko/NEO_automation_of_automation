@@ -113,9 +113,17 @@ class FollowTheWhiteRabbit:
         self.console.print("📋 Let's collect your project information...")
 
         # Choose workflow type
+        self.console.print("\n🎯 What would you like to do?")
+        self.console.print("🆕 Create a new test automation framework")
+        self.console.print("✏️  Improve an existing test framework")
+        
         workflow_choice = Prompt.ask(
-            "Choose workflow type", choices=["new", "existing"], default="new"
+            "Enter your choice", choices=["new", "edit"], default="new"
         )
+        
+        # Normalize choice
+        if workflow_choice == "edit":
+            workflow_choice = "existing"
 
         if workflow_choice == "existing":
             # For existing project enhancement
