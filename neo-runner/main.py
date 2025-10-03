@@ -61,30 +61,31 @@ async def security_middleware_handler(request: Request, call_next):
             return JSONResponse(
                 status_code=429,
                 content={"detail": "Rate limit exceeded"},
-                headers=security_middleware.create_security_headers()
+                headers=security_middleware.create_security_headers(),
             )
-        
+
         # Process request
         response = await call_next(request)
-        
+
         # Add security headers
         for header, value in security_middleware.create_security_headers().items():
             response.headers[header] = value
-        
+
         return response
-        
+
     except HTTPException as e:
         return JSONResponse(
             status_code=e.status_code,
             content={"detail": e.detail},
-            headers=security_middleware.create_security_headers()
+            headers=security_middleware.create_security_headers(),
         )
     except Exception as e:
         return JSONResponse(
             status_code=500,
             content={"detail": "Internal server error"},
-            headers=security_middleware.create_security_headers()
+            headers=security_middleware.create_security_headers(),
         )
+
 
 # Initialize test runner
 test_runner = TestRunner()
@@ -148,20 +149,20 @@ async def run_tests(request: TestRunRequest, background_tasks: BackgroundTasks):
                 detail = f"Test directory not found: {request.test_directory}\nParent directory contents: {[str(p) for p in contents]}"
             else:
                 detail = f"Test directory not found: {request.test_directory}\nParent directory also doesn't exist: {parent_dir}"
-            
+
             raise HTTPException(
                 status_code=400,
                 detail=detail,
             )
-        
+
         # Check for test files - try different patterns
         test_files = list(test_dir.glob("**/*test*.py"))
-        
+
         # If no test files found, try looking in tests/ subdirectory
         if not test_files and (test_dir / "tests").exists():
             test_dir = test_dir / "tests"
             test_files = list(test_dir.glob("**/*test*.py"))
-        
+
         if not test_files:
             # List all files in directory for debugging
             all_files = list(test_dir.glob("**/*"))
@@ -669,4 +670,5 @@ async def get_available_runner_prompts():
 
 if __name__ == "__main__":
     import uvicorn
+
     uvicorn.run(app, host="0.0.0.0", port=8003)

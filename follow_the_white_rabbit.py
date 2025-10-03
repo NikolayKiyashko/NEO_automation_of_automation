@@ -377,7 +377,7 @@ class FollowTheWhiteRabbit:
         # Prepare test execution data
         test_data = {
             "test_suite": "e2e_tests",
-            "framework": "selenium",
+            "framework": "python_selenium",
             "browsers": ["chrome"],
             "parallel": False,
             "test_directory": output_dir,

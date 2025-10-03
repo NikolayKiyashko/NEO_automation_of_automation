@@ -22,7 +22,7 @@ def test_paths():
 
         test_data = {
             "test_suite": "e2e_tests",
-            "framework": "selenium",
+            "framework": "python_selenium",
             "browsers": ["chrome"],
             "parallel": False,
             "test_directory": test_path,
@@ -51,7 +51,8 @@ def test_generator():
     test_data = {
         "project_name": "example.com",
         "url": "https://example.com",
-        "framework_type": "selenium",
+        "framework_type": "enterprise",
+        "testing_frameworks": ["selenium"],
         "include_docker": True,
         "include_ci_cd": False,
         "include_monitoring": False,
