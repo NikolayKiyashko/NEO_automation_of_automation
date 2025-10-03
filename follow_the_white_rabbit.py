@@ -201,8 +201,9 @@ class FollowTheWhiteRabbit:
 
         # Validate URL
         if not project_data.url.startswith(("http://", "https://")):
-            self.console.print("❌ Invalid URL format")
-            return False
+            # Auto-add https:// if missing
+            project_data.url = f"https://{project_data.url}"
+            self.console.print(f"🔧 Auto-corrected URL to: {project_data.url}")
 
         # Validate file paths if provided
         file_fields = [

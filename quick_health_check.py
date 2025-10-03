@@ -20,8 +20,6 @@ SERVICES = {
     "neo-generator": "http://localhost:8002",
     "neo-runner": "http://localhost:8003",
     "neo-ci": "http://localhost:8004",
-    "monitoring": "http://localhost:8005",
-    "performance": "http://localhost:8006",
     "allure": "http://localhost:5050",
     "selenium-hub": "http://localhost:4444",
 }
@@ -40,7 +38,15 @@ class HealthChecker:
         """Check individual service health"""
         try:
             start_time = time.time()
-            response = requests.get(f"{service_url}/health", timeout=5)
+            
+            # Special handling for different services
+            if service_name == "allure":
+                response = requests.get(f"{service_url}/", timeout=5)
+            elif service_name == "selenium-hub":
+                response = requests.get(f"{service_url}/wd/hub/status", timeout=5)
+            else:
+                response = requests.get(f"{service_url}/health", timeout=5)
+            
             response_time = (time.time() - start_time) * 1000
 
             if response.status_code == 200:
