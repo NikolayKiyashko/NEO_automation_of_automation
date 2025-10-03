@@ -31,14 +31,28 @@ Examples:
         """,
     )
 
-    parser.add_argument("command", choices=[
-        "organize", "summary", "analyze", "cleanup", "archive", "report", "status"
-    ], help="Command to execute")
-    
+    parser.add_argument(
+        "command",
+        choices=[
+            "organize",
+            "summary",
+            "analyze",
+            "cleanup",
+            "archive",
+            "report",
+            "status",
+        ],
+        help="Command to execute",
+    )
+
     parser.add_argument("--category", help="Specific category to analyze")
-    parser.add_argument("--days", type=int, default=30, help="Days for cleanup (default: 30)")
+    parser.add_argument(
+        "--days", type=int, default=30, help="Days for cleanup (default: 30)"
+    )
     parser.add_argument("--output", help="Output file for report")
-    parser.add_argument("--source", default=".", help="Source directory for organize (default: current)")
+    parser.add_argument(
+        "--source", default=".", help="Source directory for organize (default: current)"
+    )
     parser.add_argument("--verbose", "-v", action="store_true", help="Verbose output")
 
     args = parser.parse_args()
@@ -50,40 +64,42 @@ Examples:
         if args.command == "organize":
             print("[ORGANIZE] Organizing test results...")
             organized = manager.organize_results(args.source)
-            
+
             if args.verbose:
                 print(f"[FILES] Organized {sum(organized.values())} files:")
                 for category, count in organized.items():
                     if count > 0:
                         print(f"   [CATEGORY] {category}: {count} files")
             else:
-                print(f"[SUCCESS] Organized {sum(organized.values())} files into categories")
-        
+                print(
+                    f"[SUCCESS] Organized {sum(organized.values())} files into categories"
+                )
+
         elif args.command == "summary":
             print("[SUMMARY] Generating summary...")
             summary = manager.generate_summary()
-            
+
             print(f"[TOTAL] Total files: {summary['total_files']}")
             print("[CATEGORIES] Categories:")
             for category, data in summary["categories"].items():
                 if data["file_count"] > 0:
                     print(f"   [CATEGORY] {category}: {data['file_count']} files")
-            
+
             if summary["latest_results"]:
                 print("\n[LATEST] Latest results:")
                 for category, info in summary["latest_results"].items():
                     print(f"   [FILE] {category}: {info['file']} ({info['modified']})")
-        
+
         elif args.command == "analyze":
             print("[ANALYZE] Analyzing test results...")
             analysis = manager.analyze_results(args.category)
-            
+
             print(f"[RESULTS] Analysis Results:")
             print(f"   Total tests: {analysis['total_tests']}")
             print(f"   Passed: {analysis['passed_tests']}")
             print(f"   Failed: {analysis['failed_tests']}")
             print(f"   Success rate: {analysis['success_rate']:.1f}%")
-            
+
             if args.category:
                 cat_data = analysis["categories"].get(args.category, {})
                 if cat_data:
@@ -94,71 +110,79 @@ Examples:
                 print("\n[BREAKDOWN] Category Breakdown:")
                 for category, cat_data in analysis["categories"].items():
                     if cat_data.get("files_analyzed", 0) > 0:
-                        print(f"   {category}: {cat_data.get('success_rate', 0):.1f}% success rate")
-        
+                        print(
+                            f"   {category}: {cat_data.get('success_rate', 0):.1f}% success rate"
+                        )
+
         elif args.command == "cleanup":
             print(f"[CLEANUP] Cleaning up results older than {args.days} days...")
             cleaned = manager.cleanup_old_results(args.days)
             print(f"[SUCCESS] Cleaned up {cleaned} files")
-        
+
         elif args.command == "archive":
             print("[ARCHIVE] Creating archive...")
             archive_path = manager.archive_results()
             print(f"[SUCCESS] Archive created: {archive_path}")
-        
+
         elif args.command == "report":
             print("[REPORT] Generating comprehensive report...")
             report_path = manager.generate_report(args.output)
             print(f"[SUCCESS] Report generated: {report_path}")
-            
+
             # Show report summary
-            with open(report_path, 'r') as f:
+            with open(report_path, "r") as f:
                 report_data = json.load(f)
-            
+
             print(f"\n[SUMMARY] Report Summary:")
             print(f"   Generated: {report_data['generated_at']}")
             print(f"   Total files: {report_data['summary']['total_files']}")
             print(f"   Total tests: {report_data['analysis']['total_tests']}")
             print(f"   Success rate: {report_data['analysis']['success_rate']:.1f}%")
-            
-            if report_data['recommendations']:
+
+            if report_data["recommendations"]:
                 print(f"\n[RECOMMENDATIONS] Recommendations:")
-                for i, rec in enumerate(report_data['recommendations'], 1):
+                for i, rec in enumerate(report_data["recommendations"], 1):
                     print(f"   {i}. {rec}")
-        
+
         elif args.command == "status":
             print("[STATUS] Test Results Status")
             print("=" * 50)
-            
+
             summary = manager.generate_summary()
             analysis = manager.analyze_results()
-            
+
             print(f"[FILES] Total files: {summary['total_files']}")
             print(f"[TESTS] Total tests: {analysis['total_tests']}")
             print(f"[SUCCESS] Success rate: {analysis['success_rate']:.1f}%")
-            
+
             print(f"\n[CATEGORIES] Categories:")
             for category, data in summary["categories"].items():
                 if data["file_count"] > 0:
                     cat_analysis = analysis["categories"].get(category, {})
-                    success_rate = cat_analysis.get('success_rate', 0)
-                    print(f"   [CATEGORY] {category}: {data['file_count']} files ({success_rate:.1f}% success)")
-            
+                    success_rate = cat_analysis.get("success_rate", 0)
+                    print(
+                        f"   [CATEGORY] {category}: {data['file_count']} files ({success_rate:.1f}% success)"
+                    )
+
             # Check for recent activity
             recent_files = 0
             cutoff_time = datetime.now().timestamp() - (24 * 60 * 60)  # 24 hours ago
-            
+
             for subdir in manager.subdirs.values():
                 for file_path in subdir.glob("*"):
                     if file_path.is_file() and file_path.stat().st_mtime > cutoff_time:
                         recent_files += 1
-            
-            print(f"\n[ACTIVITY] Recent activity: {recent_files} files in last 24 hours")
-            
+
+            print(
+                f"\n[ACTIVITY] Recent activity: {recent_files} files in last 24 hours"
+            )
+
             if recent_files == 0:
                 print("   [TIP] No recent test activity. Consider running tests.")
             elif recent_files > 10:
-                print("   [WARNING] High test activity. Consider archiving old results.")
+                print(
+                    "   [WARNING] High test activity. Consider archiving old results."
+                )
             else:
                 print("   [OK] Normal test activity level.")
 
@@ -166,6 +190,7 @@ Examples:
         print(f"[ERROR] Error: {e}")
         if args.verbose:
             import traceback
+
             traceback.print_exc()
         return 1
 

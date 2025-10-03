@@ -13,14 +13,14 @@ from datetime import datetime
 
 def organize_test_results():
     """Organize test results from root directory to testing_scripts/results/"""
-    
+
     # Create results directory structure
     results_dir = Path("testing_scripts/results")
     results_dir.mkdir(parents=True, exist_ok=True)
-    
+
     subdirs = {
         "comprehensive": results_dir / "comprehensive",
-        "advanced": results_dir / "advanced", 
+        "advanced": results_dir / "advanced",
         "quick": results_dir / "quick",
         "load": results_dir / "load",
         "security": results_dir / "security",
@@ -30,33 +30,33 @@ def organize_test_results():
         "monitoring": results_dir / "monitoring",
         "enterprise": results_dir / "enterprise",
         "reports": results_dir / "reports",
-        "logs": results_dir / "logs"
+        "logs": results_dir / "logs",
     }
-    
+
     for subdir in subdirs.values():
         subdir.mkdir(exist_ok=True)
-    
+
     # Find and move test result files
     patterns = [
         "*test*report*.json",
-        "*test*result*.json", 
+        "*test*result*.json",
         "*test*log*.txt",
         "*test*output*.txt",
         "*test*summary*.html",
         "*test*report*.html",
         "*test*coverage*.xml",
-        "*test*results*.xml"
+        "*test*results*.xml",
     ]
-    
+
     moved_files = {}
-    
+
     for pattern in patterns:
         files = glob.glob(pattern)
         for file_path in files:
             if os.path.isfile(file_path):
                 # Determine category based on filename
                 filename = os.path.basename(file_path).lower()
-                
+
                 if "comprehensive" in filename:
                     category = "comprehensive"
                 elif "advanced" in filename:
@@ -77,39 +77,39 @@ def organize_test_results():
                     category = "monitoring"
                 elif "enterprise" in filename:
                     category = "enterprise"
-                elif filename.endswith(('.html', '.xml')):
+                elif filename.endswith((".html", ".xml")):
                     category = "reports"
-                elif filename.endswith('.txt'):
+                elif filename.endswith(".txt"):
                     category = "logs"
                 else:
                     category = "reports"
-                
+
                 # Move file to appropriate subdirectory
                 dest_dir = subdirs[category]
                 dest_path = dest_dir / os.path.basename(file_path)
-                
+
                 # Handle duplicate names
                 counter = 1
                 while dest_path.exists():
                     name, ext = os.path.splitext(os.path.basename(file_path))
                     dest_path = dest_dir / f"{name}_{counter}{ext}"
                     counter += 1
-                
+
                 shutil.move(file_path, str(dest_path))
-                
+
                 if category not in moved_files:
                     moved_files[category] = 0
                 moved_files[category] += 1
-    
+
     # Print summary
     print("Test Results Organization Complete!")
     print("=" * 50)
     print(f"Organized {sum(moved_files.values())} files:")
     for category, count in moved_files.items():
         print(f"  {category}: {count} files")
-    
+
     print(f"\nResults are now organized in: {results_dir.absolute()}")
-    
+
     return moved_files
 
 
