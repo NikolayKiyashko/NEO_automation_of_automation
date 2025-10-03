@@ -93,6 +93,7 @@ services:
       - ./logs:/app/logs
       - ./test_results:/app/test_results
       - ./screenshots:/app/screenshots
+      - ./generated_frameworks:/app/generated_frameworks
     networks:
       - neo-network
     healthcheck:

@@ -166,7 +166,11 @@ class EnterpriseFrameworkGenerator(TestGenerator):
             Generation result
         """
         try:
-            output_path = Path(output_dir)
+            # Use shared volume path for Docker compatibility
+            if output_dir.startswith("./") or output_dir.startswith("generated_framework"):
+                output_path = Path("/app/generated_frameworks") / config.project_name
+            else:
+                output_path = Path(output_dir)
             output_path.mkdir(parents=True, exist_ok=True)
 
             # Initialize generation context
