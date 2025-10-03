@@ -32,12 +32,10 @@ class FrameworkType(Enum):
 class TestingFramework(Enum):
     """Testing framework options"""
 
-    PYTEST = "pytest"
     UNITTEST = "unittest"
     PLAYWRIGHT = "playwright"
     SELENIUM = "selenium"
     CYPRESS = "cypress"
-    JEST = "jest"
 
 
 @dataclass
@@ -374,12 +372,6 @@ class EnterpriseFrameworkGenerator(TestGenerator):
         setup_file.write_text(setup_content, encoding="utf-8")
         files.append(str(setup_file))
 
-        # Pytest configuration
-        pytest_template = self.env.get_template("framework/pytest.ini.j2")
-        pytest_content = pytest_template.render(**context)
-        pytest_file = output_path / "pytest.ini"
-        pytest_file.write_text(pytest_content, encoding="utf-8")
-        files.append(str(pytest_file))
 
         return files
 

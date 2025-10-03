@@ -20,9 +20,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
 
 # Create necessary directories
-RUN mkdir -p /app/generated_tests_python_pytest \
-    && mkdir -p /app/generated_tests_python_selenium \
-    && mkdir -p /app/generated_tests_javascript_jest \
+RUN mkdir -p /app/generated_tests_python_selenium \
     && mkdir -p /app/generated_tests_javascript_playwright \
     && mkdir -p /app/templates
 

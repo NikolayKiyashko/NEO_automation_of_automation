@@ -124,7 +124,7 @@ class EnterpriseFrameworkRequest(BaseModel):
 
     project_name: str
     framework_type: str = "enterprise"
-    testing_frameworks: List[str] = ["pytest", "selenium"]
+    testing_frameworks: List[str] = ["selenium", "playwright"]
 
     # Feature flags
     include_email_integration: bool = True
@@ -316,18 +316,6 @@ async def list_templates():
                 "stack": "javascript",
                 "type": "e2e",
                 "description": "JavaScript + Playwright E2E test template",
-            },
-            {
-                "name": "python_pytest_test.py.j2",
-                "stack": "python",
-                "type": "pytest",
-                "description": "Python + Pytest test template",
-            },
-            {
-                "name": "javascript_jest_test.js.j2",
-                "stack": "javascript",
-                "type": "jest",
-                "description": "JavaScript + Jest test template",
             },
         ]
     }

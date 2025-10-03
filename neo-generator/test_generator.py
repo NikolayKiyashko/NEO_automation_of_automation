@@ -32,16 +32,6 @@ class TestGenerator:
                 "extension": ".js",
                 "template": "javascript_e2e_test.js.j2",
             },
-            "python_pytest": {
-                "name": "Python + Pytest",
-                "extension": ".py",
-                "template": "python_pytest_test.py.j2",
-            },
-            "javascript_jest": {
-                "name": "JavaScript + Jest",
-                "extension": ".js",
-                "template": "javascript_jest_test.js.j2",
-            },
         }
 
     def generate_tests(
@@ -347,20 +337,6 @@ class TestGenerator:
         """Generate configuration files"""
         config_files = []
 
-        # Generate pytest.ini for Python tests
-        if framework.startswith("python"):
-            pytest_config = self._generate_pytest_config(project_data, test_plan)
-            pytest_file = output_path / "pytest.ini"
-            with open(pytest_file, "w", encoding="utf-8") as f:
-                f.write(pytest_config)
-
-            config_files.append(
-                {
-                    "file_name": "pytest.ini",
-                    "file_path": str(pytest_file),
-                    "type": "configuration",
-                }
-            )
 
         # Generate package.json for JavaScript tests
         if framework.startswith("javascript"):
@@ -398,28 +374,6 @@ class TestGenerator:
 
         return config_files
 
-    def _generate_pytest_config(
-        self, project_data: Dict[str, Any], test_plan: Dict[str, Any]
-    ) -> str:
-        """Generate pytest.ini configuration"""
-        return f"""[tool:pytest]
-testpaths = .
-python_files = test_*.py
-python_classes = Test*
-python_functions = test_*
-addopts = 
-    --verbose
-    --tb=short
-    --strict-markers
-    --disable-warnings
-    --html=reports/report.html
-    --self-contained-html
-markers =
-    smoke: Smoke tests
-    regression: Regression tests
-    e2e: End-to-end tests
-    api: API tests
-"""
 
     def _generate_package_json(
         self, project_data: Dict[str, Any], test_plan: Dict[str, Any], framework: str
