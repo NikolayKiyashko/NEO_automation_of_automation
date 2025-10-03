@@ -7,6 +7,8 @@
 selenium==4.15.2
 webdriver-manager==4.0.1
 
+# Playwright
+playwright==1.40.0
 
 # Configuration and templating
 pydantic==2.5.0
@@ -44,14 +46,14 @@ python-owasp-zap-v2.4==0.0.21
 # Utilities
 faker==20.1.0
 python-dateutil==2.8.2
-pathlib2==2.3.7
+# pathlib2==2.3.7  # Not needed for Python 3.4+
 click==8.1.7
 
-# Development and testing utilities
-black==23.11.0
-flake8==6.1.0
-isort==5.12.0
-mypy==1.7.1
+# Development and testing utilities (optional - can be installed separately)
+# black==23.11.0
+# flake8==6.1.0
+# isort==5.12.0
+# mypy==1.7.1
 
 # Parallel execution
 pytest-xdist==3.3.1
@@ -61,6 +63,8 @@ pytest-xdist==3.3.1
 docker==6.1.3
 
 # CI/CD utilities
+python-gitlab==4.1.1
+PyGithub==2.1.1
 
 # Notifications
 
