@@ -100,6 +100,9 @@ env = Environment(loader=FileSystemLoader("templates"))
 test_generator = TestGenerator()
 enterprise_generator = EnterpriseFrameworkGenerator()
 
+# Store generation status
+generation_status = {}
+
 
 class GenerateRequest(BaseModel):
     """Test generation request model"""
@@ -183,6 +186,41 @@ class EnterpriseFrameworkResponse(BaseModel):
 async def health_check():
     """Health check endpoint"""
     return {"status": "healthy", "service": "neo-generator"}
+
+@app.get("/generation-status/{project_name}")
+async def get_generation_status(project_name: str):
+    """Get generation status for a project"""
+    if project_name in generation_status:
+        return generation_status[project_name]
+    else:
+        return {"status": "not_found", "message": "Project not found"}
+
+@app.get("/check-test-files/{project_name}")
+async def check_test_files(project_name: str):
+    """Check if test files exist for a project"""
+    import os
+    from pathlib import Path
+    
+    # Check both shared volume and user directory
+    shared_path = Path(f"/app/generated_frameworks/{project_name}")
+    user_path = Path(f"/app/white_rabbit/{project_name}")
+    
+    result = {
+        "project_name": project_name,
+        "shared_directory_exists": shared_path.exists(),
+        "user_directory_exists": user_path.exists(),
+        "test_files": [],
+        "all_files": []
+    }
+    
+    # Check shared directory
+    if shared_path.exists():
+        test_files = list(shared_path.glob("**/*test*.py"))
+        all_files = list(shared_path.glob("**/*"))
+        result["test_files"] = [str(f) for f in test_files]
+        result["all_files"] = [str(f) for f in all_files]
+    
+    return result
 
 
 @app.get("/")
@@ -336,6 +374,13 @@ async def generate_enterprise_framework(request: EnterpriseFrameworkRequest):
     - Performance and security testing
     """
     try:
+        # Update generation status
+        generation_status[request.project_name] = {
+            "status": "generating",
+            "project_name": request.project_name,
+            "start_time": "now"
+        }
+        
         # Convert request to FrameworkConfig
         config = FrameworkConfig(
             project_name=request.project_name,
@@ -372,6 +417,13 @@ async def generate_enterprise_framework(request: EnterpriseFrameworkRequest):
             project_data=request.project_data,
             test_plan=request.test_plan,
         )
+
+        # Update generation status
+        generation_status[request.project_name] = {
+            "status": "completed" if result["success"] else "failed",
+            "project_name": request.project_name,
+            "result": result
+        }
 
         if result["success"]:
             return EnterpriseFrameworkResponse(

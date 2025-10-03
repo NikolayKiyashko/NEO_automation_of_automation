@@ -364,6 +364,15 @@ class FollowTheWhiteRabbit:
         self.console.print(f"📁 Framework location: {output_dir}")
         self.console.print(f"📂 User directory: {user_dir}")
 
+        # Wait for test files to be created
+        self.console.print("⏳ Waiting for test files to be created...")
+        if not self._wait_for_test_files(project_name, max_attempts=10, delay=2):
+            return {
+                "status": "error",
+                "framework_directory": output_dir,
+                "error": "Test files were not created within expected time",
+            }
+
         # Prepare test execution data
         test_data = {
             "test_suite": "e2e_tests",
@@ -402,6 +411,39 @@ class FollowTheWhiteRabbit:
                 "framework_directory": output_dir,
                 "error": str(e),
             }
+
+    def _wait_for_test_files(self, project_name: str, max_attempts: int = 10, delay: int = 2) -> bool:
+        """Wait for test files to be created"""
+        import time
+        
+        for attempt in range(max_attempts):
+            try:
+                # Check if test files exist
+                response = requests.get(
+                    f"{SERVICES['neo-generator']}/check-test-files/{project_name}",
+                    timeout=5
+                )
+                
+                if response.status_code == 200:
+                    data = response.json()
+                    if data.get("test_files"):
+                        self.console.print(f"✅ Test files found: {len(data['test_files'])} files")
+                        return True
+                    else:
+                        self.console.print(f"⏳ Attempt {attempt + 1}/{max_attempts}: No test files yet...")
+                        if data.get("all_files"):
+                            self.console.print(f"   Available files: {data['all_files']}")
+                else:
+                    self.console.print(f"⏳ Attempt {attempt + 1}/{max_attempts}: Checking...")
+                
+                time.sleep(delay)
+                
+            except Exception as e:
+                self.console.print(f"⏳ Attempt {attempt + 1}/{max_attempts}: Error checking files: {e}")
+                time.sleep(delay)
+        
+        self.console.print("❌ Timeout waiting for test files")
+        return False
 
     def display_results(self, project_data: ProjectData, results: Dict[str, Any]):
         """Display final results"""
