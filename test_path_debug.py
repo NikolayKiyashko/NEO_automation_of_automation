@@ -15,7 +15,6 @@ def test_paths():
     test_paths = [
         "/app/generated_frameworks/example.com",
         "/app/generated_frameworks/example.com/tests",
-        "/app/generated_frameworks/example.com/tests/e2e_tests",
     ]
 
     for test_path in test_paths:

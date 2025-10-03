@@ -154,8 +154,14 @@ async def run_tests(request: TestRunRequest, background_tasks: BackgroundTasks):
                 detail=detail,
             )
         
-        # Check for test files
+        # Check for test files - try different patterns
         test_files = list(test_dir.glob("**/*test*.py"))
+        
+        # If no test files found, try looking in tests/ subdirectory
+        if not test_files and (test_dir / "tests").exists():
+            test_dir = test_dir / "tests"
+            test_files = list(test_dir.glob("**/*test*.py"))
+        
         if not test_files:
             # List all files in directory for debugging
             all_files = list(test_dir.glob("**/*"))

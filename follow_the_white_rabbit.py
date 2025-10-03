@@ -357,6 +357,7 @@ class FollowTheWhiteRabbit:
             .replace("www.", "")
             .split("/")[0]
         )
+        # Use the main project directory, neo-runner will look for tests/ subdirectory
         output_dir = f"/app/generated_frameworks/{project_name}"
 
         # Get user directory from framework data

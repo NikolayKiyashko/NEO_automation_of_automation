@@ -167,7 +167,9 @@ class EnterpriseFrameworkGenerator(TestGenerator):
         """
         try:
             # Use shared volume path for Docker compatibility
-            if output_dir.startswith("./") or output_dir.startswith("generated_framework"):
+            if output_dir.startswith("./") or output_dir.startswith(
+                "generated_framework"
+            ):
                 # Create in shared volume for neo-runner access
                 shared_path = Path("/app/generated_frameworks") / config.project_name
                 # Also create in white_rabbit directory for user access
@@ -175,11 +177,13 @@ class EnterpriseFrameworkGenerator(TestGenerator):
                 output_path = shared_path
             else:
                 output_path = Path(output_dir)
-            
+
             output_path.mkdir(parents=True, exist_ok=True)
-            
+
             # If using shared volume, also create user-accessible copy
-            if output_dir.startswith("./") or output_dir.startswith("generated_framework"):
+            if output_dir.startswith("./") or output_dir.startswith(
+                "generated_framework"
+            ):
                 user_path.mkdir(parents=True, exist_ok=True)
 
             # Initialize generation context
@@ -250,9 +254,12 @@ class EnterpriseFrameworkGenerator(TestGenerator):
                     print(f"Docker generation error: {e}")
 
             # 9. Copy to user-accessible directory
-            if output_dir.startswith("./") or output_dir.startswith("generated_framework"):
+            if output_dir.startswith("./") or output_dir.startswith(
+                "generated_framework"
+            ):
                 try:
                     import shutil
+
                     if user_path.exists():
                         shutil.rmtree(user_path)
                     shutil.copytree(output_path, user_path)
@@ -265,7 +272,12 @@ class EnterpriseFrameworkGenerator(TestGenerator):
                 "framework_type": config.framework_type.value,
                 "project_name": config.project_name,
                 "output_directory": str(output_path),
-                "user_directory": str(user_path) if output_dir.startswith("./") or output_dir.startswith("generated_framework") else str(output_path),
+                "user_directory": (
+                    str(user_path)
+                    if output_dir.startswith("./")
+                    or output_dir.startswith("generated_framework")
+                    else str(output_path)
+                ),
                 "generated_files": generated_files,
                 "components_generated": len(generated_files),
                 "features": self._get_enabled_features(config),
@@ -273,6 +285,7 @@ class EnterpriseFrameworkGenerator(TestGenerator):
 
         except Exception as e:
             import traceback
+
             error_msg = f"Error: {str(e)}\nTraceback: {traceback.format_exc()}"
             print(f"Framework generation error: {error_msg}")
             return {
@@ -312,7 +325,8 @@ class EnterpriseFrameworkGenerator(TestGenerator):
                 "ci_platforms": config.ci_platforms,
             },
             # Environment configuration
-            "environments": config.environments or ["development", "staging", "production"],
+            "environments": config.environments
+            or ["development", "staging", "production"],
             "browsers": config.browsers or ["chrome", "firefox"],
             "database_type": config.database_type,
             # Execution configuration
@@ -520,9 +534,11 @@ class EnterpriseFrameworkGenerator(TestGenerator):
             test_file.write_text(test_content, encoding="utf-8")
             files.append(str(test_file))
             print(f"✅ Created test_login.py: {test_file}")
-            
+
             # Homepage test
-            homepage_template = self.env.get_template("framework/tests/test_homepage.py.j2")
+            homepage_template = self.env.get_template(
+                "framework/tests/test_homepage.py.j2"
+            )
             homepage_content = homepage_template.render(**context)
             homepage_file = tests_dir / "test_homepage.py"
             homepage_file.write_text(homepage_content, encoding="utf-8")
@@ -532,6 +548,7 @@ class EnterpriseFrameworkGenerator(TestGenerator):
         except Exception as e:
             print(f"❌ Error generating test files: {e}")
             import traceback
+
             traceback.print_exc()
 
         print(f"📊 Generated {len(files)} test files")
