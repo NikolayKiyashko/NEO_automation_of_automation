@@ -141,9 +141,28 @@ async def run_tests(request: TestRunRequest, background_tasks: BackgroundTasks):
         # Validate test directory exists
         test_dir = Path(request.test_directory)
         if not test_dir.exists():
+            # List contents of parent directory for debugging
+            parent_dir = test_dir.parent
+            if parent_dir.exists():
+                contents = list(parent_dir.iterdir())
+                detail = f"Test directory not found: {request.test_directory}\nParent directory contents: {[str(p) for p in contents]}"
+            else:
+                detail = f"Test directory not found: {request.test_directory}\nParent directory also doesn't exist: {parent_dir}"
+            
             raise HTTPException(
                 status_code=400,
-                detail=f"Test directory not found: {request.test_directory}",
+                detail=detail,
+            )
+        
+        # Check for test files
+        test_files = list(test_dir.glob("**/*test*.py"))
+        if not test_files:
+            # List all files in directory for debugging
+            all_files = list(test_dir.glob("**/*"))
+            detail = f"No test files found in: {request.test_directory}\nDirectory contents: {[str(p) for p in all_files]}"
+            raise HTTPException(
+                status_code=400,
+                detail=detail,
             )
 
         # Create run status

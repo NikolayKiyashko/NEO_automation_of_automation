@@ -430,7 +430,7 @@ class FollowTheWhiteRabbit:
             self.console.print(
                 f"\n📁 Framework Location: {framework_info.get('output_directory', 'N/A')}"
             )
-            if framework_info.get('user_directory'):
+            if framework_info.get("user_directory"):
                 self.console.print(
                     f"📂 User Directory: {framework_info.get('user_directory', 'N/A')}"
                 )
