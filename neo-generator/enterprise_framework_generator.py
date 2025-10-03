@@ -372,7 +372,6 @@ class EnterpriseFrameworkGenerator(TestGenerator):
         setup_file.write_text(setup_content, encoding="utf-8")
         files.append(str(setup_file))
 
-
         return files
 
     def _generate_core_components(

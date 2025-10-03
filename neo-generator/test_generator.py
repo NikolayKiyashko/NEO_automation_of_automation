@@ -337,7 +337,6 @@ class TestGenerator:
         """Generate configuration files"""
         config_files = []
 
-
         # Generate package.json for JavaScript tests
         if framework.startswith("javascript"):
             package_json = self._generate_package_json(
@@ -373,7 +372,6 @@ class TestGenerator:
             )
 
         return config_files
-
 
     def _generate_package_json(
         self, project_data: Dict[str, Any], test_plan: Dict[str, Any], framework: str

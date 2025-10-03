@@ -70,16 +70,16 @@ app.add_middleware(
 #                 content={"detail": "Rate limit exceeded"},
 #                 headers=security_middleware.create_security_headers()
 #             )
-#         
+#
 #         # Process request
 #         response = await call_next(request)
-#         
+#
 #         # Add security headers
 #         for header, value in security_middleware.create_security_headers().items():
 #             response.headers[header] = value
-#         
+#
 #         return response
-#         
+#
 #     except HTTPException as e:
 #         return JSONResponse(
 #             status_code=e.status_code,
@@ -743,4 +743,5 @@ async def get_available_generator_prompts():
 
 if __name__ == "__main__":
     import uvicorn
+
     uvicorn.run(app, host="0.0.0.0", port=8002)

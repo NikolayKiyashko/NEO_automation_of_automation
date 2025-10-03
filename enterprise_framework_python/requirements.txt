@@ -1,0 +1,59 @@
+# Core Testing Dependencies
+pytest==7.4.3
+pytest-html==4.1.1
+pytest-cov==4.1.0
+pytest-xdist==3.3.1
+pytest-rerunfailures==12.0
+pytest-mock==3.12.0
+pytest-asyncio==0.21.1
+
+# Selenium WebDriver
+selenium==4.15.2
+webdriver-manager==4.0.1
+undetected-chromedriver==3.5.4
+selenium-stealth==1.0.6
+
+# API Testing
+requests==2.31.0
+httpx==0.25.2
+responses==0.23.3
+
+# Data Management
+pydantic==2.5.0
+pydantic-settings==2.1.0
+faker==20.1.0
+openpyxl==3.1.2
+pyyaml==6.0.1
+
+# Database
+sqlalchemy==2.0.23
+psycopg2-binary==2.9.9
+sqlite3
+
+# Allure Reporting
+allure-pytest==2.13.2
+allure-python-commons==2.13.2
+
+# Logging and Monitoring
+loguru==0.7.2
+rich==13.7.0
+
+# Security Testing
+bandit==1.7.5
+safety==2.3.5
+
+# Load Testing
+locust==2.17.0
+
+# Utilities
+python-dotenv==1.0.0
+click==8.1.7
+colorama==0.4.6
+tqdm==4.66.1
+
+# Development
+black==23.11.0
+isort==5.12.0
+flake8==6.1.0
+mypy==1.7.1
+
