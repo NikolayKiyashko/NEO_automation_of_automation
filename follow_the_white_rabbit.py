@@ -345,26 +345,28 @@ class FollowTheWhiteRabbit:
         # For now, we'll simulate test execution since the framework is generated
         # In a real scenario, tests would be executed in the generated framework directory
         output_dir = framework_data.get("output_directory", "generated_framework")
-        
+
         self.console.print(f"📁 Framework generated at: {output_dir}")
         self.console.print("📋 Test files created:")
-        
+
         # List generated test files
         test_files = framework_data.get("generated_files", [])
         test_files = [f for f in test_files if "test_" in f or "conftest" in f]
-        
+
         for test_file in test_files:
             self.console.print(f"  - {test_file}")
-        
+
         self.console.print("\n✅ Test framework ready for execution")
-        self.console.print("💡 To run tests, navigate to the generated framework directory and run:")
+        self.console.print(
+            "💡 To run tests, navigate to the generated framework directory and run:"
+        )
         self.console.print("   pytest tests/ -v")
-        
+
         return {
             "status": "ready",
             "framework_directory": output_dir,
             "test_files": test_files,
-            "message": "Test framework generated successfully. Ready for execution."
+            "message": "Test framework generated successfully. Ready for execution.",
         }
 
     def display_results(self, project_data: ProjectData, results: Dict[str, Any]):
