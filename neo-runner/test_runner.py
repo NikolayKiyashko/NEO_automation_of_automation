@@ -180,9 +180,22 @@ class TestRunner:
     ) -> Dict[str, Any]:
         """Setup test dependencies"""
         try:
+            # First, update pip to latest version
+            pip_update_process = await asyncio.create_subprocess_shell(
+                "pip install --upgrade pip",
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.STDOUT,
+                env=env,
+            )
+            
+            pip_stdout, _ = await asyncio.wait_for(
+                pip_update_process.communicate(), timeout=60
+            )
+            
+            pip_output = pip_stdout.decode("utf-8") if pip_stdout else ""
+            
+            # Then run the main setup command
             setup_command = framework_info["setup_command"]
-
-            # Run setup command
             process = await asyncio.create_subprocess_shell(
                 setup_command,
                 stdout=asyncio.subprocess.PIPE,
@@ -194,9 +207,12 @@ class TestRunner:
                 process.communicate(), timeout=120
             )  # 2 minutes for setup
 
+            # Combine outputs
+            combined_output = f"Pip update:\n{pip_output}\n\nSetup:\n{stdout.decode('utf-8') if stdout else ''}"
+
             return {
                 "success": process.returncode == 0,
-                "output": stdout.decode("utf-8", errors="ignore"),
+                "output": combined_output,
                 "return_code": process.returncode,
                 "error": (
                     None
