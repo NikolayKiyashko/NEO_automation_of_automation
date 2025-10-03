@@ -604,7 +604,11 @@ class NEOFrameworkTester:
                 print(f"{i}. {rec}")
         
         # Save detailed report
-        report_filename = f"comprehensive_test_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+        # Ensure results directory exists
+        results_dir = Path("testing_scripts/results/comprehensive")
+        results_dir.mkdir(parents=True, exist_ok=True)
+        
+        report_filename = results_dir / f"comprehensive_test_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
         with open(report_filename, 'w') as f:
             json.dump(report, f, indent=2)
         

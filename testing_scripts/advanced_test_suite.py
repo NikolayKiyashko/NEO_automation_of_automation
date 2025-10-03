@@ -951,7 +951,11 @@ class AdvancedTestingSuite:
             print(f"{category.title()}: {stats['passed']}/{stats['total']} ({stats['success_rate']:.1f}%)")
         
         # Save detailed report
-        report_filename = f"advanced_test_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+        # Ensure results directory exists
+        results_dir = Path("testing_scripts/results/advanced")
+        results_dir.mkdir(parents=True, exist_ok=True)
+        
+        report_filename = results_dir / f"advanced_test_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
         with open(report_filename, 'w') as f:
             json.dump(report, f, indent=2)
         

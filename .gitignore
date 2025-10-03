@@ -82,6 +82,13 @@ coverage/
 *_result.json
 generator_result_*.json
 *_parse_result.json
+testing_scripts/results/
+*test*report*.json
+*test*result*.json
+*test*log*.txt
+*test*output*.txt
+*test*summary*.html
+*test*coverage*.xml
 
 # Environment variables
 .env
