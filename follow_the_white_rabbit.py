@@ -293,7 +293,10 @@ class FollowTheWhiteRabbit:
         self.console.print("\n🏗️  Generating enterprise framework...")
 
         generate_data = {
-            "project_name": project_data.url.replace("https://", "").replace("http://", "").replace("www.", "").split("/")[0],
+            "project_name": project_data.url.replace("https://", "")
+            .replace("http://", "")
+            .replace("www.", "")
+            .split("/")[0],
             "framework_type": "enterprise",
             "testing_frameworks": ["selenium", "playwright"],
             "include_email_integration": True,
@@ -337,33 +340,32 @@ class FollowTheWhiteRabbit:
         self, project_data: ProjectData, framework_data: Dict[str, Any]
     ) -> Dict[str, Any]:
         """Execute generated tests"""
-        self.console.print("\n🚀 Executing tests...")
+        self.console.print("\n🚀 Preparing test execution...")
 
-        test_data = {
-            "test_suite": "e2e_tests",
-            "framework": "selenium",
-            "browsers": ["chrome", "firefox"],
-            "parallel": True,
-            "test_directory": framework_data.get(
-                "output_directory", "generated_framework/tests"
-            ),
+        # For now, we'll simulate test execution since the framework is generated
+        # In a real scenario, tests would be executed in the generated framework directory
+        output_dir = framework_data.get("output_directory", "generated_framework")
+        
+        self.console.print(f"📁 Framework generated at: {output_dir}")
+        self.console.print("📋 Test files created:")
+        
+        # List generated test files
+        test_files = framework_data.get("generated_files", [])
+        test_files = [f for f in test_files if "test_" in f or "conftest" in f]
+        
+        for test_file in test_files:
+            self.console.print(f"  - {test_file}")
+        
+        self.console.print("\n✅ Test framework ready for execution")
+        self.console.print("💡 To run tests, navigate to the generated framework directory and run:")
+        self.console.print("   pytest tests/ -v")
+        
+        return {
+            "status": "ready",
+            "framework_directory": output_dir,
+            "test_files": test_files,
+            "message": "Test framework generated successfully. Ready for execution."
         }
-
-        try:
-            response = requests.post(
-                f"{SERVICES['neo-runner']}/run-tests", json=test_data, timeout=300
-            )
-
-            if response.status_code == 200:
-                self.console.print("✅ Test execution completed")
-                return response.json()
-            else:
-                self.console.print(f"❌ Test execution failed: {response.status_code}")
-                return None
-
-        except Exception as e:
-            self.console.print(f"❌ Test execution error: {str(e)}")
-            return None
 
     def display_results(self, project_data: ProjectData, results: Dict[str, Any]):
         """Display final results"""

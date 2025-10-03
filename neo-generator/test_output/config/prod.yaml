@@ -10,17 +10,17 @@ environments:
     timeout: 30
     implicit_wait: 10
     page_load_timeout: 30
-    api_base_url: "https://api-dev.example.com"
+    api_base_url: "https://api-dev.test.com"
     database:
       host: "localhost"
       port: 5432
-      name: "example_local"
+      name: "test_local"
       user: "test_user"
       password: "test_password"
     email:
       smtp_host: "smtp.gmail.com"
       smtp_port: 587
-      username: "test@example.com"
+      username: "test@test.com"
       password: "test_password"
   dev:
     base_url: "https://example.com"
@@ -30,17 +30,17 @@ environments:
     timeout: 30
     implicit_wait: 10
     page_load_timeout: 30
-    api_base_url: "https://api-dev.example.com"
+    api_base_url: "https://api-dev.test.com"
     database:
       host: "localhost"
       port: 5432
-      name: "example_dev"
+      name: "test_dev"
       user: "test_user"
       password: "test_password"
     email:
       smtp_host: "smtp.gmail.com"
       smtp_port: 587
-      username: "test@example.com"
+      username: "test@test.com"
       password: "test_password"
   staging:
     base_url: "https://example.com"
@@ -50,17 +50,17 @@ environments:
     timeout: 30
     implicit_wait: 10
     page_load_timeout: 30
-    api_base_url: "https://api-staging.example.com"
+    api_base_url: "https://api-staging.test.com"
     database:
       host: "localhost"
       port: 5432
-      name: "example_staging"
+      name: "test_staging"
       user: "test_user"
       password: "test_password"
     email:
       smtp_host: "smtp.gmail.com"
       smtp_port: 587
-      username: "test@example.com"
+      username: "test@test.com"
       password: "test_password"
   prod:
     base_url: "https://example.com"
@@ -70,17 +70,17 @@ environments:
     timeout: 30
     implicit_wait: 10
     page_load_timeout: 30
-    api_base_url: "https://api-dev.example.com"
+    api_base_url: "https://api-dev.test.com"
     database:
       host: "localhost"
       port: 5432
-      name: "example_prod"
+      name: "test_prod"
       user: "test_user"
       password: "test_password"
     email:
       smtp_host: "smtp.gmail.com"
       smtp_port: 587
-      username: "test@example.com"
+      username: "test@test.com"
       password: "test_password"
 
 # Default environment
@@ -151,9 +151,9 @@ notifications:
     enabled: 
     smtp_server: "smtp.gmail.com"
     smtp_port: 587
-    username: "test@example.com"
+    username: "test@test.com"
     password: "test_password"
-    recipients: ["team@example.com"]
+    recipients: ["team@test.com"]
   slack:
     enabled: 
     webhook_url: "https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK"

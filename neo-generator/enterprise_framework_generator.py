@@ -483,9 +483,16 @@ class EnterpriseFrameworkGenerator(TestGenerator):
         # Example test
         test_template = self.env.get_template("framework/tests/test_login.py.j2")
         test_content = test_template.render(**context)
-        test_file = output_path / "tests/e2e/test_login.py"
+        test_file = output_path / "tests/test_login.py"
         test_file.write_text(test_content, encoding="utf-8")
         files.append(str(test_file))
+        
+        # Homepage test
+        homepage_template = self.env.get_template("framework/tests/test_homepage.py.j2")
+        homepage_content = homepage_template.render(**context)
+        homepage_file = output_path / "tests/test_homepage.py"
+        homepage_file.write_text(homepage_content, encoding="utf-8")
+        files.append(str(homepage_file))
 
         return files
 
