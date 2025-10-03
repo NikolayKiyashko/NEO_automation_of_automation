@@ -94,3 +94,15 @@ testing_scripts/results/
 .env
 .env.local
 .env.production
+.env.*.local
+*.env
+!env.example
+!*.env.example
+
+# Service-specific environment files
+neo-core/.env
+neo-parser/.env
+neo-generator/.env
+neo-runner/.env
+neo-ci/.env
+neo-crawler/.env

@@ -1,96 +1,159 @@
 # NEO Framework Docker Compose Configuration
+# Uses environment variables from .env files
 
 services:
   neo-core:
     build: ./neo-core
     ports:
-      - "8000:8000"
+      - "${NEO_CORE_PORT:-8000}:8000"
+    env_file:
+      - ./env.example
+      - ./neo-core/env.example
     environment:
-      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
-      - LOG_LEVEL=INFO
-      - DEBUG=false
+      - SERVICE_NAME=neo-core
+      - SERVICE_PORT=8000
+      - SERVICE_HOST=0.0.0.0
       - PYTHONPATH=/app
     volumes:
       - ./neo-core:/app
       - ./data:/app/data
+      - ./logs:/app/logs
     networks:
       - neo-network
     depends_on:
       - neo-parser
       - neo-generator
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8000/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
 
   neo-parser:
     build: ./neo-parser
     ports:
-      - "8001:8001"
+      - "${NEO_PARSER_PORT:-8001}:8001"
+    env_file:
+      - ./env.example
+      - ./neo-parser/env.example
     environment:
-      - LOG_LEVEL=INFO
-      - HEADLESS_MODE=true
-      - USE_PROXY=false
+      - SERVICE_NAME=neo-parser
+      - SERVICE_PORT=8001
+      - SERVICE_HOST=0.0.0.0
       - PYTHONPATH=/app
     volumes:
       - ./neo-parser:/app
       - ./data:/app/data
+      - ./logs:/app/logs
     networks:
       - neo-network
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8001/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
 
   neo-generator:
     build: ./neo-generator
     ports:
-      - "8002:8002"
+      - "${NEO_GENERATOR_PORT:-8002}:8002"
+    env_file:
+      - ./env.example
+      - ./neo-generator/env.example
     environment:
-      - LOG_LEVEL=INFO
+      - SERVICE_NAME=neo-generator
+      - SERVICE_PORT=8002
+      - SERVICE_HOST=0.0.0.0
       - PYTHONPATH=/app
     volumes:
       - ./neo-generator:/app
       - ./data:/app/data
+      - ./logs:/app/logs
     networks:
       - neo-network
     depends_on:
       - neo-parser
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8002/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
 
   neo-runner:
     build: ./neo-runner
     ports:
-      - "8003:8003"
+      - "${NEO_RUNNER_PORT:-8003}:8003"
+    env_file:
+      - ./env.example
+      - ./neo-runner/env.example
     environment:
-      - LOG_LEVEL=INFO
+      - SERVICE_NAME=neo-runner
+      - SERVICE_PORT=8003
+      - SERVICE_HOST=0.0.0.0
       - PYTHONPATH=/app
     volumes:
       - ./neo-runner:/app
       - ./data:/app/data
+      - ./logs:/app/logs
+      - ./reports:/app/reports
+      - ./screenshots:/app/screenshots
     networks:
       - neo-network
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8003/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
 
   neo-ci:
     build: ./neo-ci
     ports:
-      - "8004:8004"
+      - "${NEO_CI_PORT:-8004}:8004"
+    env_file:
+      - ./env.example
+      - ./neo-ci/env.example
     environment:
-      - LOG_LEVEL=INFO
+      - SERVICE_NAME=neo-ci
+      - SERVICE_PORT=8004
+      - SERVICE_HOST=0.0.0.0
       - PYTHONPATH=/app
     volumes:
       - ./neo-ci:/app
       - ./data:/app/data
+      - ./logs:/app/logs
     networks:
       - neo-network
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8004/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
 
   neo-crawler:
     build: ./neo-crawler
     ports:
-      - "8005:8005"
+      - "${NEO_CRAWLER_PORT:-8005}:8005"
+    env_file:
+      - ./env.example
+      - ./neo-crawler/env.example
     environment:
-      - LOG_LEVEL=INFO
+      - SERVICE_NAME=neo-crawler
+      - SERVICE_PORT=8005
+      - SERVICE_HOST=0.0.0.0
       - PYTHONPATH=/app
-      - HEADLESS_MODE=true
-      - STEALTH_MODE=true
     volumes:
       - ./neo-crawler:/app
       - ./data:/app/data
+      - ./logs:/app/logs
     networks:
       - neo-network
     depends_on:
       - neo-parser
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8005/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
 
 networks:
   neo-network:
