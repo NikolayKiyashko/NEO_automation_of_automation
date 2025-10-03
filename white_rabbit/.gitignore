@@ -1,0 +1,5 @@
+# Ignore all generated frameworks
+*
+!.gitignore
+
+# Keep this file to track the directory

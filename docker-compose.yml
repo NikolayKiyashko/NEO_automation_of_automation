@@ -67,6 +67,7 @@ services:
       - ./data:/app/data
       - ./logs:/app/logs
       - ./generated_frameworks:/app/generated_frameworks
+      - ./white_rabbit:/app/white_rabbit
     networks:
       - neo-network
     healthcheck:

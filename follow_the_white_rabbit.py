@@ -351,11 +351,19 @@ class FollowTheWhiteRabbit:
         self.console.print("\n🚀 Executing tests...")
 
         # Use Docker shared volume path for test execution
-        project_name = project_data.url.replace("https://", "").replace("http://", "").replace("www.", "").split("/")[0]
+        project_name = (
+            project_data.url.replace("https://", "")
+            .replace("http://", "")
+            .replace("www.", "")
+            .split("/")[0]
+        )
         output_dir = f"/app/generated_frameworks/{project_name}"
 
+        # Get user directory from framework data
+        user_dir = framework_data.get("user_directory", output_dir)
         self.console.print(f"📁 Framework location: {output_dir}")
-        
+        self.console.print(f"📂 User directory: {user_dir}")
+
         # Prepare test execution data
         test_data = {
             "test_suite": "e2e_tests",
@@ -364,12 +372,12 @@ class FollowTheWhiteRabbit:
             "parallel": False,
             "test_directory": output_dir,
         }
-        
+
         try:
             response = requests.post(
                 f"{SERVICES['neo-runner']}/run-tests", json=test_data, timeout=300
             )
-            
+
             if response.status_code == 200:
                 result = response.json()
                 self.console.print("✅ Test execution completed")
@@ -386,7 +394,7 @@ class FollowTheWhiteRabbit:
                     "framework_directory": output_dir,
                     "error": f"Test execution failed: {response.status_code}",
                 }
-                
+
         except Exception as e:
             self.console.print(f"❌ Test execution error: {str(e)}")
             return {
@@ -422,6 +430,10 @@ class FollowTheWhiteRabbit:
             self.console.print(
                 f"\n📁 Framework Location: {framework_info.get('output_directory', 'N/A')}"
             )
+            if framework_info.get('user_directory'):
+                self.console.print(
+                    f"📂 User Directory: {framework_info.get('user_directory', 'N/A')}"
+                )
             self.console.print(
                 f"📊 Generated Files: {framework_info.get('generated_files', 0)}"
             )
