@@ -412,36 +412,48 @@ class FollowTheWhiteRabbit:
                 "error": str(e),
             }
 
-    def _wait_for_test_files(self, project_name: str, max_attempts: int = 10, delay: int = 2) -> bool:
+    def _wait_for_test_files(
+        self, project_name: str, max_attempts: int = 10, delay: int = 2
+    ) -> bool:
         """Wait for test files to be created"""
         import time
-        
+
         for attempt in range(max_attempts):
             try:
                 # Check if test files exist
                 response = requests.get(
                     f"{SERVICES['neo-generator']}/check-test-files/{project_name}",
-                    timeout=5
+                    timeout=5,
                 )
-                
+
                 if response.status_code == 200:
                     data = response.json()
                     if data.get("test_files"):
-                        self.console.print(f"✅ Test files found: {len(data['test_files'])} files")
+                        self.console.print(
+                            f"✅ Test files found: {len(data['test_files'])} files"
+                        )
                         return True
                     else:
-                        self.console.print(f"⏳ Attempt {attempt + 1}/{max_attempts}: No test files yet...")
+                        self.console.print(
+                            f"⏳ Attempt {attempt + 1}/{max_attempts}: No test files yet..."
+                        )
                         if data.get("all_files"):
-                            self.console.print(f"   Available files: {data['all_files']}")
+                            self.console.print(
+                                f"   Available files: {data['all_files']}"
+                            )
                 else:
-                    self.console.print(f"⏳ Attempt {attempt + 1}/{max_attempts}: Checking...")
-                
+                    self.console.print(
+                        f"⏳ Attempt {attempt + 1}/{max_attempts}: Checking..."
+                    )
+
                 time.sleep(delay)
-                
+
             except Exception as e:
-                self.console.print(f"⏳ Attempt {attempt + 1}/{max_attempts}: Error checking files: {e}")
+                self.console.print(
+                    f"⏳ Attempt {attempt + 1}/{max_attempts}: Error checking files: {e}"
+                )
                 time.sleep(delay)
-        
+
         self.console.print("❌ Timeout waiting for test files")
         return False
 

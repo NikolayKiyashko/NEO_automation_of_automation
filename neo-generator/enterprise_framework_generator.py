@@ -497,28 +497,44 @@ class EnterpriseFrameworkGenerator(TestGenerator):
     ) -> List[str]:
         """Generate test files"""
         files = []
+        print(f"🔧 Generating test files in: {output_path}")
 
-        # Conftest.py
-        conftest_template = self.env.get_template("framework/tests/conftest.py.j2")
-        conftest_content = conftest_template.render(**context)
-        conftest_file = output_path / "tests/conftest.py"
-        conftest_file.write_text(conftest_content, encoding="utf-8")
-        files.append(str(conftest_file))
+        # Create tests directory
+        tests_dir = output_path / "tests"
+        tests_dir.mkdir(parents=True, exist_ok=True)
+        print(f"📁 Created tests directory: {tests_dir}")
 
-        # Example test
-        test_template = self.env.get_template("framework/tests/test_login.py.j2")
-        test_content = test_template.render(**context)
-        test_file = output_path / "tests/test_login.py"
-        test_file.write_text(test_content, encoding="utf-8")
-        files.append(str(test_file))
-        
-        # Homepage test
-        homepage_template = self.env.get_template("framework/tests/test_homepage.py.j2")
-        homepage_content = homepage_template.render(**context)
-        homepage_file = output_path / "tests/test_homepage.py"
-        homepage_file.write_text(homepage_content, encoding="utf-8")
-        files.append(str(homepage_file))
+        try:
+            # Conftest.py
+            conftest_template = self.env.get_template("framework/tests/conftest.py.j2")
+            conftest_content = conftest_template.render(**context)
+            conftest_file = tests_dir / "conftest.py"
+            conftest_file.write_text(conftest_content, encoding="utf-8")
+            files.append(str(conftest_file))
+            print(f"✅ Created conftest.py: {conftest_file}")
 
+            # Example test
+            test_template = self.env.get_template("framework/tests/test_login.py.j2")
+            test_content = test_template.render(**context)
+            test_file = tests_dir / "test_login.py"
+            test_file.write_text(test_content, encoding="utf-8")
+            files.append(str(test_file))
+            print(f"✅ Created test_login.py: {test_file}")
+            
+            # Homepage test
+            homepage_template = self.env.get_template("framework/tests/test_homepage.py.j2")
+            homepage_content = homepage_template.render(**context)
+            homepage_file = tests_dir / "test_homepage.py"
+            homepage_file.write_text(homepage_content, encoding="utf-8")
+            files.append(str(homepage_file))
+            print(f"✅ Created test_homepage.py: {homepage_file}")
+
+        except Exception as e:
+            print(f"❌ Error generating test files: {e}")
+            import traceback
+            traceback.print_exc()
+
+        print(f"📊 Generated {len(files)} test files")
         return files
 
     def _generate_infrastructure_files(

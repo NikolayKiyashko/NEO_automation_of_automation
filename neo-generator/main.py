@@ -187,6 +187,7 @@ async def health_check():
     """Health check endpoint"""
     return {"status": "healthy", "service": "neo-generator"}
 
+
 @app.get("/generation-status/{project_name}")
 async def get_generation_status(project_name: str):
     """Get generation status for a project"""
@@ -195,31 +196,32 @@ async def get_generation_status(project_name: str):
     else:
         return {"status": "not_found", "message": "Project not found"}
 
+
 @app.get("/check-test-files/{project_name}")
 async def check_test_files(project_name: str):
     """Check if test files exist for a project"""
     import os
     from pathlib import Path
-    
+
     # Check both shared volume and user directory
     shared_path = Path(f"/app/generated_frameworks/{project_name}")
     user_path = Path(f"/app/white_rabbit/{project_name}")
-    
+
     result = {
         "project_name": project_name,
         "shared_directory_exists": shared_path.exists(),
         "user_directory_exists": user_path.exists(),
         "test_files": [],
-        "all_files": []
+        "all_files": [],
     }
-    
+
     # Check shared directory
     if shared_path.exists():
         test_files = list(shared_path.glob("**/*test*.py"))
         all_files = list(shared_path.glob("**/*"))
         result["test_files"] = [str(f) for f in test_files]
         result["all_files"] = [str(f) for f in all_files]
-    
+
     return result
 
 
@@ -378,9 +380,9 @@ async def generate_enterprise_framework(request: EnterpriseFrameworkRequest):
         generation_status[request.project_name] = {
             "status": "generating",
             "project_name": request.project_name,
-            "start_time": "now"
+            "start_time": "now",
         }
-        
+
         # Convert request to FrameworkConfig
         config = FrameworkConfig(
             project_name=request.project_name,
@@ -422,7 +424,7 @@ async def generate_enterprise_framework(request: EnterpriseFrameworkRequest):
         generation_status[request.project_name] = {
             "status": "completed" if result["success"] else "failed",
             "project_name": request.project_name,
-            "result": result
+            "result": result,
         }
 
         if result["success"]:
@@ -443,6 +445,7 @@ async def generate_enterprise_framework(request: EnterpriseFrameworkRequest):
 
     except Exception as e:
         import traceback
+
         error_detail = f"Error: {str(e)}\nTraceback: {traceback.format_exc()}"
         print(f"Generation error: {error_detail}")
         raise HTTPException(status_code=500, detail=error_detail)
