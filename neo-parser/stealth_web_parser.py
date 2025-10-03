@@ -230,6 +230,191 @@ class StealthWebParser(WebParserBase):
             logger.error(f"Ошибка обхода Cloudflare: {e}")
             return None
 
+    def _parse_html_content(self, html_content: str, url: str, parse_level: str = "medium") -> Dict[str, Any]:
+        """Извлечение структурированных данных из HTML"""
+        try:
+            soup = BeautifulSoup(html_content, 'html.parser')
+            
+            # Извлекаем основные элементы страницы
+            data = {
+                "page_info": {
+                    "title": soup.title.string if soup.title else "",
+                    "url": url,
+                    "description": self._get_meta_content(soup, "description"),
+                    "keywords": self._get_meta_content(soup, "keywords"),
+                },
+                "forms": self._extract_forms(soup),
+                "buttons": self._extract_buttons(soup),
+                "links": self._extract_links(soup),
+                "inputs": self._extract_inputs(soup),
+                "navigation": self._extract_navigation(soup),
+                "content_areas": self._extract_content_areas(soup),
+                "test_scenarios": self._generate_test_scenarios(soup, url)
+            }
+            
+            return data
+            
+        except Exception as e:
+            logger.error(f"Ошибка парсинга HTML: {e}")
+            return {"error": str(e)}
+
+    def _get_meta_content(self, soup: BeautifulSoup, name: str) -> str:
+        """Получение содержимого meta тега"""
+        meta = soup.find('meta', attrs={'name': name})
+        return meta.get('content', '') if meta else ''
+
+    def _extract_forms(self, soup: BeautifulSoup) -> List[Dict[str, Any]]:
+        """Извлечение форм"""
+        forms = []
+        for form in soup.find_all('form'):
+            form_data = {
+                "action": form.get('action', ''),
+                "method": form.get('method', 'GET'),
+                "inputs": []
+            }
+            
+            for input_tag in form.find_all(['input', 'textarea', 'select']):
+                input_data = {
+                    "type": input_tag.get('type', 'text'),
+                    "name": input_tag.get('name', ''),
+                    "id": input_tag.get('id', ''),
+                    "placeholder": input_tag.get('placeholder', ''),
+                    "required": input_tag.has_attr('required')
+                }
+                form_data["inputs"].append(input_data)
+            
+            forms.append(form_data)
+        return forms
+
+    def _extract_buttons(self, soup: BeautifulSoup) -> List[Dict[str, Any]]:
+        """Извлечение кнопок"""
+        buttons = []
+        for button in soup.find_all(['button', 'input[type="submit"]', 'input[type="button"]']):
+            button_data = {
+                "text": button.get_text(strip=True),
+                "type": button.get('type', 'button'),
+                "id": button.get('id', ''),
+                "class": button.get('class', []),
+                "onclick": button.get('onclick', '')
+            }
+            buttons.append(button_data)
+        return buttons
+
+    def _extract_links(self, soup: BeautifulSoup) -> List[Dict[str, Any]]:
+        """Извлечение ссылок"""
+        links = []
+        for link in soup.find_all('a', href=True):
+            link_data = {
+                "text": link.get_text(strip=True),
+                "href": link.get('href', ''),
+                "id": link.get('id', ''),
+                "class": link.get('class', [])
+            }
+            links.append(link_data)
+        return links
+
+    def _extract_inputs(self, soup: BeautifulSoup) -> List[Dict[str, Any]]:
+        """Извлечение полей ввода"""
+        inputs = []
+        for input_tag in soup.find_all('input'):
+            input_data = {
+                "type": input_tag.get('type', 'text'),
+                "name": input_tag.get('name', ''),
+                "id": input_tag.get('id', ''),
+                "placeholder": input_tag.get('placeholder', ''),
+                "required": input_tag.has_attr('required'),
+                "value": input_tag.get('value', '')
+            }
+            inputs.append(input_data)
+        return inputs
+
+    def _extract_navigation(self, soup: BeautifulSoup) -> List[Dict[str, Any]]:
+        """Извлечение навигации"""
+        nav_items = []
+        for nav in soup.find_all(['nav', 'ul[class*="nav"]', 'div[class*="menu"]']):
+            for item in nav.find_all('a', href=True):
+                nav_data = {
+                    "text": item.get_text(strip=True),
+                    "href": item.get('href', ''),
+                    "level": self._get_navigation_level(item)
+                }
+                nav_items.append(nav_data)
+        return nav_items
+
+    def _extract_content_areas(self, soup: BeautifulSoup) -> List[Dict[str, Any]]:
+        """Извлечение областей контента"""
+        content_areas = []
+        for area in soup.find_all(['main', 'section', 'article', 'div[class*="content"]']):
+            area_data = {
+                "tag": area.name,
+                "class": area.get('class', []),
+                "id": area.get('id', ''),
+                "text": area.get_text(strip=True)[:200] + "..." if len(area.get_text(strip=True)) > 200 else area.get_text(strip=True)
+            }
+            content_areas.append(area_data)
+        return content_areas
+
+    def _get_navigation_level(self, element) -> int:
+        """Определение уровня навигации"""
+        level = 0
+        parent = element.parent
+        while parent and parent.name != 'body':
+            if parent.name in ['ul', 'ol']:
+                level += 1
+            parent = parent.parent
+        return level
+
+    def _generate_test_scenarios(self, soup: BeautifulSoup, url: str) -> List[Dict[str, Any]]:
+        """Генерация тестовых сценариев на основе извлеченных данных"""
+        scenarios = []
+        
+        # Сценарий 1: Проверка загрузки страницы
+        scenarios.append({
+            "name": "Page Load Test",
+            "description": f"Verify that {url} loads correctly",
+            "steps": [
+                f"Navigate to {url}",
+                "Verify page title is not empty",
+                "Verify page loads without errors"
+            ],
+            "expected_elements": ["title"]
+        })
+        
+        # Сценарий 2: Тестирование форм
+        forms = soup.find_all('form')
+        for i, form in enumerate(forms):
+            if form.find('input', {'type': 'submit'}) or form.find('button'):
+                scenarios.append({
+                    "name": f"Form Test {i+1}",
+                    "description": f"Test form submission on {url}",
+                    "steps": [
+                        f"Navigate to {url}",
+                        f"Fill form with test data",
+                        "Submit form",
+                        "Verify form submission response"
+                    ],
+                    "form_data": {
+                        "action": form.get('action', ''),
+                        "method": form.get('method', 'GET')
+                    }
+                })
+        
+        # Сценарий 3: Тестирование навигации
+        nav_links = soup.find_all('a', href=True)
+        if nav_links:
+            scenarios.append({
+                "name": "Navigation Test",
+                "description": f"Test navigation links on {url}",
+                "steps": [
+                    f"Navigate to {url}",
+                    "Click on navigation links",
+                    "Verify links work correctly"
+                ],
+                "links_count": len(nav_links)
+            })
+        
+        return scenarios
+
     def parse_with_multiple_methods(
         self, url: str, parse_level: str = "medium"
     ) -> Dict[str, Any]:

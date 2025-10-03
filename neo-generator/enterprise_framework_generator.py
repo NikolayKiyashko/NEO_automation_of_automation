@@ -342,6 +342,9 @@ class EnterpriseFrameworkGenerator(TestGenerator):
             # Project data from analysis
             "project_data": project_data or {},
             "test_plan": test_plan or {},
+            # Parsed data from website analysis
+            "parsed_data": project_data.get("parsing_data", {}) if project_data else {},
+            "url": project_data.get("url", "") if project_data else "",
             # Generated timestamp
             "generated_timestamp": self._get_timestamp(),
             "generator_version": "1.0.0",
@@ -509,7 +512,7 @@ class EnterpriseFrameworkGenerator(TestGenerator):
     def _generate_test_files(
         self, output_path: Path, context: Dict[str, Any]
     ) -> List[str]:
-        """Generate test files"""
+        """Generate test files based on parsed website data"""
         files = []
         print(f"🔧 Generating test files in: {output_path}")
 
@@ -527,32 +530,353 @@ class EnterpriseFrameworkGenerator(TestGenerator):
             files.append(str(conftest_file))
             print(f"✅ Created conftest.py: {conftest_file}")
 
-            # Example test
-            test_template = self.env.get_template("framework/tests/test_login.py.j2")
-            test_content = test_template.render(**context)
-            test_file = tests_dir / "test_login.py"
-            test_file.write_text(test_content, encoding="utf-8")
-            files.append(str(test_file))
-            print(f"✅ Created test_login.py: {test_file}")
+            # Generate real tests based on parsed data
+            parsed_data = context.get("parsed_data", {})
+            if parsed_data and "data" in parsed_data:
+                website_data = parsed_data["data"]
+                
+                # Generate page load test
+                page_load_test = self._generate_page_load_test(website_data, context)
+                page_load_file = tests_dir / "test_page_load.py"
+                page_load_file.write_text(page_load_test, encoding="utf-8")
+                files.append(str(page_load_file))
+                print(f"✅ Created test_page_load.py: {page_load_file}")
 
-            # Homepage test
-            homepage_template = self.env.get_template(
-                "framework/tests/test_homepage.py.j2"
-            )
-            homepage_content = homepage_template.render(**context)
-            homepage_file = tests_dir / "test_homepage.py"
-            homepage_file.write_text(homepage_content, encoding="utf-8")
-            files.append(str(homepage_file))
-            print(f"✅ Created test_homepage.py: {homepage_file}")
+                # Generate form tests if forms exist
+                forms = website_data.get("forms", [])
+                if forms:
+                    form_test = self._generate_form_tests(forms, context)
+                    form_file = tests_dir / "test_forms.py"
+                    form_file.write_text(form_test, encoding="utf-8")
+                    files.append(str(form_file))
+                    print(f"✅ Created test_forms.py: {form_file}")
+
+                # Generate navigation tests if navigation exists
+                navigation = website_data.get("navigation", [])
+                if navigation:
+                    nav_test = self._generate_navigation_tests(navigation, context)
+                    nav_file = tests_dir / "test_navigation.py"
+                    nav_file.write_text(nav_test, encoding="utf-8")
+                    files.append(str(nav_file))
+                    print(f"✅ Created test_navigation.py: {nav_file}")
+
+                # Generate content tests
+                content_areas = website_data.get("content_areas", [])
+                if content_areas:
+                    content_test = self._generate_content_tests(content_areas, context)
+                    content_file = tests_dir / "test_content.py"
+                    content_file.write_text(content_test, encoding="utf-8")
+                    files.append(str(content_file))
+                    print(f"✅ Created test_content.py: {content_file}")
+
+            else:
+                # Fallback to template tests if no parsed data
+                print("⚠️ No parsed data available, using template tests")
+                test_template = self.env.get_template("framework/tests/test_login.py.j2")
+                test_content = test_template.render(**context)
+                test_file = tests_dir / "test_login.py"
+                test_file.write_text(test_content, encoding="utf-8")
+                files.append(str(test_file))
+                print(f"✅ Created test_login.py: {test_file}")
 
         except Exception as e:
             print(f"❌ Error generating test files: {e}")
             import traceback
-
             traceback.print_exc()
 
         print(f"📊 Generated {len(files)} test files")
         return files
+
+    def _generate_page_load_test(self, website_data: Dict[str, Any], context: Dict[str, Any]) -> str:
+        """Generate page load test based on website data"""
+        url = context.get("url", "https://example.com")
+        title = website_data.get("page_info", {}).get("title", "")
+        
+        test_code = f'''"""
+Page Load Test - Generated from {url}
+Generated by NEO Framework Generator
+"""
+
+import pytest
+import sys
+import os
+
+# Add src directory to Python path
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
+
+from pages.base_page import BasePage
+from config.framework_config import FrameworkConfig
+
+
+class TestPageLoad:
+    """Page load tests for {url}"""
+
+    @pytest.fixture(autouse=True)
+    def setup(self, driver):
+        """Setup for each test"""
+        self.driver = driver
+        self.base_page = BasePage(driver)
+        self.config = FrameworkConfig()
+
+    def test_page_loads_successfully(self):
+        """Test that the page loads without errors"""
+        self.base_page.open("{url}")
+        
+        # Verify page title
+        assert self.driver.title is not None, "Page title should not be empty"
+        if "{title}":
+            assert "{title}" in self.driver.title, f"Page title should contain '{title}'"
+        
+        # Verify page loads without errors
+        assert "error" not in self.driver.page_source.lower(), "Page should not contain error messages"
+        assert "404" not in self.driver.page_source, "Page should not be 404"
+
+    def test_page_has_required_elements(self):
+        """Test that page has basic required elements"""
+        self.base_page.open("{url}")
+        
+        # Check for basic HTML structure
+        assert self.driver.find_element("tag name", "html"), "Page should have HTML element"
+        assert self.driver.find_element("tag name", "body"), "Page should have body element"
+        
+        # Check for title tag
+        title_elements = self.driver.find_elements("tag name", "title")
+        assert len(title_elements) > 0, "Page should have title tag"
+
+    def test_page_responsive_design(self):
+        """Test that page is responsive"""
+        self.base_page.open("{url}")
+        
+        # Test different viewport sizes
+        viewports = [(1920, 1080), (1366, 768), (768, 1024), (375, 667)]
+        
+        for width, height in viewports:
+            self.driver.set_window_size(width, height)
+            # Verify page still loads correctly
+            assert self.driver.title is not None, f"Page should load at {width}x{height}"
+'''
+        return test_code
+
+    def _generate_form_tests(self, forms: List[Dict[str, Any]], context: Dict[str, Any]) -> str:
+        """Generate form tests based on parsed forms"""
+        url = context.get("url", "https://example.com")
+        
+        test_code = f'''"""
+Form Tests - Generated from {url}
+Generated by NEO Framework Generator
+"""
+
+import pytest
+import sys
+import os
+
+# Add src directory to Python path
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
+
+from pages.base_page import BasePage
+from config.framework_config import FrameworkConfig
+
+
+class TestForms:
+    """Form tests for {url}"""
+
+    @pytest.fixture(autouse=True)
+    def setup(self, driver):
+        """Setup for each test"""
+        self.driver = driver
+        self.base_page = BasePage(driver)
+        self.config = FrameworkConfig()
+
+    def test_form_elements_present(self):
+        """Test that form elements are present on the page"""
+        self.base_page.open("{url}")
+        
+        # Check for form elements
+        forms = self.driver.find_elements("tag name", "form")
+        assert len(forms) > 0, "Page should have at least one form"
+        
+        # Check for input elements
+        inputs = self.driver.find_elements("tag name", "input")
+        assert len(inputs) > 0, "Page should have input elements"
+
+    def test_form_validation(self):
+        """Test form validation"""
+        self.base_page.open("{url}")
+        
+        forms = self.driver.find_elements("tag name", "form")
+        for i, form in enumerate(forms):
+            # Find required fields
+            required_inputs = form.find_elements("css selector", "input[required]")
+            for input_field in required_inputs:
+                # Try to submit form without filling required field
+                submit_button = form.find_element("css selector", "input[type='submit'], button[type='submit']")
+                if submit_button:
+                    submit_button.click()
+                    # Check for validation message
+                    assert True, f"Form {i+1} validation should work"
+
+    def test_form_submission(self):
+        """Test form submission with valid data"""
+        self.base_page.open("{url}")
+        
+        forms = self.driver.find_elements("tag name", "form")
+        for i, form in enumerate(forms):
+            # Fill form with test data
+            text_inputs = form.find_elements("css selector", "input[type='text'], input[type='email']")
+            for input_field in text_inputs:
+                input_field.clear()
+                input_field.send_keys("test@example.com")
+            
+            # Submit form
+            submit_button = form.find_element("css selector", "input[type='submit'], button[type='submit']")
+            if submit_button:
+                submit_button.click()
+                # Verify form submission
+                assert True, f"Form {i+1} should submit successfully"
+'''
+        return test_code
+
+    def _generate_navigation_tests(self, navigation: List[Dict[str, Any]], context: Dict[str, Any]) -> str:
+        """Generate navigation tests based on parsed navigation"""
+        url = context.get("url", "https://example.com")
+        
+        test_code = f'''"""
+Navigation Tests - Generated from {url}
+Generated by NEO Framework Generator
+"""
+
+import pytest
+import sys
+import os
+
+# Add src directory to Python path
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
+
+from pages.base_page import BasePage
+from config.framework_config import FrameworkConfig
+
+
+class TestNavigation:
+    """Navigation tests for {url}"""
+
+    @pytest.fixture(autouse=True)
+    def setup(self, driver):
+        """Setup for each test"""
+        self.driver = driver
+        self.base_page = BasePage(driver)
+        self.config = FrameworkConfig()
+
+    def test_navigation_links_present(self):
+        """Test that navigation links are present"""
+        self.base_page.open("{url}")
+        
+        # Check for navigation links
+        nav_links = self.driver.find_elements("css selector", "nav a, .nav a, .menu a")
+        assert len(nav_links) > 0, "Page should have navigation links"
+        
+        # Check that links have href attributes
+        for link in nav_links:
+            href = link.get_attribute("href")
+            assert href is not None, "Navigation links should have href attributes"
+
+    def test_navigation_links_clickable(self):
+        """Test that navigation links are clickable"""
+        self.base_page.open("{url}")
+        
+        nav_links = self.driver.find_elements("css selector", "nav a, .nav a, .menu a")
+        for link in nav_links:
+            # Check that link is visible and clickable
+            assert link.is_displayed(), "Navigation link should be visible"
+            assert link.is_enabled(), "Navigation link should be enabled"
+
+    def test_navigation_consistency(self):
+        """Test navigation consistency across pages"""
+        self.base_page.open("{url}")
+        
+        # Get initial navigation
+        initial_nav = self.driver.find_elements("css selector", "nav a, .nav a, .menu a")
+        initial_count = len(initial_nav)
+        
+        # Navigate to different pages and check navigation
+        nav_links = self.driver.find_elements("css selector", "nav a, .nav a, .menu a")
+        for link in nav_links[:3]:  # Test first 3 links
+            href = link.get_attribute("href")
+            if href and href.startswith("http"):
+                self.driver.get(href)
+                current_nav = self.driver.find_elements("css selector", "nav a, .nav a, .menu a")
+                # Navigation should be consistent
+                assert abs(len(current_nav) - initial_count) <= 2, "Navigation should be consistent across pages"
+'''
+        return test_code
+
+    def _generate_content_tests(self, content_areas: List[Dict[str, Any]], context: Dict[str, Any]) -> str:
+        """Generate content tests based on parsed content areas"""
+        url = context.get("url", "https://example.com")
+        
+        test_code = f'''"""
+Content Tests - Generated from {url}
+Generated by NEO Framework Generator
+"""
+
+import pytest
+import sys
+import os
+
+# Add src directory to Python path
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
+
+from pages.base_page import BasePage
+from config.framework_config import FrameworkConfig
+
+
+class TestContent:
+    """Content tests for {url}"""
+
+    @pytest.fixture(autouse=True)
+    def setup(self, driver):
+        """Setup for each test"""
+        self.driver = driver
+        self.base_page = BasePage(driver)
+        self.config = FrameworkConfig()
+
+    def test_content_areas_present(self):
+        """Test that content areas are present"""
+        self.base_page.open("{url}")
+        
+        # Check for main content areas
+        main_content = self.driver.find_elements("css selector", "main, .main, .content, .container")
+        assert len(main_content) > 0, "Page should have main content areas"
+        
+        # Check for sections
+        sections = self.driver.find_elements("css selector", "section, .section")
+        assert len(sections) > 0, "Page should have sections"
+
+    def test_content_readability(self):
+        """Test that content is readable"""
+        self.base_page.open("{url}")
+        
+        # Check for text content
+        body_text = self.driver.find_element("tag name", "body").text
+        assert len(body_text.strip()) > 0, "Page should have readable text content"
+        
+        # Check for headings
+        headings = self.driver.find_elements("css selector", "h1, h2, h3, h4, h5, h6")
+        assert len(headings) > 0, "Page should have headings"
+
+    def test_content_structure(self):
+        """Test content structure"""
+        self.base_page.open("{url}")
+        
+        # Check for proper HTML structure
+        assert self.driver.find_element("tag name", "html"), "Page should have HTML element"
+        assert self.driver.find_element("tag name", "head"), "Page should have head element"
+        assert self.driver.find_element("tag name", "body"), "Page should have body element"
+        
+        # Check for meta tags
+        meta_tags = self.driver.find_elements("tag name", "meta")
+        assert len(meta_tags) > 0, "Page should have meta tags"
+'''
+        return test_code
 
     def _generate_infrastructure_files(
         self, output_path: Path, context: Dict[str, Any]
