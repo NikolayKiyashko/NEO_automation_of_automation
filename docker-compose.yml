@@ -75,6 +75,23 @@ services:
     networks:
       - neo-network
 
+  neo-crawler:
+    build: ./neo-crawler
+    ports:
+      - "8005:8005"
+    environment:
+      - LOG_LEVEL=INFO
+      - PYTHONPATH=/app
+      - HEADLESS_MODE=true
+      - STEALTH_MODE=true
+    volumes:
+      - ./neo-crawler:/app
+      - ./data:/app/data
+    networks:
+      - neo-network
+    depends_on:
+      - neo-parser
+
 networks:
   neo-network:
     driver: bridge

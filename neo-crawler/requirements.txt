@@ -1,0 +1,17 @@
+fastapi==0.104.1
+uvicorn==0.24.0
+selenium==4.15.2
+undetected-chromedriver==3.5.4
+selenium-stealth==1.0.6
+beautifulsoup4==4.12.2
+requests==2.31.0
+requests-html==0.10.0
+cloudscraper==1.2.71
+fake-useragent==1.4.0
+redis==5.0.1
+pydantic==2.5.0
+aiohttp==3.9.1
+asyncio==3.4.3
+urllib3==2.1.0
+lxml==4.9.3
+html5lib==1.1
