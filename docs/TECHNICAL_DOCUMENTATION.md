@@ -52,7 +52,7 @@ Comprehensive technical documentation for developers and system administrators.
 | **Web Framework** | FastAPI | 0.104+ | API services |
 | **Database** | SQLite | 3.40+ | Data persistence |
 | **Cache** | Redis | 7.0+ | Caching layer |
-| **AI/ML** | OpenAI API | 1.6+ | AI analysis |
+| **AI/ML** | Local AI Logic | Custom | AI analysis |
 | **Web Parsing** | Selenium | 4.15+ | Web automation |
 | **Web Parsing** | Playwright | 1.40+ | Modern web testing |
 | **Test Frameworks** | Pytest, Jest | Latest | Test execution |
@@ -73,7 +73,7 @@ Comprehensive technical documentation for developers and system administrators.
 ├─────────────────────────────────────────┤
 │  ┌─────────────┐  ┌─────────────────┐  │
 │  │   FastAPI   │  │   AI Analyzer   │  │
-│  │   Server    │  │   (OpenAI)      │  │
+│  │   Server    │  │ (Local Logic)   │  │
 │  └─────────────┘  └─────────────────┘  │
 │  ┌─────────────┐  ┌─────────────────┐  │
 │  │ Orchestrator│  │  Prompt System  │  │
@@ -88,14 +88,14 @@ Comprehensive technical documentation for developers and system administrators.
 
 **Key Components**:
 - **FastAPI Server**: REST API endpoints
-- **AI Analyzer**: OpenAI integration for analysis
+- **AI Analyzer**: Local AI logic for analysis
 - **Orchestrator**: Service coordination and management
 - **Prompt System**: AI prompt management and optimization
 - **Health Monitor**: Service health tracking
 - **Security Middleware**: Rate limiting and security headers
 
 **Dependencies**:
-- OpenAI API for AI analysis
+- Local AI logic for analysis
 - SQLite for data persistence
 - Redis for caching (optional)
 - Other NEO services for orchestration
@@ -177,83 +177,70 @@ Comprehensive technical documentation for developers and system administrators.
 - **Page Object Model**: POM implementation
 - **CI/CD Integration**: GitHub Actions, GitLab CI, Jenkins
 
-### **NEO-Runner Service**
+### **Test Execution (Direct Integration)**
 
-**Purpose**: Advanced test execution and reporting
+**Purpose**: Direct test execution through Selenium Hub
 
 **Architecture**:
 ```
 ┌─────────────────────────────────────────┐
-│            NEO-Runner                   │
+│         Test Execution                  │
 ├─────────────────────────────────────────┤
 │  ┌─────────────┐  ┌─────────────────┐  │
-│  │   FastAPI   │  │  Test Executor  │  │
-│  │   Server    │  │   (Core)        │  │
+│  │   pytest    │  │  Selenium Hub   │  │
+│  │   Runner    │  │   Integration   │  │
 │  └─────────────┘  └─────────────────┘  │
 │  ┌─────────────┐  ┌─────────────────┐  │
-│  │ Parallel    │  │  Report         │  │
-│  │ Executor    │  │  Generator      │  │
-│  └─────────────┘  └─────────────────┘  │
-│  ┌─────────────┐  ┌─────────────────┐  │
-│  │ Browser     │  │  Performance    │  │
-│  │ Manager     │  │  Monitor        │  │
+│  │ Result      │  │  Allure         │  │
+│  │ Collector   │  │  Reporter       │  │
 │  └─────────────┘  └─────────────────┘  │
 └─────────────────────────────────────────┘
 ```
 
 **Key Components**:
-- **FastAPI Server**: REST API endpoints
-- **Test Executor Core**: Main execution logic
-- **Parallel Executor**: Multi-threaded execution
-- **Report Generator**: HTML, JSON, Allure reports
-- **Browser Manager**: WebDriver management
-- **Performance Monitor**: Execution metrics
+- **pytest Runner**: Direct test execution
+- **Selenium Hub Integration**: Browser automation
+- **Result Collector**: Test result gathering
+- **Allure Reporter**: Report generation
 
 **Execution Features**:
-- **Parallel Execution**: Multi-threaded test running
+- **Direct Execution**: No separate service needed
 - **Multi-Browser Support**: Chrome, Firefox, Safari, Edge
 - **Cross-Platform**: Windows, macOS, Linux
 - **Docker Integration**: Containerized execution
 - **Selenium Grid**: Distributed execution
 
-### **NEO-CI Service**
+### **CI/CD Integration (Template Generation)**
 
-**Purpose**: CI/CD pipeline integration and management
+**Purpose**: CI/CD pipeline template generation
 
 **Architecture**:
 ```
 ┌─────────────────────────────────────────┐
-│              NEO-CI                     │
+│         CI/CD Templates                 │
 ├─────────────────────────────────────────┤
 │  ┌─────────────┐  ┌─────────────────┐  │
-│  │   FastAPI   │  │  Pipeline       │  │
-│  │   Server    │  │  Manager        │  │
+│  │ GitHub      │  │  GitLab CI      │  │
+│  │ Actions     │  │  Templates      │  │
 │  └─────────────┘  └─────────────────┘  │
 │  ┌─────────────┐  ┌─────────────────┐  │
-│  │ Platform    │  │  Template       │  │
-│  │ Adapters    │  │  Engine         │  │
-│  └─────────────┘  └─────────────────┘  │
-│  ┌─────────────┐  ┌─────────────────┐  │
-│  │ Docker      │  │  Notification   │  │
-│  │ Manager     │  │  System         │  │
+│  │ Jenkins     │  │  Docker         │  │
+│  │ Pipelines   │  │  Configs        │  │
 │  └─────────────┘  └─────────────────┘  │
 └─────────────────────────────────────────┘
 ```
 
 **Key Components**:
-- **FastAPI Server**: REST API endpoints
-- **Pipeline Manager**: CI/CD pipeline orchestration
+- **Template Generation**: Jinja2-based template rendering
 - **Platform Adapters**: GitHub Actions, GitLab CI, Jenkins
-- **Template Engine**: Pipeline template generation
-- **Docker Manager**: Container lifecycle management
-- **Notification System**: Build status notifications
+- **Docker Configuration**: Container setup
+- **Pipeline Templates**: Pre-configured CI/CD workflows
 
-**Supported Platforms**:
-- **GitHub Actions**: YAML workflow generation
-- **GitLab CI**: .gitlab-ci.yml generation
+**Generated Templates**:
+- **GitHub Actions**: YAML workflow files
+- **GitLab CI**: .gitlab-ci.yml configurations
 - **Jenkins**: Jenkinsfile generation
-- **Azure DevOps**: Azure Pipelines YAML
-- **Docker**: Container orchestration
+- **Docker**: Dockerfile and docker-compose.yml
 
 ## [UPDATE] Data Flow
 
@@ -268,9 +255,9 @@ Comprehensive technical documentation for developers and system administrators.
    ↓
 4. NEO-Generator (Test Creation)
    ↓
-5. NEO-Runner (Test Execution)
+5. Direct pytest Execution (via Selenium Hub)
    ↓
-6. NEO-Core (Result Analysis)
+6. Allure Report Generation
    ↓
 7. User Response
 ```
@@ -291,8 +278,8 @@ Comprehensive technical documentation for developers and system administrators.
                            ▲
                            │
                    ┌─────────────┐
-                   │ NEO-Runner  │
-                   │(Execution)  │
+                   │   pytest    │
+                   │(Direct Exec)│
                    └─────────────┘
 ```
 
@@ -362,14 +349,9 @@ Comprehensive technical documentation for developers and system administrators.
 
 ### **Authentication and Authorization**
 
-**API Key Authentication**:
+**Local Authentication**:
 ```http
-Authorization: Bearer <api_key>
-```
-
-**JWT Token Authentication**:
-```http
-Authorization: Bearer <jwt_token>
+# No authentication required for local services
 ```
 
 **Rate Limiting**:
@@ -597,10 +579,9 @@ prompts:
    - CSRF protection
 
 3. **Authentication & Authorization**
-   - API key authentication
-   - JWT token management
+   - Local service authentication
    - Role-based access control (RBAC)
-   - Multi-factor authentication (MFA)
+   - Input validation and sanitization
 
 4. **Data Security**
    - Encryption at rest
@@ -842,11 +823,8 @@ spec:
             secretKeyRef:
               name: neo-secrets
               key: database-url
-        - name: OPENAI_API_KEY
-          valueFrom:
-            secretKeyRef:
-              name: neo-secrets
-              key: openai-api-key
+        - name: LOG_LEVEL
+          value: "INFO"
         resources:
           requests:
             memory: "512Mi"

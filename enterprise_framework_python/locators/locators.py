@@ -661,3 +661,5 @@ class Locators:
         return (By.CSS_SELECTOR, f"[class$='{class_name}']")
 
 
+
+

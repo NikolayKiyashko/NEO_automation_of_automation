@@ -15,7 +15,6 @@
 - Node.js 16+ (for JavaScript testing)
 - Docker & Docker Compose (required for full functionality)
 - Git
-- OpenAI API Key
 
 ### **Installation**
 
@@ -29,10 +28,7 @@ python -m venv venv
 source venv/bin/activate  # On Windows: venv\Scripts\activate
 
 # Install dependencies
-pip install -r requirements.txt
-
-# Set environment variables
-export OPENAI_API_KEY="your_openai_api_key_here"
+pip install -r local_requirements.txt
 
 # Start infrastructure with Docker Compose
 docker-compose up -d
@@ -41,14 +37,14 @@ docker-compose up -d
 sleep 30
 
 # Verify installation
-python quick_health_check.py
+python scripts/system/quick_health_check.py
 ```
 
 ### **Interactive Workflow**
 
 ```bash
 # Start the main interactive script
-python follow_the_white_rabbit.py
+python scripts/system/follow_the_white_rabbit.py
 
 # Follow the interactive prompts:
 # 1. Choose: Create new framework OR improve existing
@@ -347,6 +343,7 @@ python production_deployment/deployment_cli.py scale --service-name neo-core --r
 - **[Technical Documentation](docs/TECHNICAL_DOCUMENTATION.md)** - Technical details for developers
 - **[Deployment Guide](docs/DEPLOYMENT_GUIDE.md)** - Deployment instructions for all environments
 - **[API Reference](docs/API_REFERENCE.md)** - Complete API documentation
+- **[Scripts Documentation](scripts/README.md)** - Scripts organization and usage guide
 
 ## [START] Features
 
@@ -381,9 +378,6 @@ python production_deployment/deployment_cli.py scale --service-name neo-core --r
 ### **Environment Variables**
 
 ```bash
-# Required
-export OPENAI_API_KEY="your_openai_api_key_here"
-
 # Optional
 export DATABASE_URL="sqlite:///neo_framework.db"
 export REDIS_URL="redis://localhost:6379"
@@ -420,7 +414,7 @@ kubectl get pods -n neo-framework
 
 ```bash
 # Start the interactive orchestrator
-python follow_the_white_rabbit.py
+python scripts/system/follow_the_white_rabbit.py
 
 # Example interaction:
 # ? Choose workflow type: 
@@ -581,12 +575,10 @@ jobs:
 
 ## 🔒 Security
 
-- **API Key Authentication**: Secure API access
-- **JWT Token Support**: Stateless authentication
 - **Rate Limiting**: Prevent abuse and ensure fair usage
 - **Input Validation**: Comprehensive input sanitization
 - **HTTPS Support**: Encrypted communication
-- **Secret Management**: Secure credential handling
+- **Security Middleware**: Built-in security headers and protection
 
 ## 📈 Performance
 
@@ -639,12 +631,35 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 🙏 Acknowledgments
 
-- **OpenAI** for AI capabilities
 - **Selenium** for web automation
 - **Playwright** for modern web testing
 - **FastAPI** for the web framework
 - **Docker** for containerization
 - **Kubernetes** for orchestration
+
+## 📁 Project Structure
+
+```
+NEO/
+├── scripts/                 # Organized executable scripts
+│   ├── system/             # System management scripts
+│   │   ├── start_neo_system.py      # Complete system launcher
+│   │   ├── quick_health_check.py    # Health monitoring
+│   │   └── start_local.py           # Local services launcher
+│   ├── neo-core/           # NEO-Core specific scripts
+│   ├── neo-generator/      # NEO-Generator specific scripts
+│   ├── neo-parser/         # NEO-Parser specific scripts
+│   ├── testing/            # Testing and validation scripts
+│   └── utilities/          # General utility scripts
+├── local_services/          # Local services
+│   ├── neo-core/           # AI analysis service
+│   ├── neo-generator/      # Framework generation service
+│   └── requirements.txt    # Local dependencies
+├── docs/                   # Documentation
+├── white_rabbit/           # Generated frameworks
+├── docker-compose.yml      # Docker services only
+└── README.md              # This file
+```
 
 ---
 

@@ -11,7 +11,6 @@ NEO Framework provides two main workflows for automated test framework generatio
 
 ### Prerequisites
 - Docker & Docker Compose installed
-- OpenAI API Key configured
 - Python 3.11+ (for local development)
 
 ### Start the System
@@ -255,35 +254,35 @@ python follow_the_white_rabbit.py
 - `POST /design-tests` - AI-powered test design
 - `POST /generate-code` - AI-powered code generation
 
-### NEO-Runner (Port 8003)
-**Role**: Test execution and reporting engine
+### Test Execution (Direct Integration)
+**Role**: Test execution through Selenium Hub
 
 **Responsibilities**:
-- Parallel test execution
-- Selenium Grid management
+- Direct pytest execution
+- Selenium Grid integration
 - Result collection and reporting
 - Performance monitoring
 - Allure report generation
 
-**Key Endpoints**:
-- `POST /run-tests` - Execute tests
-- `GET /runs/{run_id}` - Get test results
-- `POST /optimize-execution` - Optimize execution strategy
-- `POST /analyze-results` - AI-powered result analysis
+**Execution Process**:
+- Tests run directly via pytest with Selenium Hub
+- Results collected and sent to Allure
+- No separate NEO-Runner service needed
 
-### NEO-CI (Port 8004)
-**Role**: CI/CD integration and management
+### CI/CD Integration (Template Generation)
+**Role**: CI/CD pipeline template generation
 
 **Responsibilities**:
-- CI/CD pipeline generation
-- Platform integration (GitHub, GitLab, Jenkins)
-- Deployment configuration
-- Quality gates setup
+- CI/CD pipeline template generation
+- Platform integration (GitHub Actions, GitLab CI, Jenkins)
+- Docker configuration
+- Framework setup
 
-**Key Endpoints**:
-- `POST /pipelines` - Create CI/CD pipeline
-- `POST /generate-config` - Generate CI configuration
-- `POST /optimize-pipeline` - Optimize pipeline performance
+**Generated Templates**:
+- GitHub Actions workflows
+- GitLab CI configurations
+- Jenkins pipelines
+- Docker and docker-compose files
 
 ## [STATS] Data Flow
 
@@ -420,8 +419,8 @@ python quick_health_check.py
 curl http://localhost:8000/health
 curl http://localhost:8001/health
 curl http://localhost:8002/health
-curl http://localhost:8003/health
-curl http://localhost:8004/health
+curl http://localhost:4444/wd/hub/status
+curl http://localhost:5050/
 ```
 
 ## 📞 Support
