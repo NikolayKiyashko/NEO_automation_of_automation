@@ -130,9 +130,7 @@ neo-framework/
 ├── neo-runner/            # Runner service
 ├── neo-ci/                # CI service
 ├── chaos_engineering/     # Chaos engineering module
-├── performance_optimization/ # Performance module
 ├── e2e_scenarios/         # E2E scenarios module
-├── monitoring_observability/ # Monitoring module
 ├── production_deployment/ # Deployment module
 ├── docs/                  # Documentation
 ├── tests/                 # Test files
@@ -372,16 +370,8 @@ services:
       - redis_data:/data
     restart: unless-stopped
 
-  nginx:
-    image: nginx:alpine
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ./nginx.conf:/etc/nginx/nginx.conf
-      - ./ssl:/etc/nginx/ssl
-    depends_on:
-      - neo-core
+  # Load balancer configuration removed for simplified deployment
+  # Add nginx or other load balancer as needed for production
       - neo-parser
       - neo-generator
       - neo-runner
@@ -445,16 +435,8 @@ services:
 
   # ... other services
 
-  nginx:
-    image: nginx:alpine
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ./nginx.conf:/etc/nginx/nginx.conf
-      - ./ssl:/etc/nginx/ssl
-    depends_on:
-      - neo-core
+  # Load balancer configuration removed for simplified deployment
+  # Add nginx or other load balancer as needed for production
     networks:
       - neo_network
 

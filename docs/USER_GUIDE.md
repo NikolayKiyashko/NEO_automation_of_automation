@@ -292,11 +292,13 @@ Advanced performance testing and optimization.
 
 **Usage:**
 ```bash
-# Run performance benchmark
-python performance_optimization/performance_cli.py run --type load_test
+# Check system health and performance
+python scripts/system/quick_health_check.py
 
-# Generate performance report
-python performance_optimization/performance_cli.py report --save
+# Monitor service performance
+curl http://localhost:8000/health
+curl http://localhost:8001/health
+curl http://localhost:8002/health
 ```
 
 ### **End-to-End Scenarios**
@@ -330,11 +332,13 @@ Comprehensive monitoring and observability system.
 
 **Usage:**
 ```bash
-# Start monitoring
-python monitoring_observability/monitoring_cli.py start --interval 30
+# Check system health
+python scripts/system/quick_health_check.py
 
-# View metrics
-python monitoring_observability/monitoring_cli.py metrics --service neo-core
+# View service status
+curl http://localhost:8000/health
+curl http://localhost:8001/health
+curl http://localhost:8002/health
 ```
 
 ### **Production Deployment**

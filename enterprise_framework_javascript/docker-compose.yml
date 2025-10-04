@@ -22,14 +22,14 @@ services:
 
   # Web Application (for testing)
   web-app:
-    image: nginx:alpine
+    image: httpd:alpine
     container_name: web-app
     ports:
       - "3000:80"
     volumes:
-      - ./test-app:/usr/share/nginx/html
+      - ./test-app:/usr/local/apache2/htdocs
     environment:
-      - NGINX_HOST=localhost
+      - APACHE_HOST=localhost
       - NGINX_PORT=80
 
   # Allure Report Server
@@ -127,4 +127,5 @@ volumes:
   mongodb_data:
   prometheus_data:
   grafana_data:
+
 

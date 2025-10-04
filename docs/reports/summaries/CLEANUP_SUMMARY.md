@@ -35,9 +35,7 @@ NEO/
 ```
 
 #### **✅ Optional Components (Kept for Future Use)**
-- **`e2e_scenarios/`** - End-to-end business scenario testing
-- **`monitoring_observability/`** - Advanced monitoring system
-- **`performance_optimization/`** - Performance testing and optimization
+- **`system_testing/`** - Framework infrastructure testing
 - **`production_deployment/`** - Production deployment tools
 - **`enterprise_framework_*/`** - Generated framework examples
 - **`framework_tests/`** - Framework testing utilities

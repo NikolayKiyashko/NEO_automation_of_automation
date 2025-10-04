@@ -43,16 +43,17 @@ python scripts/system/quick_health_check.py
 ### **Interactive Workflow**
 
 ```bash
-# Start the main interactive script
-python scripts/system/follow_the_white_rabbit.py
+# Start local services
+python scripts/system/start_local.py
 
-# Follow the interactive prompts:
-# 1. Choose: Create new framework OR improve existing
-# 2. Provide URL (required)
-# 3. Provide test credentials (optional)
-# 4. Provide documentation paths (optional)
-# 5. Provide test data (optional)
-# 6. Watch the magic happen! ✨
+# Or start complete system (local + Docker)
+python scripts/system/start_neo_system.py
+
+# Manual API workflow:
+# 1. Parse website with NEO-Parser
+# 2. Analyze with NEO-Core
+# 3. Generate framework with NEO-Generator
+# 4. Run tests via Selenium Hub
 ```
 
 ### **Enhanced Core Service Analysis**
@@ -97,10 +98,8 @@ curl -X POST "http://localhost:8002/generate-enterprise-framework" \
   -H "Content-Type: application/json" \
   -d '{"project_name": "MyApp", "framework_type": "enterprise"}'
 
-# 3. Run tests
-curl -X POST "http://localhost:8003/run-tests" \
-  -H "Content-Type: application/json" \
-  -d '{"test_suite": "e2e_tests", "browsers": ["chrome", "firefox"]}'
+# 3. Run tests via Selenium Hub
+curl -X GET "http://localhost:4444/wd/hub/status"
 ```
 
 ## [UPDATE] Complete Workflow
@@ -141,14 +140,13 @@ graph TD
     U --> V[Generate 54+ template files with Jinja2]
     V --> W[Create CI/CD pipelines and Docker configs]
     
-    W --> X[NEO-Runner executes tests]
-    X --> Y[Start Selenium Grid infrastructure]
-    Y --> Z[Run tests in parallel across browsers]
-    Z --> AA[Collect results, screenshots, videos]
+    W --> X[Generate Test Orchestrator in white_rabbit]
+    X --> Y[Run tests via Selenium Hub]
+    Y --> Z[Collect results, screenshots, logs]
+    Z --> AA[Send results to Allure Server]
     
-    AA --> BB[Send results to Allure Server]
-    BB --> CC[Generate comprehensive reports]
-    CC --> DD[Display results to user]
+    AA --> BB[Generate comprehensive reports]
+    BB --> CC[Display results to user]
 ```
 
 ### **Two Main Scenarios**
@@ -158,7 +156,7 @@ graph TD
 2. **Website Analysis**: NEO-Parser crawls and analyzes the website
 3. **AI Analysis**: NEO-Core generates comprehensive test strategy
 4. **Framework Generation**: NEO-Generator creates enterprise-grade framework
-5. **Test Execution**: NEO-Runner executes tests with full reporting
+5. **Test Execution**: Generated Test Orchestrator runs tests via Selenium Hub
 
 #### **[FIX] Scenario 2: Improve Existing Framework**
 1. **Project Analysis**: NEO-Core analyzes existing test project
@@ -166,7 +164,7 @@ graph TD
 3. **Website Analysis**: NEO-Parser crawls the target website
 4. **Comparison & Enhancement**: AI compares existing vs website data
 5. **Framework Enhancement**: Extend existing framework with new capabilities
-6. **Test Execution**: Run enhanced tests with comprehensive reporting
+6. **Test Execution**: Run enhanced tests via generated Test Orchestrator
 
 ## [BUILD] Architecture
 
@@ -174,16 +172,18 @@ graph TD
 ┌─────────────────────────────────────────────────────────────────┐
 │                        NEO Framework                            │
 ├─────────────────────────────────────────────────────────────────┤
-│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  ┌─────────┐ │
-│  │   NEO-Core  │  │ NEO-Parser  │  │NEO-Generator│  │NEO-Runner│ │
-│  │   (Port     │  │   (Port     │  │   (Port     │  │  (Port  │ │
-│  │    8000)    │  │    8001)    │  │    8002)    │  │  8003)  │ │
-│  └─────────────┘  └─────────────┘  └─────────────┘  └─────────┘ │
-│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  ┌─────────┐ │
-│  │   NEO-CI    │  │  Advanced   │  │ Monitoring  │  │Production│ │
-│  │   (Port     │  │   Modules   │  │& Observability│ │Deployment│ │
-│  │    8004)    │  │             │  │             │  │         │ │
-│  └─────────────┘  └─────────────┘  └─────────────┘  └─────────┘ │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐              │
+│  │   NEO-Core  │  │ NEO-Parser  │  │NEO-Generator│              │
+│  │   (Port     │  │   (Port     │  │   (Port     │              │
+│  │    8000)    │  │    8001)    │  │    8002)    │              │
+│  │  (Local)    │  │  (Docker)   │  │  (Local)    │              │
+│  └─────────────┘  └─────────────┘  └─────────────┘              │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐              │
+│  │ Selenium Hub│  │   Allure    │  │    Redis    │              │
+│  │   (Port     │  │   (Port     │  │   (Port     │              │
+│  │    4444)    │  │    5050)    │  │    6379)    │              │
+│  │  (Docker)   │  │  (Docker)   │  │  (Docker)   │              │
+│  └─────────────┘  └─────────────┘  └─────────────┘              │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
@@ -325,11 +325,13 @@ python chaos_engineering/chaos_cli.py monitor --duration 300
 Advanced performance testing and optimization.
 
 ```bash
-# Run performance benchmark (if available)
-python performance_optimization/performance_cli.py run --type load_test
+# Check system health and performance
+python scripts/system/quick_health_check.py
 
-# Generate performance report
-python performance_optimization/performance_cli.py report --save
+# Monitor service performance
+curl http://localhost:8000/health
+curl http://localhost:8001/health
+curl http://localhost:8002/health
 ```
 
 ### **End-to-End Scenarios**
@@ -347,11 +349,13 @@ python e2e_scenarios/scenario_cli.py monitor --live
 Comprehensive monitoring and observability system.
 
 ```bash
-# Start monitoring (if available)
-python monitoring_observability/monitoring_cli.py start --interval 30
+# Check system health
+python scripts/system/quick_health_check.py
 
-# View metrics
-python monitoring_observability/monitoring_cli.py metrics --service neo-core
+# View service status
+curl http://localhost:8000/health
+curl http://localhost:8001/health
+curl http://localhost:8002/health
 ```
 
 ### **Production Deployment**
@@ -373,6 +377,7 @@ python production_deployment/deployment_cli.py scale --service-name neo-core --r
 - **[Deployment Guide](docs/DEPLOYMENT_GUIDE.md)** - Deployment instructions for all environments
 - **[API Reference](docs/API_REFERENCE.md)** - Complete API documentation
 - **[Scripts Documentation](scripts/README.md)** - Scripts organization and usage guide
+- **[Reports](docs/reports/)** - Project reports, analyses, and summaries
 
 ## [START] Features
 
@@ -701,9 +706,8 @@ NEO Framework consists of two main components:
 
 ```
 NEO/
-├── local_services/          # Core NEO services
+├── local_services/          # Local NEO services
 │   ├── neo-core/           # AI analysis service (Port 8000)
-│   ├── neo-parser/         # Website parsing service (Port 8001)
 │   └── neo-generator/      # Test generation service (Port 8002)
 ├── system_testing/         # Framework infrastructure testing
 │   ├── scenario_manager.py # Scenario orchestration
@@ -727,13 +731,8 @@ NEO/
 │   ├── unified_crawler_parser.py  # Unified system orchestration
 │   ├── data_adapter.py     # Core service integration
 │   └── INTEGRATION_GUIDE.md # Integration documentation
-├── local_services/          # Local services
-│   ├── neo-core/           # AI analysis service
-│   ├── neo-generator/      # Framework generation service
-│   └── requirements.txt    # Local dependencies
+├── docker-compose.yml      # Docker services configuration
 ├── docs/                   # Documentation
-├── white_rabbit/           # Generated frameworks
-├── docker-compose.yml      # Docker services only
 └── README.md              # This file
 ```
 

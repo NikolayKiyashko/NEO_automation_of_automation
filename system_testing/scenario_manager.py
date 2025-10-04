@@ -158,8 +158,6 @@ class ScenarioManager:
             "neo-core": "http://localhost:8000",
             "neo-parser": "http://localhost:8001",
             "neo-generator": "http://localhost:8002",
-            "neo-runner": "http://localhost:8003",
-            "neo-ci": "http://localhost:8004",
         }
 
         # Initialize predefined scenarios
@@ -224,8 +222,8 @@ class ScenarioManager:
                         id="step_4",
                         name="Execute Registration Test",
                         description="Execute user registration test",
-                        service="neo-runner",
-                        endpoint="/run-tests",
+                        service="neo-generator",
+                        endpoint="/generate-enterprise-framework",
                         method="POST",
                         payload={
                             "test_type": "e2e",
@@ -308,8 +306,8 @@ class ScenarioManager:
                         id="step_3",
                         name="Proceed to Checkout",
                         description="Navigate to checkout process",
-                        service="neo-runner",
-                        endpoint="/run-tests",
+                        service="neo-generator",
+                        endpoint="/generate-enterprise-framework",
                         method="POST",
                         payload={
                             "test_type": "e2e",
@@ -323,8 +321,8 @@ class ScenarioManager:
                         id="step_4",
                         name="Process Payment",
                         description="Process payment information",
-                        service="neo-ci",
-                        endpoint="/create-pipeline",
+                        service="neo-core",
+                        endpoint="/comprehensive-analysis",
                         method="POST",
                         payload={
                             "name": "payment_processing",
@@ -406,8 +404,8 @@ class ScenarioManager:
                         id="step_3",
                         name="Execute Analysis",
                         description="Execute data analysis tests",
-                        service="neo-runner",
-                        endpoint="/run-tests",
+                        service="neo-generator",
+                        endpoint="/generate-enterprise-framework",
                         method="POST",
                         payload={
                             "test_type": "api",
@@ -420,8 +418,8 @@ class ScenarioManager:
                         id="step_4",
                         name="Generate Report",
                         description="Generate analysis report",
-                        service="neo-ci",
-                        endpoint="/create-pipeline",
+                        service="neo-core",
+                        endpoint="/comprehensive-analysis",
                         method="POST",
                         payload={
                             "name": "analysis_report_generation",
@@ -497,8 +495,8 @@ class ScenarioManager:
                         id="step_3",
                         name="Initiate Recovery",
                         description="Initiate recovery procedures",
-                        service="neo-ci",
-                        endpoint="/create-pipeline",
+                        service="neo-core",
+                        endpoint="/comprehensive-analysis",
                         method="POST",
                         payload={
                             "name": "error_recovery",
@@ -515,8 +513,8 @@ class ScenarioManager:
                         id="step_4",
                         name="Validate Recovery",
                         description="Validate system recovery",
-                        service="neo-runner",
-                        endpoint="/run-tests",
+                        service="neo-generator",
+                        endpoint="/generate-enterprise-framework",
                         method="POST",
                         payload={
                             "test_type": "e2e",
@@ -598,8 +596,8 @@ class ScenarioManager:
                         id="step_3",
                         name="Execute Load Tests",
                         description="Execute performance load tests",
-                        service="neo-runner",
-                        endpoint="/run-tests",
+                        service="neo-generator",
+                        endpoint="/generate-enterprise-framework",
                         method="POST",
                         payload={
                             "test_type": "performance",
