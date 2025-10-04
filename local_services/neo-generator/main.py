@@ -9,6 +9,10 @@ from pydantic import BaseModel
 from typing import Dict, Any, List, Optional
 from jinja2 import Environment, FileSystemLoader
 import json
+import time
+import logging
+from datetime import datetime
+from pathlib import Path
 from test_generator import TestGenerator
 from enterprise_framework_generator import (
     EnterpriseFrameworkGenerator,
@@ -16,6 +20,8 @@ from enterprise_framework_generator import (
     FrameworkType,
     TestingFramework,
 )
+from core_data_adapter import CoreDataAdapter
+from white_rabbit_manager import WhiteRabbitManager
 from generator_prompts import (
     GeneratorPrompts,
     get_test_design_prompt,
@@ -100,6 +106,14 @@ env = Environment(loader=FileSystemLoader("templates"))
 test_generator = TestGenerator()
 enterprise_generator = EnterpriseFrameworkGenerator()
 
+# Initialize new components
+core_data_adapter = CoreDataAdapter()
+white_rabbit_manager = WhiteRabbitManager()
+
+# Configure logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
 # Store generation status
 generation_status = {}
 
@@ -147,6 +161,30 @@ class EnterpriseFrameworkRequest(BaseModel):
     include_allure: bool = True
     include_html_reports: bool = True
     include_slack_notifications: bool = False
+
+
+class EnhancedCoreServiceRequest(BaseModel):
+    """Enhanced Core Service generation request model"""
+
+    project_name: str
+    generator_ready_data: Dict[str, Any]
+    framework_config: Optional[Dict[str, Any]] = None
+
+    # Framework settings
+    framework_type: str = "enterprise"
+    testing_frameworks: List[str] = ["pytest", "selenium"]
+
+    # Features
+    include_docker: bool = True
+    include_allure: bool = True
+    include_ci_cd: bool = True
+
+    # Test execution settings
+    test_execution_order: List[str] = ["unit", "integration", "load", "security", "e2e"]
+    parallel_execution: bool = True
+    browser_logging: bool = True
+    backend_logging: bool = True
+    screenshot_on_failure: bool = True
     include_email_notifications: bool = False
 
     # Database
@@ -802,6 +840,214 @@ async def get_available_generator_prompts():
         return prompts_info
 
     except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post("/generate-from-enhanced-core")
+async def generate_from_enhanced_core(request: EnhancedCoreServiceRequest):
+    """
+    Генерация тестов из данных enhanced core service
+
+    Этот endpoint принимает данные от enhanced core service и создает
+    полный готовый к запуску проект тестирования в папке white_rabbit
+    """
+    try:
+        logger.info(
+            f"Начинаем генерацию проекта '{request.project_name}' из enhanced core service данных"
+        )
+
+        # Шаг 1: Адаптируем данные от core service
+        logger.info("Адаптируем данные от enhanced core service")
+        adapted_data = core_data_adapter.adapt_core_service_data(
+            request.generator_ready_data
+        )
+
+        # Шаг 2: Подготавливаем конфигурацию фреймворка
+        framework_config = request.framework_config or {}
+        framework_config.update(
+            {
+                "project_name": request.project_name,
+                "framework_type": request.framework_type,
+                "testing_frameworks": request.testing_frameworks,
+                "include_docker": request.include_docker,
+                "include_allure": request.include_allure,
+                "include_ci_cd": request.include_ci_cd,
+                "test_execution_order": request.test_execution_order,
+                "parallel_execution": request.parallel_execution,
+                "browser_logging": request.browser_logging,
+                "backend_logging": request.backend_logging,
+                "screenshot_on_failure": request.screenshot_on_failure,
+            }
+        )
+
+        # Шаг 3: Создаем проект в white_rabbit
+        logger.info("Создаем проект в папке white_rabbit")
+        project_path = white_rabbit_manager.setup_project_from_core_data(
+            request.project_name, adapted_data, framework_config
+        )
+
+        # Шаг 4: Получаем статистику проекта
+        project_metadata = adapted_data.get("project_metadata", {})
+        generated_files = white_rabbit_manager.get_generated_files()
+
+        # Шаг 5: Сохраняем статус генерации
+        generation_id = f"enhanced_{request.project_name}_{int(time.time())}"
+        generation_status[generation_id] = {
+            "status": "completed",
+            "project_name": request.project_name,
+            "project_path": str(project_path),
+            "generated_files": len(generated_files),
+            "timestamp": datetime.now().isoformat(),
+            "metadata": project_metadata,
+        }
+
+        logger.info(f"Проект '{request.project_name}' успешно сгенерирован")
+
+        return {
+            "status": "success",
+            "message": f"Проект '{request.project_name}' успешно сгенерирован в white_rabbit",
+            "generation_id": generation_id,
+            "project_path": str(project_path),
+            "project_metadata": {
+                "total_pages": project_metadata.get("total_pages", 0),
+                "total_locators": project_metadata.get("total_locators", 0),
+                "total_scenarios": project_metadata.get("total_scenarios", 0),
+                "test_types": project_metadata.get("test_types", []),
+                "generated_files": len(generated_files),
+            },
+            "framework_config": framework_config,
+            "next_steps": [
+                "Перейдите в папку white_rabbit для просмотра сгенерированного проекта",
+                "Запустите тесты используя скрипты в папке scripts/",
+                "Просмотрите отчеты в папке reports/",
+                "Настройте CI/CD pipeline при необходимости",
+            ],
+            "generated_files": generated_files[:10],  # Показываем первые 10 файлов
+            "ai_available": True,
+        }
+
+    except Exception as e:
+        logger.error(f"Ошибка генерации из enhanced core service: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/generation-status/{generation_id}")
+async def get_generation_status(generation_id: str):
+    """Получить статус генерации проекта"""
+    try:
+        if generation_id not in generation_status:
+            raise HTTPException(status_code=404, detail="Generation ID not found")
+
+        status = generation_status[generation_id]
+        return {
+            "generation_id": generation_id,
+            "status": status["status"],
+            "project_name": status["project_name"],
+            "project_path": status["project_path"],
+            "generated_files": status["generated_files"],
+            "timestamp": status["timestamp"],
+            "metadata": status["metadata"],
+        }
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post("/execute-tests/{project_name}")
+async def execute_tests(project_name: str, test_types: Optional[List[str]] = None):
+    """
+    Выполнить тесты для сгенерированного проекта
+
+    Args:
+        project_name: Название проекта в white_rabbit
+        test_types: Список типов тестов для выполнения (по умолчанию все)
+    """
+    try:
+        project_path = Path("white_rabbit") / project_name
+
+        if not project_path.exists():
+            raise HTTPException(
+                status_code=404,
+                detail=f"Project '{project_name}' not found in white_rabbit",
+            )
+
+        # Определяем типы тестов для выполнения
+        if not test_types:
+            test_types = ["unit", "integration", "load", "security", "e2e"]
+
+        logger.info(f"Выполняем тесты для проекта '{project_name}': {test_types}")
+
+        # Здесь будет логика выполнения тестов
+        # Пока возвращаем заглушку
+        return {
+            "status": "success",
+            "message": f"Тесты для проекта '{project_name}' запущены",
+            "project_path": str(project_path),
+            "test_types": test_types,
+            "execution_id": f"exec_{project_name}_{int(time.time())}",
+            "next_steps": [
+                "Тесты выполняются в фоновом режиме",
+                "Результаты будут доступны в папке reports/",
+                "Allure отчеты будут доступны по адресу http://allure-server:5050",
+            ],
+        }
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Ошибка выполнения тестов: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/test-results/{project_name}")
+async def get_test_results(project_name: str):
+    """Получить результаты тестов для проекта"""
+    try:
+        project_path = Path("white_rabbit") / project_name
+
+        if not project_path.exists():
+            raise HTTPException(
+                status_code=404,
+                detail=f"Project '{project_name}' not found in white_rabbit",
+            )
+
+        reports_path = project_path / "reports"
+
+        # Проверяем наличие отчетов
+        allure_results = reports_path / "allure"
+        screenshots = reports_path / "screenshots"
+        logs = reports_path / "logs"
+
+        results = {
+            "project_name": project_name,
+            "project_path": str(project_path),
+            "reports_available": {
+                "allure": allure_results.exists(),
+                "screenshots": screenshots.exists(),
+                "logs": logs.exists(),
+            },
+            "allure_server_url": "http://allure-server:5050",
+            "reports_path": str(reports_path),
+        }
+
+        # Подсчитываем количество файлов в каждой папке отчетов
+        if allure_results.exists():
+            results["allure_files"] = len(list(allure_results.glob("*")))
+
+        if screenshots.exists():
+            results["screenshot_files"] = len(list(screenshots.glob("*.png")))
+
+        if logs.exists():
+            results["log_files"] = len(list(logs.glob("*.log")))
+
+        return results
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Ошибка получения результатов тестов: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
 

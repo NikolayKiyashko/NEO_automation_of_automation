@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-NEO Framework - End-to-End Scenarios CLI
-Command-line interface for business scenario testing
+NEO Framework - System Testing CLI
+Command-line interface for NEO Framework infrastructure testing
 """
 
 import argparse
@@ -39,7 +39,9 @@ class ScenarioCLI:
             print(f"   Description: {scenario['description']}")
             print(f"   Steps: {len(scenario['steps'])}")
             print(f"   Expected Duration: {scenario['expected_duration']}s")
-            print(f"   Parallel Execution: {'Yes' if scenario['parallel_execution'] else 'No'}")
+            print(
+                f"   Parallel Execution: {'Yes' if scenario['parallel_execution'] else 'No'}"
+            )
 
     def run_scenario(self, args):
         """Run a business scenario"""
@@ -69,8 +71,14 @@ class ScenarioCLI:
             if result.step_results:
                 print(f"\n[STEPS] STEP EXECUTION DETAILS:")
                 for step in result.step_results:
-                    status_icon = "[PASS]" if step["status"] == "completed" else "[FAIL]" if step["status"] == "failed" else "[SKIP]"
-                    print(f"   {status_icon} {step['step_name']} ({step['execution_time']:.2f}s)")
+                    status_icon = (
+                        "[PASS]"
+                        if step["status"] == "completed"
+                        else "[FAIL]" if step["status"] == "failed" else "[SKIP]"
+                    )
+                    print(
+                        f"   {status_icon} {step['step_name']} ({step['execution_time']:.2f}s)"
+                    )
                     if step.get("error_message"):
                         print(f"      Error: {step['error_message']}")
 
@@ -157,7 +165,9 @@ class ScenarioCLI:
         print(f"   Total Scenarios: {report['total_scenarios']}")
         print(f"   Successful: {report['successful_scenarios']}")
         print(f"   Success Rate: {report['success_rate']:.1%}")
-        print(f"   Average Business Value Score: {report['average_business_value_score']:.1f}/100")
+        print(
+            f"   Average Business Value Score: {report['average_business_value_score']:.1f}/100"
+        )
 
         if report["scenarios_by_type"]:
             print(f"\n[SCENARIO] BY SCENARIO TYPE:")
@@ -178,7 +188,9 @@ class ScenarioCLI:
 
         # Save report
         if args.save:
-            filename = f"scenario_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+            filename = (
+                f"scenario_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+            )
             with open(filename, "w") as f:
                 json.dump(report, f, indent=2)
             print(f"\n[SAVE] Report saved to: {filename}")
@@ -189,23 +201,20 @@ class ScenarioCLI:
 
         # Define scenario suites
         suites = {
-            "basic": [
-                "user_registration_login_flow",
-                "ecommerce_purchase_flow"
-            ],
+            "basic": ["user_registration_login_flow", "ecommerce_purchase_flow"],
             "comprehensive": [
                 "user_registration_login_flow",
                 "ecommerce_purchase_flow",
                 "data_analysis_flow",
-                "error_recovery_flow"
+                "error_recovery_flow",
             ],
             "extreme": [
                 "user_registration_login_flow",
                 "ecommerce_purchase_flow",
                 "data_analysis_flow",
                 "error_recovery_flow",
-                "performance_under_load_flow"
-            ]
+                "performance_under_load_flow",
+            ],
         }
 
         if suite_name not in suites:
@@ -228,21 +237,33 @@ class ScenarioCLI:
         for i, scenario_id in enumerate(scenarios, 1):
             print(f"\n[SCENARIO {i}/{len(scenarios)}] Running: {scenario_id}")
             try:
-                result = self.scenario_manager.run_scenario(scenario_id, dry_run=dry_run)
+                result = self.scenario_manager.run_scenario(
+                    scenario_id, dry_run=dry_run
+                )
                 results.append(result)
                 status_icon = "[PASS]" if result.success else "[FAIL]"
-                print(f"   {status_icon} {result.scenario_name} (Score: {result.business_value_score:.1f})")
+                print(
+                    f"   {status_icon} {result.scenario_name} (Score: {result.business_value_score:.1f})"
+                )
             except Exception as e:
                 print(f"   [ERROR] Error: {e}")
 
         # Summary
         successful = len([r for r in results if r.success])
-        avg_score = sum(r.business_value_score for r in results) / len(results) if results else 0
+        avg_score = (
+            sum(r.business_value_score for r in results) / len(results)
+            if results
+            else 0
+        )
 
         print(f"\n[STATS] SUITE SUMMARY:")
         print(f"   Total: {len(results)}")
         print(f"   Successful: {successful}")
-        print(f"   Success Rate: {successful/len(results):.1%}" if results else "   Success Rate: N/A")
+        print(
+            f"   Success Rate: {successful/len(results):.1%}"
+            if results
+            else "   Success Rate: N/A"
+        )
         print(f"   Average Business Value Score: {avg_score:.1f}/100")
 
     def monitor_scenarios(self, args):
@@ -260,15 +281,18 @@ class ScenarioCLI:
         try:
             while time.time() - start_time < duration:
                 # Get current scenario status
-                running_scenarios = [s for s in self.scenario_manager.scenarios.values() 
-                                   if s.status == ScenarioStatus.RUNNING]
-                
+                running_scenarios = [
+                    s
+                    for s in self.scenario_manager.scenarios.values()
+                    if s.status == ScenarioStatus.RUNNING
+                ]
+
                 timestamp = datetime.now().strftime("%H:%M:%S")
                 print(f"[{timestamp}] Running Scenarios: {len(running_scenarios)}")
-                
+
                 for scenario in running_scenarios:
                     print(f"   - {scenario.name} ({scenario.status.value})")
-                
+
                 time.sleep(interval)
 
         except KeyboardInterrupt:
@@ -288,34 +312,42 @@ class ScenarioCLI:
             results = self.scenario_manager.get_scenario_results(scenario_id)
             if results:
                 latest_result = results[-1]  # Get most recent result
-                comparison_data.append({
-                    "id": scenario_id,
-                    "name": latest_result["scenario_name"],
-                    "success": latest_result["success"],
-                    "score": latest_result["business_value_score"],
-                    "duration": latest_result["duration"],
-                    "steps_completed": latest_result["steps_completed"],
-                    "total_steps": latest_result["total_steps"]
-                })
+                comparison_data.append(
+                    {
+                        "id": scenario_id,
+                        "name": latest_result["scenario_name"],
+                        "success": latest_result["success"],
+                        "score": latest_result["business_value_score"],
+                        "duration": latest_result["duration"],
+                        "steps_completed": latest_result["steps_completed"],
+                        "total_steps": latest_result["total_steps"],
+                    }
+                )
 
         if not comparison_data:
             print("No results found for comparison")
             return
 
         # Display comparison table
-        print(f"\n{'Scenario':<30} {'Success':<8} {'Score':<8} {'Duration':<10} {'Steps':<12}")
+        print(
+            f"\n{'Scenario':<30} {'Success':<8} {'Score':<8} {'Duration':<10} {'Steps':<12}"
+        )
         print("-" * 80)
 
         for data in comparison_data:
             success_str = "[PASS]" if data["success"] else "[FAIL]"
             steps_str = f"{data['steps_completed']}/{data['total_steps']}"
-            print(f"{data['name']:<30} {success_str:<8} {data['score']:<8.1f} "
-                  f"{data['duration']:<10.1f} {steps_str:<12}")
+            print(
+                f"{data['name']:<30} {success_str:<8} {data['score']:<8.1f} "
+                f"{data['duration']:<10.1f} {steps_str:<12}"
+            )
 
         # Find best performer
         if comparison_data:
             best = max(comparison_data, key=lambda x: x["score"])
-            print(f"\n[WINNER] Best Business Value: {best['name']} (Score: {best['score']:.1f})")
+            print(
+                f"\n[WINNER] Best Business Value: {best['name']} (Score: {best['score']:.1f})"
+            )
 
     def create_scenario(self, args):
         """Create a new scenario"""
@@ -324,7 +356,9 @@ class ScenarioCLI:
         print(f"{'='*80}")
 
         print("This feature will be implemented in future versions.")
-        print("For now, you can modify the scenario_manager.py file to add new scenarios.")
+        print(
+            "For now, you can modify the scenario_manager.py file to add new scenarios."
+        )
 
     def validate_scenario(self, args):
         """Validate scenario configuration"""
@@ -357,7 +391,9 @@ class ScenarioCLI:
         # Check service URLs
         for step in scenario.steps:
             if step.service not in self.scenario_manager.service_urls:
-                issues.append(f"Step {step.id} references unknown service {step.service}")
+                issues.append(
+                    f"Step {step.id} references unknown service {step.service}"
+                )
 
         # Check for circular dependencies
         def has_circular_dependency(step_id, visited=None, rec_stack=None):
@@ -390,7 +426,9 @@ class ScenarioCLI:
             print("[PASS] Scenario validation successful!")
             print(f"   Steps: {len(scenario.steps)}")
             print(f"   Expected Duration: {scenario.expected_duration}s")
-            print(f"   Parallel Execution: {'Yes' if scenario.parallel_execution else 'No'}")
+            print(
+                f"   Parallel Execution: {'Yes' if scenario.parallel_execution else 'No'}"
+            )
         else:
             print("[FAIL] Scenario validation failed!")
             print("Issues found:")
@@ -465,7 +503,9 @@ Examples:
     create_parser = subparsers.add_parser("create", help="Create a new scenario")
 
     # Validate scenario
-    validate_parser = subparsers.add_parser("validate", help="Validate scenario configuration")
+    validate_parser = subparsers.add_parser(
+        "validate", help="Validate scenario configuration"
+    )
     validate_parser.add_argument("scenario_id", help="Scenario ID to validate")
 
     args = parser.parse_args()

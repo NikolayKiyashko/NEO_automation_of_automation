@@ -1,23 +1,35 @@
-# NEO Parser Service
+# NEO Unified Crawler-Parser Intelligence System
 
-Web application parsing service with stealth capabilities and comprehensive data extraction.
+Advanced web intelligence gathering system that combines reconnaissance and data extraction into a unified platform.
 
-## Overview
+## 🎯 Overview
 
-NEO Parser is a service that:
-- Parses web applications (HTML, CSS, JavaScript)
-- Processes documents (PDF, Word, Excel)
-- Extracts API schemas (Swagger, OpenAPI)
-- Analyzes design systems (Figma)
-- Provides stealth parsing to bypass bot detection
+NEO Unified Crawler-Parser is a comprehensive intelligence system that:
+- **Conducts reconnaissance** - Site discovery, structure mapping, technology detection
+- **Extracts data** - Comprehensive element analysis, form parsing, API discovery
+- **Synthesizes intelligence** - Security assessment, performance analysis, business insights
+- **Provides recommendations** - Actionable insights for optimization and security
 
-## Architecture
+## 🏗️ Architecture
 
-- **FastAPI** - Web framework
-- **BeautifulSoup** - HTML parsing
-- **Selenium** - JavaScript execution
-- **Undetected ChromeDriver** - Stealth browser automation
-- **CloudScraper** - Cloudflare bypass
+### **Unified System Components**
+```
+┌─────────────────────────────────────────────────────────────┐
+│                NEO Crawler-Parser                          │
+├─────────────────────────────────────────────────────────────┤
+│  ┌─────────────┐  ┌─────────────────┐  ┌─────────────────┐  │
+│  │   Crawler   │  │     Parser      │  │   Intelligence  │  │
+│  │ (Recon)     │◄─┤  (Data Extract) │◄─┤   (Analysis)    │  │
+│  └─────────────┘  └─────────────────┘  └─────────────────┘  │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### **Technology Stack**
+- **FastAPI** - Modern web framework with async support
+- **Selenium + Undetected ChromeDriver** - Stealth browser automation
+- **BeautifulSoup** - Advanced HTML parsing and analysis
+- **aiohttp** - Asynchronous HTTP client for crawling
+- **asyncio** - Concurrent processing and job management
 - **LangChain** - Document processing
 
 ## Usage

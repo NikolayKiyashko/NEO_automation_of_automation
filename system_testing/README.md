@@ -1,6 +1,29 @@
-# NEO Framework - End-to-End Business Scenarios Testing
+# NEO Framework - System Testing & Infrastructure Validation
 
-Advanced business scenario testing and validation system for complex enterprise workflows.
+**SYSTEM TESTING** - Advanced business scenario testing and validation system for NEO Framework infrastructure and services.
+
+> **⚠️ IMPORTANT**: This is **NOT** the same as Enhanced Generator!
+> - **System Testing** → Tests the NEO Framework infrastructure itself
+> - **Enhanced Generator** → Generates tests for user websites
+
+## 🏗️ Architecture Overview
+
+### **System Testing vs Enhanced Generator**
+
+| Component | Purpose | Input | Output | Location |
+|-----------|---------|-------|--------|----------|
+| **System Testing** | Test NEO Framework infrastructure | Business scenarios | Infrastructure validation reports | `system_testing/` |
+| **Enhanced Generator** | Generate tests for user websites | Website data + user requirements | Ready-to-run test projects | `white_rabbit/` |
+
+### **System Testing Workflow**
+```
+Business Scenarios → System Testing → NEO Services → Validation Reports
+```
+
+### **Enhanced Generator Workflow**
+```
+Website Data → Enhanced Generator → Test Projects → User Tests
+```
 
 ## [START] Features
 

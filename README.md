@@ -55,10 +55,39 @@ python scripts/system/follow_the_white_rabbit.py
 # 6. Watch the magic happen! ✨
 ```
 
+### **Enhanced Core Service Analysis**
+
+```bash
+# Test comprehensive analysis workflow
+python scripts/testing/test_enhanced_core_analysis.py
+
+# Manual unified analysis
+curl -X POST "http://localhost:8001/crawl-and-parse" \
+  -H "Content-Type: application/json" \
+  -d '{"target_url": "https://example.com", "analysis_type": "full_intelligence"}'
+
+# Get core service compatible data
+curl -X GET "http://localhost:8001/core-service-data/{job_id}?target_url=https://example.com"
+
+# Basic analysis with core service
+curl -X POST "http://localhost:8000/analyze-from-parser" \
+  -H "Content-Type: application/json" \
+  -d '{"core_service_data": {...}}'
+
+# Comprehensive analysis with enhanced AI
+curl -X POST "http://localhost:8000/comprehensive-analysis" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "parser_data": {"core_service_data": {...}},
+    "user_documentation": {"requirements": [...]},
+    "test_data": {"credentials": {...}}
+  }'
+```
+
 ### **Manual API Usage**
 
 ```bash
-# 1. Parse website
+# 1. Parse website (legacy)
 curl -X POST "http://localhost:8001/parse-stealth" \
   -H "Content-Type: application/json" \
   -d '{"url": "https://example.com", "stealth_mode": true}'
@@ -346,6 +375,19 @@ python production_deployment/deployment_cli.py scale --service-name neo-core --r
 - **[Scripts Documentation](scripts/README.md)** - Scripts organization and usage guide
 
 ## [START] Features
+
+### **Enhanced Core Service Analysis**
+- **Comprehensive Site Structure Analysis**: Complete site mapping with user flows and critical paths
+- **Unique Named Locators**: Human-readable locators with fallback strategies and confidence scores
+- **Multi-Type Test Scenarios**: E2E, Unit, Integration, Load, and Security test generation
+- **User Documentation Integration**: Incorporates user requirements and custom test scenarios
+- **Intelligent Test Data Management**: Automatic test data generation and validation rules
+
+### **Unified Crawler-Parser System**
+- **Advanced Reconnaissance**: Comprehensive site discovery and structure mapping
+- **Intelligence Synthesis**: Security, performance, and business logic analysis
+- **Enhanced Data Extraction**: Rich element metadata with confidence scores
+- **Core Service Integration**: Seamless data flow with automatic format transformation
 
 ### **Multi-Framework Support**
 - **Python**: Selenium, Pytest, Unittest
@@ -637,12 +679,39 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - **Docker** for containerization
 - **Kubernetes** for orchestration
 
+## 🏗️ Architecture Overview
+
+NEO Framework consists of two main components:
+
+### **System Testing** (`system_testing/`)
+- **Purpose**: Test NEO Framework infrastructure and services
+- **Input**: Business scenarios and infrastructure validation
+- **Output**: Infrastructure validation reports
+- **Use Cases**: CI/CD, health monitoring, integration testing
+
+### **Enhanced Generator** (`white_rabbit/`)
+- **Purpose**: Generate tests for user websites
+- **Input**: Website data + user requirements
+- **Output**: Ready-to-run test projects
+- **Use Cases**: Website testing, test automation, quality assurance
+
+> **📋 See [NEO_ARCHITECTURE_OVERVIEW.md](NEO_ARCHITECTURE_OVERVIEW.md) for detailed architecture documentation**
+
 ## 📁 Project Structure
 
 ```
 NEO/
-├── scripts/                 # Organized executable scripts
-│   ├── system/             # System management scripts
+├── local_services/          # Core NEO services
+│   ├── neo-core/           # AI analysis service (Port 8000)
+│   ├── neo-parser/         # Website parsing service (Port 8001)
+│   └── neo-generator/      # Test generation service (Port 8002)
+├── system_testing/         # Framework infrastructure testing
+│   ├── scenario_manager.py # Scenario orchestration
+│   ├── scenario_cli.py     # Command-line interface
+│   └── demo_scenarios.py   # Demonstration scenarios
+├── white_rabbit/           # Generated test projects (output)
+├── scripts/                # Organized executable scripts
+│   ├── system/            # System management scripts
 │   │   ├── start_neo_system.py      # Complete system launcher
 │   │   ├── quick_health_check.py    # Health monitoring
 │   │   └── start_local.py           # Local services launcher
@@ -650,7 +719,14 @@ NEO/
 │   ├── neo-generator/      # NEO-Generator specific scripts
 │   ├── neo-parser/         # NEO-Parser specific scripts
 │   ├── testing/            # Testing and validation scripts
+│   │   └── test_unified_integration.py  # Integration tests
 │   └── utilities/          # General utility scripts
+├── neo-parser/             # Unified crawler-parser service
+│   ├── crawler_engine.py   # Advanced web crawler
+│   ├── enhanced_parser.py  # Comprehensive data extraction
+│   ├── unified_crawler_parser.py  # Unified system orchestration
+│   ├── data_adapter.py     # Core service integration
+│   └── INTEGRATION_GUIDE.md # Integration documentation
 ├── local_services/          # Local services
 │   ├── neo-core/           # AI analysis service
 │   ├── neo-generator/      # Framework generation service
