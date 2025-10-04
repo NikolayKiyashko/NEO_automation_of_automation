@@ -1,0 +1,407 @@
+# Ultimate Test Framework - Docker Compose
+# Complete test environment with all services
+
+version: '3.8'
+
+services:
+  # Selenium Grid Hub
+  selenium-hub:
+    image: selenium/hub:4.15.0
+    container_name: selenium-hub
+    ports:
+      - "4444:4444"
+      - "4442:4442"
+      - "4443:4443"
+    environment:
+      - GRID_MAX_SESSION=16
+      - GRID_BROWSER_TIMEOUT=300
+      - GRID_TIMEOUT=300
+      - GRID_CLEAN_UP_CYCLE=2000
+      - GRID_UNREGISTER_IF_STILL_DOWN_AFTER=30000
+    networks:
+      - test-network
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:4444/wd/hub/status" ]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # Chrome Node
+  chrome-node:
+    image: selenium/node-chrome:4.15.0
+    shm_size: 2gb
+    depends_on:
+      selenium-hub:
+        condition: service_healthy
+    environment:
+      - HUB_HOST=selenium-hub
+      - HUB_PORT=4444
+      - NODE_MAX_INSTANCES=4
+      - NODE_MAX_SESSION=4
+      - NODE_REGISTER_CYCLE=10000
+    networks:
+      - test-network
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 1G
+
+  # Firefox Node
+  firefox-node:
+    image: selenium/node-firefox:4.15.0
+    shm_size: 2gb
+    depends_on:
+      selenium-hub:
+        condition: service_healthy
+    environment:
+      - HUB_HOST=selenium-hub
+      - HUB_PORT=4444
+      - NODE_MAX_INSTANCES=2
+      - NODE_MAX_SESSION=2
+    networks:
+      - test-network
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 512M
+
+  # Test Database
+  test-database:
+    image: postgres:15-alpine
+    container_name: test-database
+    environment:
+      - POSTGRES_DB=test_db
+      - POSTGRES_USER=test_user
+      - POSTGRES_PASSWORD=test_password
+      - POSTGRES_INITDB_ARGS=--encoding=UTF-8 --lc-collate=C --lc-ctype=C
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    networks:
+      - test-network
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U test_user -d test_db" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: test-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - test-network
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # Mock Server
+  mock-server:
+    image: wiremock/wiremock:latest
+    container_name: mock-server
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./services/mock_server/mappings:/home/wiremock/mappings
+      - ./services/mock_server/__files:/home/wiremock/__files
+    networks:
+      - test-network
+    command: [ "--port", "8080", "--verbose" ]
+
+  # Test API Server
+  test-api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: development
+    container_name: test-api-server
+    ports:
+      - "8000:8000"
+    environment:
+      - TEST_ENVIRONMENT=development
+      - DB_HOST=test-database
+      - DB_PORT=5432
+      - DB_NAME=test_db
+      - DB_USER=test_user
+      - DB_PASSWORD=test_password
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      test-database:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./src:/app/src
+      - ./reports:/app/reports
+    networks:
+      - test-network
+    command: [ "python", "-m", "uvicorn", "src.app:app", "--host", "0.0.0.0", "--port", "8000", "--reload" ]
+
+  # Unit Test Runner
+  unit-test-runner:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: development
+    container_name: unit-test-runner
+    environment:
+      - TEST_TYPE=unit
+      - TEST_ENVIRONMENT=development
+      - DB_HOST=test-database
+      - REDIS_HOST=redis
+      - PYTHONPATH=/app
+    depends_on:
+      test-database:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./src:/app/src
+      - ./reports:/app/reports
+    networks:
+      - test-network
+    command: [ "python", "-m", "pytest", "src/tests/unit/", "--alluredir=reports/allure/unit", "-v", "--tb=short" ]
+
+  # Integration Test Runner
+  integration-test-runner:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: development
+    container_name: integration-test-runner
+    environment:
+      - TEST_TYPE=integration
+      - TEST_ENVIRONMENT=development
+      - DB_HOST=test-database
+      - REDIS_HOST=redis
+      - API_BASE_URL=http://test-api:8000
+      - PYTHONPATH=/app
+    depends_on:
+      test-database:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      test-api:
+        condition: service_started
+    volumes:
+      - ./src:/app/src
+      - ./reports:/app/reports
+    networks:
+      - test-network
+    command: [ "python", "-m", "pytest", "src/tests/integration/", "--alluredir=reports/allure/integration", "-v", "--tb=short" ]
+
+  # E2E Test Runner
+  e2e-test-runner:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: development
+    container_name: e2e-test-runner
+    environment:
+      - TEST_TYPE=e2e
+      - TEST_ENVIRONMENT=development
+      - GRID_URL=http://selenium-hub:4444/wd/hub
+      - BROWSER=chrome
+      - HEADLESS=true
+      - BASE_URL=http://test-api:8000
+      - PYTHONPATH=/app
+    depends_on:
+      selenium-hub:
+        condition: service_healthy
+      chrome-node:
+        condition: service_started
+      test-api:
+        condition: service_started
+    volumes:
+      - ./src:/app/src
+      - ./reports:/app/reports
+    networks:
+      - test-network
+    command: [ "python", "-m", "pytest", "src/tests/e2e/", "--alluredir=reports/allure/e2e", "-v", "--tb=short" ]
+
+  # Performance Test Runner
+  performance-test-runner:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: performance
+    container_name: performance-test-runner
+    environment:
+      - TEST_TYPE=performance
+      - TEST_ENVIRONMENT=development
+      - API_BASE_URL=http://test-api:8000
+      - PYTHONPATH=/app
+    depends_on:
+      test-api:
+        condition: service_started
+    volumes:
+      - ./src:/app/src
+      - ./reports:/app/reports
+    networks:
+      - test-network
+    command: [ "python", "-m", "pytest", "src/tests/performance/", "--alluredir=reports/allure/performance", "-v", "--tb=short" ]
+
+  # Security Test Runner
+  security-test-runner:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: security
+    container_name: security-test-runner
+    environment:
+      - TEST_TYPE=security
+      - TEST_ENVIRONMENT=development
+      - API_BASE_URL=http://test-api:8000
+      - PYTHONPATH=/app
+    depends_on:
+      test-api:
+        condition: service_started
+    volumes:
+      - ./src:/app/src
+      - ./reports:/app/reports
+    networks:
+      - test-network
+    command: [ "python", "-m", "pytest", "src/tests/security/", "--alluredir=reports/allure/security", "-v", "--tb=short" ]
+
+  # Allure Server
+  allure-server:
+    image: frankescobar/allure-docker-service:latest
+    container_name: allure-server
+    ports:
+      - "5050:5050"
+    volumes:
+      - ./reports/allure:/app/allure-results
+    environment:
+      - CHECK_RESULTS_EVERY_SECONDS=3
+      - KEEP_HISTORY=1
+      - ALLURE_SERVER_PORT=5050
+    networks:
+      - test-network
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:5050" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Report Aggregator
+  report-aggregator:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: development
+    container_name: report-aggregator
+    environment:
+      - ALLURE_RESULTS_DIR=/app/reports/allure
+      - PYTHONPATH=/app
+    depends_on:
+      - unit-test-runner
+      - integration-test-runner
+      - e2e-test-runner
+      - performance-test-runner
+      - security-test-runner
+    volumes:
+      - ./reports:/app/reports
+      - ./src:/app/src
+    networks:
+      - test-network
+    command: [ "python", "scripts/aggregate_reports.py" ]
+
+  # Monitoring (Prometheus)
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=200h'
+      - '--web.enable-lifecycle'
+    networks:
+      - test-network
+
+  # Monitoring (Grafana)
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards
+      - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources
+    networks:
+      - test-network
+
+  # Log Aggregator (ELK Stack)
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.8.0
+    container_name: elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    networks:
+      - test-network
+
+  logstash:
+    image: docker.elastic.co/logstash/logstash:8.8.0
+    container_name: logstash
+    volumes:
+      - ./monitoring/logstash/pipeline:/usr/share/logstash/pipeline
+    ports:
+      - "5044:5044"
+    depends_on:
+      - elasticsearch
+    networks:
+      - test-network
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.8.0
+    container_name: kibana
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    ports:
+      - "5601:5601"
+    depends_on:
+      - elasticsearch
+    networks:
+      - test-network
+
+networks:
+  test-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+
+volumes:
+  postgres_data:
+  redis_data:
+  prometheus_data:
+  grafana_data:
+  elasticsearch_data:
