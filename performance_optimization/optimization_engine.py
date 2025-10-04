@@ -633,7 +633,7 @@ class PerformanceOptimizationEngine:
     def analyze_optimization_opportunities(self) -> Dict[str, Any]:
         """Analyze services for optimization opportunities"""
         
-        print("🔍 Analyzing optimization opportunities...")
+        print("[CHECK] Analyzing optimization opportunities...")
         
         opportunities = {
             "timestamp": datetime.now().isoformat(),
@@ -797,7 +797,7 @@ class PerformanceOptimizationEngine:
         if not strategy:
             raise ValueError(f"Unknown strategy: {strategy_name}")
         
-        print(f"🚀 Implementing {strategy_name} optimization...")
+        print(f"[START] Implementing {strategy_name} optimization...")
         
         results = []
         
@@ -964,7 +964,7 @@ class PerformanceOptimizationEngine:
     def rollback_optimization(self, service_name: str, strategy_name: str) -> bool:
         """Rollback optimization implementation"""
         
-        print(f"🔄 Rolling back {strategy_name} for {service_name}...")
+        print(f"[UPDATE] Rolling back {strategy_name} for {service_name}...")
         
         service_path = self.services.get(service_name)
         if not service_path or not Path(service_path).exists():
@@ -981,11 +981,11 @@ class PerformanceOptimizationEngine:
                     shutil.copy(backup_file, original_file)
                     backup_file.unlink()  # Remove backup file
             
-            print(f"✅ Rollback completed for {service_name}")
+            print(f"[OK] Rollback completed for {service_name}")
             return True
             
         except Exception as e:
-            print(f"❌ Rollback failed for {service_name}: {e}")
+            print(f"[FAIL] Rollback failed for {service_name}: {e}")
             return False
     
     def generate_optimization_report(self) -> Dict[str, Any]:
@@ -1069,21 +1069,21 @@ if __name__ == "__main__":
     # Example usage
     engine = PerformanceOptimizationEngine()
     
-    print("🚀 Starting NEO Framework Performance Optimization")
+    print("[START] Starting NEO Framework Performance Optimization")
     
     # Analyze optimization opportunities
     opportunities = engine.analyze_optimization_opportunities()
-    print(f"📊 Found optimization opportunities in {len(opportunities['services'])} services")
+    print(f"[STATS] Found optimization opportunities in {len(opportunities['services'])} services")
     
     # Implement high-priority, low-risk optimizations
     high_priority_strategies = opportunities["priority_matrix"]["high_impact_low_risk"]
     
     for strategy_name in high_priority_strategies:
-        print(f"\n🔧 Implementing {strategy_name}...")
+        print(f"\n[FIX] Implementing {strategy_name}...")
         results = engine.implement_optimization_strategy(strategy_name)
         
         successful_results = [r for r in results if r.success]
-        print(f"✅ Successfully optimized {len(successful_results)} services")
+        print(f"[OK] Successfully optimized {len(successful_results)} services")
         
         if successful_results:
             avg_improvement = sum(r.improvement_percentage for r in successful_results) / len(successful_results)

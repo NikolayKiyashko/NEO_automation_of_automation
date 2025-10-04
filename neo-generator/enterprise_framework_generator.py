@@ -178,7 +178,11 @@ class EnterpriseFrameworkGenerator(TestGenerator):
             else:
                 output_path = Path(output_dir)
 
-            output_path.mkdir(parents=True, exist_ok=True)
+                if output_path.exists():
+                    import shutil
+
+                    shutil.rmtree(output_path)
+                output_path.mkdir(parents=True, exist_ok=True)
 
             # If using shared volume, also create user-accessible copy
             if output_dir.startswith("./") or output_dir.startswith(
@@ -341,9 +345,11 @@ class EnterpriseFrameworkGenerator(TestGenerator):
             },
             # Project data from analysis
             "project_data": project_data or {},
-            "test_plan": test_plan or {},
-            # Parsed data from website analysis
-            "parsed_data": project_data.get("parsing_data", {}) if project_data else {},
+            "test_plan": project_data.get("test_plan", {}) if project_data else {},
+            # Parsed data from website analysis (from NEO-Core response)
+            "parsing_data": (
+                project_data.get("parsing_data", {}) if project_data else {}
+            ),
             "url": project_data.get("url", "") if project_data else "",
             # Generated timestamp
             "generated_timestamp": self._get_timestamp(),
@@ -514,7 +520,7 @@ class EnterpriseFrameworkGenerator(TestGenerator):
     ) -> List[str]:
         """Generate test files based on parsed website data"""
         files = []
-        print(f"🔧 Generating test files in: {output_path}")
+        print(f"[FIX] Generating test files in: {output_path}")
 
         # Create tests directory
         tests_dir = output_path / "tests"
@@ -528,70 +534,109 @@ class EnterpriseFrameworkGenerator(TestGenerator):
             conftest_file = tests_dir / "conftest.py"
             conftest_file.write_text(conftest_content, encoding="utf-8")
             files.append(str(conftest_file))
-            print(f"✅ Created conftest.py: {conftest_file}")
+            print(f"[OK] Created conftest.py: {conftest_file}")
 
-            # Generate real tests based on parsed data
-            parsed_data = context.get("parsed_data", {})
-            if parsed_data and "data" in parsed_data:
-                website_data = parsed_data["data"]
-                
-                # Generate page load test
-                page_load_test = self._generate_page_load_test(website_data, context)
-                page_load_file = tests_dir / "test_page_load.py"
-                page_load_file.write_text(page_load_test, encoding="utf-8")
-                files.append(str(page_load_file))
-                print(f"✅ Created test_page_load.py: {page_load_file}")
+            # Generate real tests based on test_plan from NEO-Core
+            test_plan = context.get("test_plan", {})
+            parsing_data = context.get("parsing_data", {})
+            print(f"[CHECK] Test plan: {test_plan}")
+            print(
+                f"[CHECK] Parsing data: {list(parsing_data.keys()) if parsing_data else 'None'}"
+            )
 
-                # Generate form tests if forms exist
-                forms = website_data.get("forms", [])
-                if forms:
-                    form_test = self._generate_form_tests(forms, context)
-                    form_file = tests_dir / "test_forms.py"
-                    form_file.write_text(form_test, encoding="utf-8")
-                    files.append(str(form_file))
-                    print(f"✅ Created test_forms.py: {form_file}")
+            if test_plan and test_plan.get("test_scenarios"):
+                # Generate tests based on test scenarios from NEO-Core
+                test_scenarios = test_plan["test_scenarios"]
+                print(f"[CHECK] Test scenarios: {test_scenarios}")
 
-                # Generate navigation tests if navigation exists
-                navigation = website_data.get("navigation", [])
-                if navigation:
-                    nav_test = self._generate_navigation_tests(navigation, context)
-                    nav_file = tests_dir / "test_navigation.py"
-                    nav_file.write_text(nav_test, encoding="utf-8")
-                    files.append(str(nav_file))
-                    print(f"✅ Created test_navigation.py: {nav_file}")
+                # Generate specific tests for each scenario
+                for i, scenario in enumerate(test_scenarios):
+                    if "form" in scenario.lower():
+                        test_content = self._generate_form_test_from_plan(
+                            parsing_data, context, scenario
+                        )
+                        test_file = tests_dir / f"test_forms_{i+1}.py"
+                        test_file.write_text(test_content, encoding="utf-8")
+                        files.append(str(test_file))
+                        print(f"[OK] Created {test_file.name}: {test_file}")
 
-                # Generate content tests
-                content_areas = website_data.get("content_areas", [])
-                if content_areas:
-                    content_test = self._generate_content_tests(content_areas, context)
-                    content_file = tests_dir / "test_content.py"
-                    content_file.write_text(content_test, encoding="utf-8")
-                    files.append(str(content_file))
-                    print(f"✅ Created test_content.py: {content_file}")
+                    elif "button" in scenario.lower():
+                        test_content = self._generate_button_test_from_plan(
+                            parsing_data, context, scenario
+                        )
+                        test_file = tests_dir / f"test_buttons_{i+1}.py"
+                        test_file.write_text(test_content, encoding="utf-8")
+                        files.append(str(test_file))
+                        print(f"[OK] Created {test_file.name}: {test_file}")
+
+                    elif "navigation" in scenario.lower() or "link" in scenario.lower():
+                        test_content = self._generate_navigation_test_from_plan(
+                            parsing_data, context, scenario
+                        )
+                        test_file = tests_dir / f"test_navigation_{i+1}.py"
+                        test_file.write_text(test_content, encoding="utf-8")
+                        files.append(str(test_file))
+                        print(f"[OK] Created {test_file.name}: {test_file}")
+
+                    elif "content" in scenario.lower():
+                        test_content = self._generate_content_test_from_plan(
+                            parsing_data, context, scenario
+                        )
+                        test_file = tests_dir / f"test_content_{i+1}.py"
+                        test_file.write_text(test_content, encoding="utf-8")
+                        files.append(str(test_file))
+                        print(f"[OK] Created {test_file.name}: {test_file}")
+
+                    elif (
+                        "page load" in scenario.lower()
+                        or "performance" in scenario.lower()
+                    ):
+                        test_content = self._generate_performance_test_from_plan(
+                            parsing_data, context, scenario
+                        )
+                        test_file = tests_dir / f"test_performance_{i+1}.py"
+                        test_file.write_text(test_content, encoding="utf-8")
+                        files.append(str(test_file))
+                        print(f"[OK] Created {test_file.name}: {test_file}")
+
+                # Always add a basic page load test
+                if not any("page load" in s.lower() for s in test_scenarios):
+                    test_content = self._generate_basic_page_load_test(
+                        parsing_data, context
+                    )
+                    test_file = tests_dir / "test_page_load.py"
+                    test_file.write_text(test_content, encoding="utf-8")
+                    files.append(str(test_file))
+                    print(f"[OK] Created test_page_load.py: {test_file}")
 
             else:
-                # Fallback to template tests if no parsed data
-                print("⚠️ No parsed data available, using template tests")
-                test_template = self.env.get_template("framework/tests/test_login.py.j2")
+                # Fallback to template tests if no test plan
+                print("[WARN] No test plan available, using template tests")
+                test_template = self.env.get_template(
+                    "framework/tests/test_login.py.j2"
+                )
                 test_content = test_template.render(**context)
                 test_file = tests_dir / "test_login.py"
                 test_file.write_text(test_content, encoding="utf-8")
                 files.append(str(test_file))
-                print(f"✅ Created test_login.py: {test_file}")
+                print(f"[OK] Created test_login.py: {test_file}")
 
         except Exception as e:
-            print(f"❌ Error generating test files: {e}")
+            print(f"[FAIL] Error generating test files: {e}")
             import traceback
+
             traceback.print_exc()
 
-        print(f"📊 Generated {len(files)} test files")
+        print(f"[STATS] Generated {len(files)} test files")
         return files
 
-    def _generate_page_load_test(self, website_data: Dict[str, Any], context: Dict[str, Any]) -> str:
+    def _generate_page_load_test(
+        self, website_data: Dict[str, Any], context: Dict[str, Any]
+    ) -> str:
         """Generate page load test based on website data"""
         url = context.get("url", "https://example.com")
         title = website_data.get("page_info", {}).get("title", "")
-        
+
         test_code = f'''"""
 Page Load Test - Generated from {url}
 Generated by NEO Framework Generator
@@ -657,10 +702,12 @@ class TestPageLoad:
 '''
         return test_code
 
-    def _generate_form_tests(self, forms: List[Dict[str, Any]], context: Dict[str, Any]) -> str:
+    def _generate_form_tests(
+        self, forms: List[Dict[str, Any]], context: Dict[str, Any]
+    ) -> str:
         """Generate form tests based on parsed forms"""
         url = context.get("url", "https://example.com")
-        
+
         test_code = f'''"""
 Form Tests - Generated from {url}
 Generated by NEO Framework Generator
@@ -736,10 +783,12 @@ class TestForms:
 '''
         return test_code
 
-    def _generate_navigation_tests(self, navigation: List[Dict[str, Any]], context: Dict[str, Any]) -> str:
+    def _generate_navigation_tests(
+        self, navigation: List[Dict[str, Any]], context: Dict[str, Any]
+    ) -> str:
         """Generate navigation tests based on parsed navigation"""
         url = context.get("url", "https://example.com")
-        
+
         test_code = f'''"""
 Navigation Tests - Generated from {url}
 Generated by NEO Framework Generator
@@ -809,10 +858,364 @@ class TestNavigation:
 '''
         return test_code
 
-    def _generate_content_tests(self, content_areas: List[Dict[str, Any]], context: Dict[str, Any]) -> str:
+    def _generate_form_test_from_plan(
+        self, parsing_data: Dict[str, Any], context: Dict[str, Any], scenario: str
+    ) -> str:
+        """Generate form test based on test plan scenario"""
+        url = context.get("url", "https://example.com")
+
+        test_code = f'''"""
+{scenario} - Generated from {url}
+Generated by NEO Framework Generator
+"""
+import pytest
+import sys
+import os
+
+# Add src directory to Python path
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
+
+from pages.base_page import BasePage
+from config.framework_config import FrameworkConfig
+
+
+class TestFormValidation:
+    """Test cases for {scenario.lower()}"""
+
+    @pytest.fixture(autouse=True)
+    def setup(self, driver):
+        """Setup for each test"""
+        self.driver = driver
+        self.base_page = BasePage(driver)
+        self.config = FrameworkConfig()
+
+    def test_form_validation(self):
+        """Test form validation functionality"""
+        # Navigate to the page
+        self.driver.get("{url}")
+        
+        # Wait for page to load
+        self.base_page.wait_for_page_load()
+        
+        # Find and test forms
+        forms = self.driver.find_elements("tag name", "form")
+        assert len(forms) > 0, "No forms found on the page"
+        
+        for i, form in enumerate(forms):
+            print(f"Testing form {{i+1}}")
+            
+            # Test form elements
+            inputs = form.find_elements("tag name", "input")
+            for input_elem in inputs:
+                input_type = input_elem.get_attribute("type")
+                if input_type in ["text", "email", "password"]:
+                    # Test input validation
+                    input_elem.clear()
+                    input_elem.send_keys("test")
+                    assert input_elem.get_attribute("value") == "test"
+            
+            # Test form submission
+            submit_buttons = form.find_elements("css selector", "input[type='submit'], button[type='submit']")
+            if submit_buttons:
+                print(f"Found {{len(submit_buttons)}} submit buttons in form {{i+1}}")
+
+    def test_form_required_fields(self):
+        """Test required field validation"""
+        self.driver.get("{url}")
+        self.base_page.wait_for_page_load()
+        
+        forms = self.driver.find_elements("tag name", "form")
+        for form in forms:
+            required_inputs = form.find_elements("css selector", "input[required]")
+            print(f"Found {{len(required_inputs)}} required fields")
+            
+            for input_elem in required_inputs:
+                # Test that required fields are marked
+                assert input_elem.get_attribute("required") is not None
+'''
+        return test_code
+
+    def _generate_button_test_from_plan(
+        self, parsing_data: Dict[str, Any], context: Dict[str, Any], scenario: str
+    ) -> str:
+        """Generate button test based on test plan scenario"""
+        url = context.get("url", "https://example.com")
+
+        test_code = f'''"""
+{scenario} - Generated from {url}
+Generated by NEO Framework Generator
+"""
+import pytest
+import sys
+import os
+
+# Add src directory to Python path
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
+
+from pages.base_page import BasePage
+from config.framework_config import FrameworkConfig
+
+
+class TestButtonInteraction:
+    """Test cases for {scenario.lower()}"""
+
+    @pytest.fixture(autouse=True)
+    def setup(self, driver):
+        """Setup for each test"""
+        self.driver = driver
+        self.base_page = BasePage(driver)
+        self.config = FrameworkConfig()
+
+    def test_button_clickability(self):
+        """Test that buttons are clickable"""
+        self.driver.get("{url}")
+        self.base_page.wait_for_page_load()
+        
+        # Find all buttons
+        buttons = self.driver.find_elements("tag name", "button")
+        buttons.extend(self.driver.find_elements("css selector", "input[type='button']"))
+        buttons.extend(self.driver.find_elements("css selector", "input[type='submit']"))
+        
+        assert len(buttons) > 0, "No buttons found on the page"
+        
+        for i, button in enumerate(buttons):
+            print(f"Testing button {{i+1}}: {{button.text or button.get_attribute('value')}}")
+            
+            # Check if button is enabled and visible
+            assert button.is_enabled(), f"Button {{i+1}} is not enabled"
+            assert button.is_displayed(), f"Button {{i+1}} is not displayed"
+            
+            # Test button click (if safe to do so)
+            try:
+                button.click()
+                print(f"Successfully clicked button {{i+1}}")
+            except Exception as e:
+                print(f"Could not click button {{i+1}}: {{e}}")
+'''
+        return test_code
+
+    def _generate_navigation_test_from_plan(
+        self, parsing_data: Dict[str, Any], context: Dict[str, Any], scenario: str
+    ) -> str:
+        """Generate navigation test based on test plan scenario"""
+        url = context.get("url", "https://example.com")
+
+        test_code = f'''"""
+{scenario} - Generated from {url}
+Generated by NEO Framework Generator
+"""
+import pytest
+import sys
+import os
+
+# Add src directory to Python path
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
+
+from pages.base_page import BasePage
+from config.framework_config import FrameworkConfig
+
+
+class TestNavigation:
+    """Test cases for {scenario.lower()}"""
+
+    @pytest.fixture(autouse=True)
+    def setup(self, driver):
+        """Setup for each test"""
+        self.driver = driver
+        self.base_page = BasePage(driver)
+        self.config = FrameworkConfig()
+
+    def test_navigation_links(self):
+        """Test navigation links functionality"""
+        self.driver.get("{url}")
+        self.base_page.wait_for_page_load()
+        
+        # Find navigation elements
+        nav_links = self.driver.find_elements("css selector", "nav a")
+        
+        if not nav_links:
+            # Try alternative selectors
+            nav_links = self.driver.find_elements("css selector", ".nav a, .navigation a, .menu a")
+        
+        assert len(nav_links) > 0, "No navigation links found"
+        
+        for i, link in enumerate(nav_links):
+            print(f"Testing navigation link {{i+1}}: {{link.text}}")
+            
+            # Check link properties
+            href = link.get_attribute("href")
+            text = link.text.strip()
+            
+            assert href, f"Navigation link {{i+1}} has no href"
+            assert text, f"Navigation link {{i+1}} has no text"
+            
+            # Test link clickability
+            assert link.is_enabled(), f"Navigation link {{i+1}} is not enabled"
+            assert link.is_displayed(), f"Navigation link {{i+1}} is not displayed"
+'''
+        return test_code
+
+    def _generate_content_test_from_plan(
+        self, parsing_data: Dict[str, Any], context: Dict[str, Any], scenario: str
+    ) -> str:
+        """Generate content test based on test plan scenario"""
+        url = context.get("url", "https://example.com")
+
+        test_code = f'''"""
+{scenario} - Generated from {url}
+Generated by NEO Framework Generator
+"""
+import pytest
+import sys
+import os
+
+# Add src directory to Python path
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
+
+from pages.base_page import BasePage
+from config.framework_config import FrameworkConfig
+
+
+class TestContentVerification:
+    """Test cases for {scenario.lower()}"""
+
+    @pytest.fixture(autouse=True)
+    def setup(self, driver):
+        """Setup for each test"""
+        self.driver = driver
+        self.base_page = BasePage(driver)
+        self.config = FrameworkConfig()
+
+    def test_page_content_presence(self):
+        """Test that page has essential content"""
+        self.driver.get("{url}")
+        self.base_page.wait_for_page_load()
+        
+        # Check for essential content elements
+        title = self.driver.title
+        assert title, "Page has no title"
+        print(f"Page title: {{title}}")
+        
+        # Check for main content areas
+        main_content = self.driver.find_elements("css selector", "main, .main, .content, .container")
+        if not main_content:
+            # Try alternative selectors
+            main_content = self.driver.find_elements("css selector", "body > div, .wrapper")
+        
+        assert len(main_content) > 0, "No main content areas found"
+        print(f"Found {{len(main_content)}} content areas")
+'''
+        return test_code
+
+    def _generate_performance_test_from_plan(
+        self, parsing_data: Dict[str, Any], context: Dict[str, Any], scenario: str
+    ) -> str:
+        """Generate performance test based on test plan scenario"""
+        url = context.get("url", "https://example.com")
+
+        test_code = f'''"""
+{scenario} - Generated from {url}
+Generated by NEO Framework Generator
+"""
+import pytest
+import sys
+import os
+import time
+
+# Add src directory to Python path
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
+
+from pages.base_page import BasePage
+from config.framework_config import FrameworkConfig
+
+
+class TestPagePerformance:
+    """Test cases for {scenario.lower()}"""
+
+    @pytest.fixture(autouse=True)
+    def setup(self, driver):
+        """Setup for each test"""
+        self.driver = driver
+        self.base_page = BasePage(driver)
+        self.config = FrameworkConfig()
+
+    def test_page_load_time(self):
+        """Test page load performance"""
+        start_time = time.time()
+        
+        self.driver.get("{url}")
+        self.base_page.wait_for_page_load()
+        
+        load_time = time.time() - start_time
+        
+        print(f"Page load time: {{load_time:.2f}} seconds")
+        
+        # Assert reasonable load time (adjust threshold as needed)
+        assert load_time < 10, f"Page load time too slow: {{load_time:.2f}}s"
+        
+        # Check if page is fully loaded
+        ready_state = self.driver.execute_script("return document.readyState")
+        assert ready_state == "complete", f"Page not fully loaded, state: {{ready_state}}"
+'''
+        return test_code
+
+    def _generate_basic_page_load_test(
+        self, parsing_data: Dict[str, Any], context: Dict[str, Any]
+    ) -> str:
+        """Generate basic page load test"""
+        url = context.get("url", "https://example.com")
+
+        test_code = f'''"""
+Basic Page Load Test - Generated from {url}
+Generated by NEO Framework Generator
+"""
+import pytest
+import sys
+import os
+import time
+
+# Add src directory to Python path
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
+
+from pages.base_page import BasePage
+from config.framework_config import FrameworkConfig
+
+
+class TestPageLoad:
+    """Basic page load test cases"""
+
+    @pytest.fixture(autouse=True)
+    def setup(self, driver):
+        """Setup for each test"""
+        self.driver = driver
+        self.base_page = BasePage(driver)
+        self.config = FrameworkConfig()
+
+    def test_page_loads_successfully(self):
+        """Test that the page loads without errors"""
+        start_time = time.time()
+        
+        self.driver.get("{url}")
+        self.base_page.wait_for_page_load()
+        
+        load_time = time.time() - start_time
+        
+        # Verify page loaded
+        assert self.driver.title, "Page has no title"
+        assert self.driver.current_url.startswith("http"), "Invalid URL after load"
+        
+        print(f"Page loaded successfully in {{load_time:.2f}} seconds")
+        print(f"Page title: {{self.driver.title}}")
+        print(f"Current URL: {{self.driver.current_url}}")
+'''
+        return test_code
+
+    def _generate_content_tests(
+        self, content_areas: List[Dict[str, Any]], context: Dict[str, Any]
+    ) -> str:
         """Generate content tests based on parsed content areas"""
         url = context.get("url", "https://example.com")
-        
+
         test_code = f'''"""
 Content Tests - Generated from {url}
 Generated by NEO Framework Generator

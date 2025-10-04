@@ -211,7 +211,7 @@ class NEOFrameworkLoadTester:
                                             requests_per_user: int = 50) -> List[LoadTestResult]:
         """Run API functionality load test with realistic payloads"""
         
-        print(f"🚀 Running API functionality load test:")
+        print(f"[START] Running API functionality load test:")
         print(f"   Concurrent users: {concurrent_users}")
         print(f"   Requests per user: {requests_per_user}")
         
@@ -448,7 +448,7 @@ class NEOFrameworkLoadTester:
     def display_results(self, summaries: Dict[str, LoadTestSummary], report: Dict[str, Any]):
         """Display load test results in a formatted way"""
         
-        print(f"\n🎯 Load Test Results Summary")
+        print(f"\n[TARGET] Load Test Results Summary")
         print("=" * 50)
         
         # Overall statistics
@@ -459,7 +459,7 @@ class NEOFrameworkLoadTester:
         print(f"Performance Grade: {overall['performance_grade']}")
         
         # Service-by-service breakdown
-        print(f"\n📊 Service Performance Breakdown")
+        print(f"\n[STATS] Service Performance Breakdown")
         print("-" * 50)
         
         for service, summary in summaries.items():
@@ -506,7 +506,7 @@ async def main():
     tester = NEOFrameworkLoadTester()
     all_results = []
     
-    print(f"🚀 NEO Framework v2.0 - Load Testing Suite")
+    print(f"[START] NEO Framework v2.0 - Load Testing Suite")
     print("=" * 50)
     
     try:
@@ -548,20 +548,20 @@ async def main():
         performance_grade = report["load_test_summary"]["performance_grade"]
         
         if performance_grade == "EXCELLENT":
-            print(f"\n🎉 Load test PASSED - System ready for production!")
+            print(f"\n[SUCCESS] Load test PASSED - System ready for production!")
             return 0
         elif performance_grade == "GOOD":
-            print(f"\n✅ Load test PASSED with minor issues - System mostly ready")
+            print(f"\n[OK] Load test PASSED with minor issues - System mostly ready")
             return 0
         else:
-            print(f"\n⚠️ Load test revealed performance issues - Review recommendations")
+            print(f"\n[WARN] Load test revealed performance issues - Review recommendations")
             return 1
     
     except KeyboardInterrupt:
         print(f"\n⏹️ Load test interrupted by user")
         return 130
     except Exception as e:
-        print(f"\n❌ Load test failed with error: {e}")
+        print(f"\n[FAIL] Load test failed with error: {e}")
         return 1
 
 if __name__ == "__main__":

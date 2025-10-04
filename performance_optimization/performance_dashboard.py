@@ -131,7 +131,7 @@ class MetricsCollector:
         )
         self.collection_thread.start()
         
-        print(f"📊 Started metrics collection with {interval}s interval")
+        print(f"[STATS] Started metrics collection with {interval}s interval")
     
     def stop_collection(self):
         """Stop metrics collection"""
@@ -183,7 +183,7 @@ class MetricsCollector:
                 time.sleep(interval)
                 
             except Exception as e:
-                print(f"⚠️ Metrics collection error: {e}")
+                print(f"[WARN] Metrics collection error: {e}")
                 time.sleep(interval)
     
     def _collect_service_metrics(self, service_name: str, base_url: str, timestamp: str) -> Optional[RealTimeMetrics]:
@@ -252,7 +252,7 @@ class MetricsCollector:
                     metrics.memory_usage, metrics.active_connections, metrics.queue_size
                 ))
         except Exception as e:
-            print(f"⚠️ Failed to store metrics: {e}")
+            print(f"[WARN] Failed to store metrics: {e}")
     
     def _check_alerts(self, metrics: RealTimeMetrics) -> List[PerformanceAlert]:
         """Check metrics against thresholds and generate alerts"""
@@ -373,7 +373,7 @@ class MetricsCollector:
                     alert.current_value, alert.threshold_value, alert.description, alert.severity
                 ))
         except Exception as e:
-            print(f"⚠️ Failed to store alert: {e}")
+            print(f"[WARN] Failed to store alert: {e}")
     
     def get_recent_metrics(self, service: str = None, hours: int = 1) -> List[Dict[str, Any]]:
         """Get recent metrics from database"""
@@ -399,7 +399,7 @@ class MetricsCollector:
                 return [dict(zip(columns, row)) for row in cursor.fetchall()]
                 
         except Exception as e:
-            print(f"⚠️ Failed to get recent metrics: {e}")
+            print(f"[WARN] Failed to get recent metrics: {e}")
             return []
     
     def get_recent_alerts(self, hours: int = 24) -> List[Dict[str, Any]]:
@@ -419,7 +419,7 @@ class MetricsCollector:
                 return [dict(zip(columns, row)) for row in cursor.fetchall()]
                 
         except Exception as e:
-            print(f"⚠️ Failed to get recent alerts: {e}")
+            print(f"[WARN] Failed to get recent alerts: {e}")
             return []
 
 
@@ -727,7 +727,7 @@ class PerformanceDashboard:
                 time.sleep(2)  # Update every 2 seconds
                 
             except Exception as e:
-                print(f"⚠️ Dashboard update error: {e}")
+                print(f"[WARN] Dashboard update error: {e}")
                 time.sleep(5)
     
     def run(self, host: str = '0.0.0.0', port: int = 5000, debug: bool = False):
@@ -736,7 +736,7 @@ class PerformanceDashboard:
         # Start real-time updates
         self.start_real_time_updates()
         
-        print(f"🚀 Starting NEO Performance Dashboard on http://{host}:{port}")
+        print(f"[START] Starting NEO Performance Dashboard on http://{host}:{port}")
         self.socketio.run(self.app, host=host, port=port, debug=debug)
 
 
@@ -771,7 +771,7 @@ DASHBOARD_HTML_TEMPLATE = '''
 </head>
 <body>
     <div class="header">
-        <h1>🚀 NEO Framework Performance Dashboard</h1>
+        <h1>[START] NEO Framework Performance Dashboard</h1>
         <p>Real-time performance monitoring and alerts</p>
     </div>
 
@@ -787,7 +787,7 @@ DASHBOARD_HTML_TEMPLATE = '''
     </div>
 
     <div class="charts-section">
-        <h2>📊 Performance Charts</h2>
+        <h2>[STATS] Performance Charts</h2>
         <div class="chart-container">
             <div id="response-time-chart"></div>
         </div>
@@ -840,7 +840,7 @@ DASHBOARD_HTML_TEMPLATE = '''
             container.innerHTML = '';
 
             if (alerts.length === 0) {
-                container.innerHTML = '<p>✅ No active alerts</p>';
+                container.innerHTML = '<p>[OK] No active alerts</p>';
                 return;
             }
 
@@ -890,7 +890,7 @@ if __name__ == "__main__":
         f.write(DASHBOARD_HTML_TEMPLATE)
     
     # Start the performance monitoring system
-    print("🚀 Starting NEO Framework Performance Monitoring System")
+    print("[START] Starting NEO Framework Performance Monitoring System")
     
     # Initialize metrics collector
     collector = MetricsCollector()
@@ -904,4 +904,4 @@ if __name__ == "__main__":
     except KeyboardInterrupt:
         print("\n⏹️ Shutting down performance monitoring...")
         collector.stop_collection()
-        print("✅ Performance monitoring stopped")
+        print("[OK] Performance monitoring stopped")

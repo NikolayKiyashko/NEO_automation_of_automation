@@ -19,7 +19,7 @@ from enterprise_framework_generator import (
 def test_enterprise_generation():
     """Test enterprise framework generation"""
 
-    print("🚀 Testing Enterprise Framework Generation...")
+    print("[START] Testing Enterprise Framework Generation...")
 
     # Create configuration
     config = FrameworkConfig(
@@ -44,23 +44,23 @@ def test_enterprise_generation():
     )
 
     # Print results
-    print(f"✅ Success: {result['success']}")
+    print(f"[OK] Success: {result['success']}")
     if result["success"]:
         print(f"📂 Output Directory: {result['output_directory']}")
         print(f"📄 Generated Files: {len(result.get('generated_files', []))}")
-        print(f"🔧 Components: {result.get('components_generated', 0)}")
+        print(f"[FIX] Components: {result.get('components_generated', 0)}")
         print(f"⭐ Features: {', '.join(result.get('features', []))}")
 
         # List some generated files
         files = result.get("generated_files", [])
         if files:
-            print("\n📋 Sample Generated Files:")
+            print("\n[INFO] Sample Generated Files:")
             for i, file_path in enumerate(files[:10]):  # Show first 10 files
                 print(f"  {i+1}. {file_path}")
             if len(files) > 10:
                 print(f"  ... and {len(files) - 10} more files")
     else:
-        print(f"❌ Error: {result.get('error', 'Unknown error')}")
+        print(f"[FAIL] Error: {result.get('error', 'Unknown error')}")
 
     return result
 

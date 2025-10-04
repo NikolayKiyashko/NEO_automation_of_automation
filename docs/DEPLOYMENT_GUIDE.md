@@ -2,7 +2,7 @@
 
 Comprehensive deployment guide for different environments and scenarios.
 
-## 📋 Table of Contents
+## [INFO] Table of Contents
 
 1. [Prerequisites](#prerequisites)
 2. [Local Development](#local-development)
@@ -15,7 +15,7 @@ Comprehensive deployment guide for different environments and scenarios.
 9. [Troubleshooting](#troubleshooting)
 10. [Security Considerations](#security-considerations)
 
-## 🔧 Prerequisites
+## [FIX] Prerequisites
 
 ### **System Requirements**
 
@@ -210,7 +210,7 @@ python -m sphinx docs/ docs/_build/
 pydoc -w neo_core/
 ```
 
-## 🐳 Docker Deployment
+## [DOCKER] Docker Deployment
 
 ### **Single Container Deployment**
 
@@ -819,7 +819,7 @@ az aks create \
 az aks get-credentials --resource-group neo-framework-rg --name neo-framework
 ```
 
-## 🚀 Production Deployment
+## [START] Production Deployment
 
 ### **Production Checklist**
 
@@ -1000,7 +1000,7 @@ CACHE_CONFIG = {
 }
 ```
 
-## 📊 Monitoring and Maintenance
+## [STATS] Monitoring and Maintenance
 
 ### **Monitoring Stack**
 
@@ -1135,7 +1135,7 @@ kubectl get configmaps -n neo-framework -o yaml > neo-configmaps-backup.yaml
 kubectl get secrets -n neo-framework -o yaml > neo-secrets-backup.yaml
 ```
 
-## 🔧 Troubleshooting
+## [FIX] Troubleshooting
 
 ### **Common Issues**
 

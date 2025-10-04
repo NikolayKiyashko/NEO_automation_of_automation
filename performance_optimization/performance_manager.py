@@ -57,7 +57,7 @@ class PerformanceManager:
             # Start profiling
             task1 = progress.add_task("Starting performance profiling...", total=100)
             
-            self.console.print("🔍 Starting performance profiler...")
+            self.console.print("[CHECK] Starting performance profiler...")
             analysis = self.profiler.run_comprehensive_profiling(duration=duration)
             
             progress.update(task1, advance=50, description="Performance profiling completed")
@@ -65,7 +65,7 @@ class PerformanceManager:
             # Analyze optimization opportunities
             task2 = progress.add_task("Analyzing optimization opportunities...", total=100)
             
-            self.console.print("🎯 Analyzing optimization opportunities...")
+            self.console.print("[TARGET] Analyzing optimization opportunities...")
             opportunities = self.optimizer.analyze_optimization_opportunities()
             
             progress.update(task2, advance=100, description="Optimization analysis completed")
@@ -123,10 +123,10 @@ class PerformanceManager:
                 strategies_to_implement.append(strategy["strategy"])
         
         if not strategies_to_implement:
-            self.console.print("⚠️ No strategies found for the specified risk level")
+            self.console.print("[WARN] No strategies found for the specified risk level")
             return {"implemented": 0, "strategies": []}
         
-        self.console.print(f"🎯 Found {len(strategies_to_implement)} strategies to implement:")
+        self.console.print(f"[TARGET] Found {len(strategies_to_implement)} strategies to implement:")
         for strategy in strategies_to_implement:
             self.console.print(f"  • {strategy}")
         
@@ -148,12 +148,12 @@ class PerformanceManager:
                     implementation_results.extend(results)
                     
                     successful = len([r for r in results if r.success])
-                    self.console.print(f"✅ {strategy_name}: {successful}/{len(results)} services optimized")
+                    self.console.print(f"[OK] {strategy_name}: {successful}/{len(results)} services optimized")
                     
                     progress.update(task, advance=100, description=f"{strategy_name} completed")
                     
                 except Exception as e:
-                    self.console.print(f"❌ {strategy_name} failed: {e}")
+                    self.console.print(f"[FAIL] {strategy_name} failed: {e}")
                     progress.update(task, advance=100, description=f"{strategy_name} failed")
         
         # Generate implementation report
@@ -186,7 +186,7 @@ class PerformanceManager:
         self.console.print(Panel(
             f"Starting performance monitoring with web dashboard\n"
             f"Dashboard URL: http://localhost:{dashboard_port}",
-            title="📊 Performance Monitoring",
+            title="[STATS] Performance Monitoring",
             style="cyan bold"
         ))
         
@@ -196,7 +196,7 @@ class PerformanceManager:
         # Start dashboard
         self.dashboard = PerformanceDashboard(self.metrics_collector)
         
-        self.console.print("🚀 Performance monitoring started")
+        self.console.print("[START] Performance monitoring started")
         self.console.print(f"🌐 Dashboard available at http://localhost:{dashboard_port}")
         self.console.print("Press Ctrl+C to stop monitoring")
         
@@ -205,7 +205,7 @@ class PerformanceManager:
         except KeyboardInterrupt:
             self.console.print("\n⏹️ Stopping performance monitoring...")
             self.metrics_collector.stop_collection()
-            self.console.print("✅ Performance monitoring stopped")
+            self.console.print("[OK] Performance monitoring stopped")
     
     def run_performance_benchmarks(self, iterations: int = 3) -> Dict[str, Any]:
         """Run performance benchmarks"""
@@ -243,7 +243,7 @@ class PerformanceManager:
                         progress.update(task, advance=1, description=f"Benchmarking {service_name} ({i+1}/{iterations})")
                         
                     except Exception as e:
-                        self.console.print(f"⚠️ Benchmark failed for {service_name}: {e}")
+                        self.console.print(f"[WARN] Benchmark failed for {service_name}: {e}")
                 
                 benchmark_results["services"][service_name] = service_results
         
@@ -270,12 +270,12 @@ class PerformanceManager:
         
         self.console.print(Panel(
             f"Optimizing {service_name}",
-            title="🎯 Service Optimization",
+            title="[TARGET] Service Optimization",
             style="green bold"
         ))
         
         # Profile service before optimization
-        self.console.print("📊 Profiling service before optimization...")
+        self.console.print("[STATS] Profiling service before optimization...")
         before_profile = self.profiler.profile_specific_service(service_name, load_test=True)
         
         # Get available strategies if none specified
@@ -285,10 +285,10 @@ class PerformanceManager:
             strategies = [opp["strategy"] for opp in service_opportunities]
         
         if not strategies:
-            self.console.print(f"⚠️ No optimization strategies available for {service_name}")
+            self.console.print(f"[WARN] No optimization strategies available for {service_name}")
             return {"error": "No strategies available"}
         
-        self.console.print(f"🚀 Implementing {len(strategies)} strategies:")
+        self.console.print(f"[START] Implementing {len(strategies)} strategies:")
         for strategy in strategies:
             self.console.print(f"  • {strategy}")
         
@@ -309,18 +309,18 @@ class PerformanceManager:
                     optimization_results.extend(results)
                     
                     if results and results[0].success:
-                        self.console.print(f"✅ {strategy} implemented successfully")
+                        self.console.print(f"[OK] {strategy} implemented successfully")
                     else:
-                        self.console.print(f"❌ {strategy} failed")
+                        self.console.print(f"[FAIL] {strategy} failed")
                     
                     progress.update(task, advance=100)
                     
                 except Exception as e:
-                    self.console.print(f"❌ {strategy} failed: {e}")
+                    self.console.print(f"[FAIL] {strategy} failed: {e}")
                     progress.update(task, advance=100)
         
         # Profile service after optimization
-        self.console.print("📊 Profiling service after optimization...")
+        self.console.print("[STATS] Profiling service after optimization...")
         time.sleep(5)  # Wait for changes to take effect
         after_profile = self.profiler.profile_specific_service(service_name, load_test=True)
         
@@ -357,7 +357,7 @@ class PerformanceManager:
             services_to_rollback = list(self.optimizer.services.keys())
             title = "Rolling back all optimizations"
         
-        self.console.print(Panel(title, title="🔄 Rollback", style="red bold"))
+        self.console.print(Panel(title, title="[UPDATE] Rollback", style="red bold"))
         
         rollback_results = {
             "timestamp": datetime.now().isoformat(),
@@ -368,7 +368,7 @@ class PerformanceManager:
         }
         
         for svc in services_to_rollback:
-            self.console.print(f"🔄 Rolling back {svc}...")
+            self.console.print(f"[UPDATE] Rolling back {svc}...")
             
             # Get implemented strategies for this service
             implemented_strategies = set()
@@ -384,12 +384,12 @@ class PerformanceManager:
                     service_rollback_results[strategy] = success
                     
                     if success:
-                        self.console.print(f"  ✅ Rolled back {strategy}")
+                        self.console.print(f"  [OK] Rolled back {strategy}")
                     else:
-                        self.console.print(f"  ❌ Failed to rollback {strategy}")
+                        self.console.print(f"  [FAIL] Failed to rollback {strategy}")
                         
                 except Exception as e:
-                    self.console.print(f"  ❌ Rollback error for {strategy}: {e}")
+                    self.console.print(f"  [FAIL] Rollback error for {strategy}: {e}")
                     service_rollback_results[strategy] = False
             
             rollback_results["results"][svc] = service_rollback_results
@@ -532,7 +532,7 @@ class PerformanceManager:
         # Recommendations
         recommendations = report.get("recommendations", [])
         if recommendations:
-            self.console.print("\n📋 Key Recommendations:")
+            self.console.print("\n[INFO] Key Recommendations:")
             for i, rec in enumerate(recommendations[:3], 1):
                 self.console.print(f"  {i}. {rec['title']} - {rec['expected_impact']}")
     
@@ -591,7 +591,7 @@ class PerformanceManager:
         service = report["service"]
         comparison = report.get("performance_comparison", {})
         
-        self.console.print(f"\n🎯 Optimization Summary for {service}:")
+        self.console.print(f"\n[TARGET] Optimization Summary for {service}:")
         
         if comparison:
             for metric, data in comparison.items():
@@ -759,7 +759,7 @@ def main():
     except KeyboardInterrupt:
         print("\n⏹️ Operation cancelled by user")
     except Exception as e:
-        print(f"❌ Error: {e}")
+        print(f"[FAIL] Error: {e}")
 
 
 if __name__ == "__main__":

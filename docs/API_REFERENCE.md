@@ -2,7 +2,7 @@
 
 Comprehensive API documentation for all NEO Framework services.
 
-## 📋 Table of Contents
+## [INFO] Table of Contents
 
 1. [Overview](#overview)
 2. [Authentication](#authentication)
@@ -15,7 +15,7 @@ Comprehensive API documentation for all NEO Framework services.
 9. [Error Codes](#error-codes)
 10. [Rate Limiting](#rate-limiting)
 
-## 🔍 Overview
+## [CHECK] Overview
 
 The NEO Framework provides a comprehensive REST API for automated testing and quality assurance. All services follow RESTful principles and return JSON responses.
 
@@ -108,7 +108,7 @@ curl -X POST https://api.neo-framework.com/auth/login \
   }'
 ```
 
-## 🧠 NEO-Core API
+## [AI] NEO-Core API
 
 **Base URL**: `http://localhost:8000`
 
@@ -285,7 +285,7 @@ Get available analysis types.
 }
 ```
 
-## 🔍 NEO-Parser API
+## [CHECK] NEO-Parser API
 
 **Base URL**: `http://localhost:8001`
 
@@ -479,7 +479,7 @@ Get results from a previous parsing operation.
 }
 ```
 
-## 🏗️ NEO-Generator API
+## [BUILD] NEO-Generator API
 
 **Base URL**: `http://localhost:8002`
 
@@ -881,7 +881,7 @@ Get results from a test execution.
 }
 ```
 
-## 🔧 NEO-CI API
+## [FIX] NEO-CI API
 
 **Base URL**: `http://localhost:8004`
 
@@ -1026,7 +1026,7 @@ Trigger a build process.
 }
 ```
 
-## 🔧 Advanced Modules API
+## [FIX] Advanced Modules API
 
 ### **Chaos Engineering API**
 
@@ -1148,7 +1148,7 @@ Get monitoring metrics.
 }
 ```
 
-## ❌ Error Codes
+## [FAIL] Error Codes
 
 ### **HTTP Status Codes**
 

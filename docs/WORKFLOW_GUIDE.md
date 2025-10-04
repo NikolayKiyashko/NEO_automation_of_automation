@@ -1,13 +1,13 @@
 # NEO Framework - Complete Workflow Guide
 
-## 🎯 Overview
+## [TARGET] Overview
 
 NEO Framework provides two main workflows for automated test framework generation:
 
 1. **Create New Framework** - Generate a complete test automation framework from scratch
 2. **Improve Existing Framework** - Enhance and modernize an existing test project
 
-## 🚀 Quick Start
+## [START] Quick Start
 
 ### Prerequisites
 - Docker & Docker Compose installed
@@ -27,7 +27,7 @@ sleep 30
 python follow_the_white_rabbit.py
 ```
 
-## 📋 Input Data Collection
+## [INFO] Input Data Collection
 
 ### Required Fields
 
@@ -98,7 +98,7 @@ python follow_the_white_rabbit.py
 - **Validation**: Directory must exist and contain test files
 - **Processing**: Analyzed by NEO-Core to extract existing patterns
 
-## 🔄 Workflow Scenarios
+## [UPDATE] Workflow Scenarios
 
 ### Scenario 1: Create New Framework
 
@@ -205,7 +205,7 @@ python follow_the_white_rabbit.py
 - Provides migration guide
 - Offers optimization recommendations
 
-## 🔧 Service Interactions
+## [FIX] Service Interactions
 
 ### NEO-Core (Port 8000)
 **Role**: Central orchestrator and AI analysis engine
@@ -285,7 +285,7 @@ python follow_the_white_rabbit.py
 - `POST /generate-config` - Generate CI configuration
 - `POST /optimize-pipeline` - Optimize pipeline performance
 
-## 📊 Data Flow
+## [STATS] Data Flow
 
 ### Input Data Processing
 ```

@@ -1,0 +1,643 @@
+# GitHub Actions Workflow for {{ project_name }} Test Automation
+# Comprehensive CI/CD pipeline with multi-browser testing, reporting, and deployment
+
+name: Test Automation Pipeline
+
+on:
+  push:
+    branches: [ main, develop, 'feature/*', 'release/*' ]
+  pull_request:
+    branches: [ main, develop ]
+  schedule:
+    # Run nightly tests at 2 AM UTC
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+    inputs:
+      test_suite:
+        description: 'Test suite to run'
+        required: false
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - smoke
+          - regression
+          - api
+          - ui
+          - performance
+      environment:
+        description: 'Environment to test against'
+        required: false
+        default: 'staging'
+        type: choice
+        options:
+          - dev
+          - staging
+          - prod
+      browsers:
+        description: 'Browsers to test (comma-separated)'
+        required: false
+        default: 'chrome,firefox'
+        type: string
+      parallel_workers:
+        description: 'Number of parallel workers'
+        required: false
+        default: '4'
+        type: string
+
+env:
+  PYTHON_VERSION: '3.11'
+  NODE_VERSION: '18'
+  DOCKER_BUILDKIT: 1
+  COMPOSE_DOCKER_CLI_BUILD: 1
+
+jobs:
+  # Job 1: Code Quality and Security Checks
+  code-quality:
+    name: Code Quality & Security
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+        cache: 'pip'
+    
+    - name: Install Dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install flake8 black isort bandit safety mypy pylint
+    
+    - name: Code Formatting Check (Black)
+      run: black --check --diff .
+    
+    - name: Import Sorting Check (isort)
+      run: isort --check-only --diff .
+    
+    - name: Linting (Flake8)
+      run: flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+    
+    - name: Type Checking (MyPy)
+      run: mypy . --ignore-missing-imports
+      continue-on-error: true
+    
+    - name: Code Quality (Pylint)
+      run: pylint **/*.py --exit-zero
+      continue-on-error: true
+    
+    - name: Security Check (Bandit)
+      run: bandit -r . -f json -o bandit-report.json
+      continue-on-error: true
+    
+    - name: Dependency Security Check (Safety)
+      run: safety check --json --output safety-report.json
+      continue-on-error: true
+    
+    - name: Upload Security Reports
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: security-reports
+        path: |
+          bandit-report.json
+          safety-report.json
+        retention-days: 30
+
+  # Job 2: Unit Tests
+  unit-tests:
+    name: Unit Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: code-quality
+    
+    strategy:
+      matrix:
+        python-version: ['3.9', '3.10', '3.11']
+    
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+    
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+        cache: 'pip'
+    
+    - name: Install Dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install pytest pytest-cov pytest-html pytest-xdist
+    
+    - name: Run Unit Tests
+      run: |
+        pytest tests/unit/ \
+          --cov=. \
+          --cov-report=xml \
+          --cov-report=html \
+          --html=reports/unit-test-report.html \
+          --self-contained-html \
+          --junitxml=reports/unit-test-results.xml \
+          -v
+    
+    - name: Upload Coverage to Codecov
+      uses: codecov/codecov-action@v3
+      with:
+        file: ./coverage.xml
+        flags: unittests
+        name: codecov-umbrella
+    
+    - name: Upload Test Reports
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: unit-test-reports-py${{ matrix.python-version }}
+        path: |
+          reports/
+          htmlcov/
+        retention-days: 30
+
+  # Job 3: Build and Test Docker Images
+  docker-build:
+    name: Build Docker Images
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: code-quality
+    
+    outputs:
+      image-tag: ${{ steps.meta.outputs.tags }}
+      image-digest: ${{ steps.build.outputs.digest }}
+    
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+    
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+    
+    - name: Log in to Container Registry
+      uses: docker/login-action@v3
+      with:
+        registry: ghcr.io
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    
+    - name: Extract Metadata
+      id: meta
+      uses: docker/metadata-action@v5
+      with:
+        images: ghcr.io/${{ github.repository }}/test-runner
+        tags: |
+          type=ref,event=branch
+          type=ref,event=pr
+          type=sha,prefix={{branch}}-
+          type=raw,value=latest,enable={{is_default_branch}}
+    
+    - name: Build and Push Docker Image
+      id: build
+      uses: docker/build-push-action@v5
+      with:
+        context: .
+        file: ./docker/Dockerfile.test-runner
+        push: true
+        tags: ${{ steps.meta.outputs.tags }}
+        labels: ${{ steps.meta.outputs.labels }}
+        cache-from: type=gha
+        cache-to: type=gha,mode=max
+        platforms: linux/amd64,linux/arm64
+    
+    - name: Test Docker Image
+      run: |
+        docker run --rm ${{ steps.meta.outputs.tags }} python --version
+        docker run --rm ${{ steps.meta.outputs.tags }} pytest --version
+
+  # Job 4: Integration Tests
+  integration-tests:
+    name: Integration Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    needs: [unit-tests, docker-build]
+    
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: testpass
+          POSTGRES_USER: testuser
+          POSTGRES_DB: testdb
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+      
+      redis:
+        image: redis:7-alpine
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 6379:6379
+    
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+        cache: 'pip'
+    
+    - name: Install Dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+    
+    - name: Wait for Services
+      run: |
+        sleep 10
+        pg_isready -h localhost -p 5432 -U testuser
+        redis-cli -h localhost -p 6379 ping
+    
+    - name: Run Database Migrations
+      run: |
+        python manage.py migrate
+      env:
+        DATABASE_URL: postgresql://testuser:testpass@localhost:5432/testdb
+        REDIS_URL: redis://localhost:6379/0
+    
+    - name: Run Integration Tests
+      run: |
+        pytest tests/integration/ \
+          --html=reports/integration-test-report.html \
+          --self-contained-html \
+          --junitxml=reports/integration-test-results.xml \
+          -v
+      env:
+        DATABASE_URL: postgresql://testuser:testpass@localhost:5432/testdb
+        REDIS_URL: redis://localhost:6379/0
+        TEST_ENVIRONMENT: ci
+    
+    - name: Upload Integration Test Reports
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: integration-test-reports
+        path: reports/
+        retention-days: 30
+
+  # Job 5: End-to-End Tests
+  e2e-tests:
+    name: E2E Tests (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    needs: [integration-tests, docker-build]
+    
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chrome, firefox, edge]
+        test-suite: [smoke, regression]
+        exclude:
+          - browser: edge
+            test-suite: regression
+    
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+    
+    - name: Set up Docker Compose
+      run: |
+        docker-compose -f docker-compose.ci.yml up -d
+        sleep 30
+    
+    - name: Wait for Selenium Grid
+      run: |
+        timeout 300 bash -c 'until curl -f http://localhost:4444/wd/hub/status; do sleep 5; done'
+    
+    - name: Run E2E Tests
+      run: |
+        docker-compose -f docker-compose.ci.yml exec -T test-runner \
+          pytest tests/e2e/ \
+            -m ${{ matrix.test-suite }} \
+            --browser=${{ matrix.browser }} \
+            --selenium-hub=http://selenium-hub:4444/wd/hub \
+            --alluredir=/app/allure-results \
+            --html=/app/reports/e2e-${{ matrix.browser }}-${{ matrix.test-suite }}-report.html \
+            --self-contained-html \
+            --junitxml=/app/reports/e2e-${{ matrix.browser }}-${{ matrix.test-suite }}-results.xml \
+            --maxfail=10 \
+            -n auto \
+            -v
+      env:
+        BROWSER: ${{ matrix.browser }}
+        TEST_SUITE: ${{ matrix.test-suite }}
+        ENVIRONMENT: ${{ github.event.inputs.environment || 'staging' }}
+    
+    - name: Collect Screenshots
+      if: failure()
+      run: |
+        docker-compose -f docker-compose.ci.yml exec -T test-runner \
+          find /app/screenshots -name "*.png" -exec cp {} /app/reports/ \;
+    
+    - name: Generate Allure Report
+      if: always()
+      run: |
+        docker run --rm -v $PWD/allure-results:/app/allure-results \
+          -v $PWD/allure-reports:/app/allure-reports \
+          frankescobar/allure-docker-service \
+          allure generate /app/allure-results -o /app/allure-reports --clean
+    
+    - name: Upload Test Reports
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: e2e-reports-${{ matrix.browser }}-${{ matrix.test-suite }}
+        path: |
+          reports/
+          allure-reports/
+          screenshots/
+        retention-days: 30
+    
+    - name: Upload Allure Results
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: allure-results-${{ matrix.browser }}-${{ matrix.test-suite }}
+        path: allure-results/
+        retention-days: 30
+    
+    - name: Cleanup Docker
+      if: always()
+      run: |
+        docker-compose -f docker-compose.ci.yml down -v
+        docker system prune -f
+
+  # Job 6: Performance Tests
+  performance-tests:
+    name: Performance Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: integration-tests
+    if: github.event_name == 'schedule' || github.event.inputs.test_suite == 'performance' || github.event.inputs.test_suite == 'all'
+    
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+        cache: 'pip'
+    
+    - name: Install Dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install locust
+    
+    - name: Run Performance Tests
+      run: |
+        locust -f tests/performance/locustfile.py \
+          --headless \
+          --users 50 \
+          --spawn-rate 5 \
+          --run-time 5m \
+          --host https://staging.example.com \
+          --html reports/performance-report.html \
+          --csv reports/performance
+    
+    - name: Upload Performance Reports
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: performance-reports
+        path: reports/
+        retention-days: 30
+
+  # Job 7: Security Tests
+  security-tests:
+    name: Security Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: integration-tests
+    if: github.event_name == 'schedule' || contains(github.event.head_commit.message, '[security]')
+    
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+    
+    - name: Run OWASP ZAP Baseline Scan
+      uses: zaproxy/action-baseline@v0.7.0
+      with:
+        target: 'https://staging.example.com'
+        rules_file_name: '.zap/rules.tsv'
+        cmd_options: '-a'
+    
+    - name: Upload ZAP Reports
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: zap-reports
+        path: report_html.html
+        retention-days: 30
+
+  # Job 8: Accessibility Tests
+  accessibility-tests:
+    name: Accessibility Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: integration-tests
+    
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+    
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ env.NODE_VERSION }}
+        cache: 'npm'
+    
+    - name: Install Dependencies
+      run: |
+        npm install -g @axe-core/cli lighthouse-ci
+    
+    - name: Run Accessibility Tests
+      run: |
+        axe https://staging.example.com \
+          --save reports/accessibility-report.json \
+          --reporter json
+    
+    - name: Run Lighthouse CI
+      run: |
+        lhci autorun
+      env:
+        LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
+    
+    - name: Upload Accessibility Reports
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: accessibility-reports
+        path: |
+          reports/
+          .lighthouseci/
+        retention-days: 30
+
+  # Job 9: Generate Consolidated Report
+  generate-report:
+    name: Generate Consolidated Report
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: [unit-tests, integration-tests, e2e-tests, performance-tests]
+    if: always()
+    
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+    
+    - name: Download All Artifacts
+      uses: actions/download-artifact@v3
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+    
+    - name: Generate Consolidated Report
+      run: |
+        python scripts/generate_consolidated_report.py \
+          --output-dir consolidated-reports \
+          --include-artifacts .
+    
+    - name: Upload Consolidated Report
+      uses: actions/upload-artifact@v3
+      with:
+        name: consolidated-test-report
+        path: consolidated-reports/
+        retention-days: 90
+    
+    - name: Comment PR with Test Results
+      if: github.event_name == 'pull_request'
+      uses: actions/github-script@v6
+      with:
+        script: |
+          const fs = require('fs');
+          const path = './consolidated-reports/summary.json';
+          
+          if (fs.existsSync(path)) {
+            const summary = JSON.parse(fs.readFileSync(path, 'utf8'));
+            
+            const comment = `## Test Results Summary
+            
+            | Test Type | Status | Passed | Failed | Skipped |
+            |-----------|--------|--------|--------|---------|
+            | Unit Tests | ${summary.unit.status} | ${summary.unit.passed} | ${summary.unit.failed} | ${summary.unit.skipped} |
+            | Integration Tests | ${summary.integration.status} | ${summary.integration.passed} | ${summary.integration.failed} | ${summary.integration.skipped} |
+            | E2E Tests | ${summary.e2e.status} | ${summary.e2e.passed} | ${summary.e2e.failed} | ${summary.e2e.skipped} |
+            
+            **Coverage:** ${summary.coverage}%
+            
+            [View Full Report](${summary.report_url})
+            `;
+            
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: comment
+            });
+          }
+
+  # Job 10: Deploy to Staging (on main branch)
+  deploy-staging:
+    name: Deploy to Staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: [e2e-tests, docker-build]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    environment:
+      name: staging
+      url: https://staging.example.com
+    
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+    
+    - name: Deploy to Staging
+      run: |
+        echo "Deploying to staging environment..."
+        # Add your deployment logic here
+        # kubectl apply -f k8s/staging/
+        # helm upgrade --install app-staging ./helm-chart
+    
+    - name: Run Smoke Tests on Staging
+      run: |
+        sleep 60  # Wait for deployment
+        pytest tests/e2e/ -m smoke \
+          --base-url=https://staging.example.com \
+          --html=reports/staging-smoke-report.html \
+          --self-contained-html
+    
+    - name: Upload Staging Test Reports
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: staging-smoke-reports
+        path: reports/
+        retention-days: 30
+
+  # Job 11: Notify Teams
+  notify:
+    name: Notify Teams
+    runs-on: ubuntu-latest
+    needs: [generate-report, deploy-staging]
+    if: always()
+    
+    steps:
+    - name: Notify Slack
+      if: failure()
+      uses: 8398a7/action-slack@v3
+      with:
+        status: ${{ job.status }}
+        channel: '#test-automation'
+        webhook_url: ${{ secrets.SLACK_WEBHOOK }}
+        fields: repo,message,commit,author,action,eventName,ref,workflow
+    
+    - name: Notify Email
+      if: failure() && github.event_name == 'schedule'
+      uses: dawidd6/action-send-mail@v3
+      with:
+        server_address: smtp.gmail.com
+        server_port: 587
+        username: ${{ secrets.EMAIL_USERNAME }}
+        password: ${{ secrets.EMAIL_PASSWORD }}
+        subject: "Nightly Test Automation Failed - {{ project_name }}"
+        to: ${{ secrets.NOTIFICATION_EMAIL }}
+        from: GitHub Actions
+        body: |
+          The nightly test automation pipeline has failed.
+          
+          Repository: ${{ github.repository }}
+          Branch: ${{ github.ref }}
+          Commit: ${{ github.sha }}
+          
+          Please check the GitHub Actions logs for more details.
+          
+          View Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

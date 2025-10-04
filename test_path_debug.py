@@ -9,7 +9,7 @@ import json
 
 def test_paths():
     """Test path resolution"""
-    print("🔍 Testing path resolution...")
+    print("[CHECK] Testing path resolution...")
 
     # Test neo-runner with different paths
     test_paths = [
@@ -91,7 +91,7 @@ def test_generator():
 
 
 if __name__ == "__main__":
-    print("🚀 Path Debug Test")
+    print("[START] Path Debug Test")
     print("=" * 50)
 
     # Test generator first

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 NEO Framework - Enhanced Crawler Integration Manager
-Улучшенная интеграция краулера и парсера для максимального сбора данных
+Улучшенная integration краулера и парсера для максимального сбора данных
 """
 
 import requests
@@ -32,15 +32,15 @@ class EnhancedCrawlerIntegrationManager:
         analysis_depth: str = "deep",
     ) -> Dict[str, Any]:
         """
-        Полный анализ сайта с максимальным сбором данных
+        Полный analysis сайта с максимальным сбором данных
 
         Args:
-            start_url: URL для начала анализа
+            start_url: URL для начала analysisа
             max_pages: Максимальное количество страниц
             stealth_mode: Использовать скрытый режим
-            analysis_depth: Глубина анализа (basic, standard, deep)
+            analysis_depth: Глубина analysisа (basic, standard, deep)
         """
-        print(f"[INTEGRATION] Начинаем полный анализ сайта: {start_url}")
+        print(f"[INTEGRATION] Начинаем полный analysis сайта: {start_url}")
         print(
             f"[INTEGRATION] Параметры: {max_pages} страниц, stealth={stealth_mode}, depth={analysis_depth}"
         )
@@ -56,27 +56,27 @@ class EnhancedCrawlerIntegrationManager:
             return {"error": "Краулинг не удался"}
 
         print(
-            f"[OK] [STEP 1] Краулинг завершен: {crawl_results['total_pages']} страниц"
+            f"[OK] [STEP 1] Краулинг completed: {crawl_results['total_pages']} страниц"
         )
 
-        # Этап 2: Детальный парсинг каждой страницы
-        print("\n[STEP 2] Детальный парсинг страниц...")
+        # Этап 2: Детальный parsing каждой страницы
+        print("\n[STEP 2] Детальный parsing страниц...")
         parsed_pages = await self._parse_all_pages_enhanced(
             crawl_results["pages"], analysis_depth
         )
 
-        print(f"[OK] [STEP 2] Парсинг завершен: {len(parsed_pages)} страниц обработано")
+        print(f"[OK] [STEP 2] Parsing completed: {len(parsed_pages)} страниц обработано")
 
-        # Этап 3: Анализ и агрегация данных
-        print("\n[STEP 3] Анализ и агрегация данных...")
+        # Этап 3: Analysis и агрегация данных
+        print("\n[STEP 3] Analysis и агрегация данных...")
         analysis_results = await self._analyze_and_aggregate_data(
             parsed_pages, analysis_depth
         )
 
-        print(f"[OK] [STEP 3] Анализ завершен")
+        print(f"[OK] [STEP 3] Analysis completed")
 
-        # Этап 4: Генерация пользовательских сценариев
-        print("\n[STEP 4] Генерация пользовательских сценариев...")
+        # Этап 4: Generation пользовательских сценариев
+        print("\n[STEP 4] Generation пользовательских сценариев...")
         user_scenarios = await self._generate_user_scenarios(
             parsed_pages, analysis_results
         )
@@ -107,7 +107,7 @@ class EnhancedCrawlerIntegrationManager:
         }
 
         print(
-            f"\n[SUCCESS] [INTEGRATION] Полный анализ завершен за {total_time:.2f} секунд!"
+            f"\n[SUCCESS] [INTEGRATION] Полный analysis completed за {total_time:.2f} секунд!"
         )
         print(f"[RESULTS] [INTEGRATION] Результаты: {results['analysis_summary']}")
 
@@ -134,27 +134,27 @@ class EnhancedCrawlerIntegrationManager:
                 data = response.json()
                 crawl_id = data["crawl_id"]
 
-                # Ждем завершения краулинга
+                # Ждем completedия краулинга
                 return await self._wait_for_crawl_completion(crawl_id)
             else:
-                print(f"[ERROR] Ошибка краулинга: {response.status_code}")
+                print(f"[ERROR] Error краулинга: {response.status_code}")
                 return None
 
         except Exception as e:
-            print(f"[ERROR] Ошибка краулинга: {e}")
+            print(f"[ERROR] Error краулинга: {e}")
             return None
 
     async def _parse_all_pages_enhanced(
         self, pages: List[Dict], analysis_depth: str
     ) -> List[Dict[str, Any]]:
-        """Детальный парсинг всех страниц с разной глубиной анализа"""
+        """Детальный parsing всех страниц с разной глубиной analysisа"""
         parsed_pages = []
 
         for i, page in enumerate(pages, 1):
-            print(f"  [PARSE] Парсинг страницы {i}/{len(pages)}: {page['url']}")
+            print(f"  [PARSE] Parsing страницы {i}/{len(pages)}: {page['url']}")
 
             try:
-                # Базовый парсинг
+                # Базовый parsing
                 parsed_page = await self._parse_single_page_enhanced(
                     page, analysis_depth
                 )
@@ -167,7 +167,7 @@ class EnhancedCrawlerIntegrationManager:
                     print(f"    [SKIP] Страница пропущена")
 
             except Exception as e:
-                print(f"    [ERROR] Ошибка парсинга: {e}")
+                print(f"    [ERROR] Error parsingа: {e}")
                 continue
 
         return parsed_pages
@@ -175,7 +175,7 @@ class EnhancedCrawlerIntegrationManager:
     async def _parse_single_page_enhanced(
         self, page: Dict, analysis_depth: str
     ) -> Optional[Dict[str, Any]]:
-        """Улучшенный парсинг одной страницы"""
+        """Улучшенный parsing одной страницы"""
         try:
             # Проверяем доступность парсера
             health_response = requests.get(f"{self.parser_url}/health", timeout=5)
@@ -183,7 +183,7 @@ class EnhancedCrawlerIntegrationManager:
                 print(f"    [WARNING] Парсер недоступен, используем базовые данные")
                 return page
 
-            # Параметры парсинга в зависимости от глубины
+            # Параметры parsingа в зависимости от глубины
             parse_params = self._get_parse_parameters(analysis_depth)
 
             payload = {
@@ -199,15 +199,15 @@ class EnhancedCrawlerIntegrationManager:
                 page.update(parsed_data)
                 return page
             else:
-                print(f"    [WARNING] Парсинг не удался: {response.status_code}")
+                print(f"    [WARNING] Parsing не удался: {response.status_code}")
                 return page
 
         except Exception as e:
-            print(f"    [ERROR] Ошибка парсинга: {e}")
+            print(f"    [ERROR] Error parsingа: {e}")
             return page
 
     def _get_parse_parameters(self, analysis_depth: str) -> Dict[str, Any]:
-        """Получить параметры парсинга в зависимости от глубины анализа"""
+        """Получить параметры parsingа в зависимости от глубины analysisа"""
         base_params = {
             "extract_forms": True,
             "extract_elements": True,
@@ -232,7 +232,7 @@ class EnhancedCrawlerIntegrationManager:
     async def _analyze_and_aggregate_data(
         self, parsed_pages: List[Dict], analysis_depth: str
     ) -> Dict[str, Any]:
-        """Анализ и агрегация собранных данных"""
+        """Analysis и агрегация собранных данных"""
         analysis = {
             "total_forms": 0,
             "total_elements": 0,
@@ -249,7 +249,7 @@ class EnhancedCrawlerIntegrationManager:
             forms = page.get("forms", [])
             analysis["total_forms"] += len(forms)
 
-            # Анализ типов форм
+            # Analysis типов форм
             for form in forms:
                 form_type = form.get("method", "GET")
                 analysis["form_types"][form_type] = (
@@ -260,7 +260,7 @@ class EnhancedCrawlerIntegrationManager:
             elements = page.get("elements", [])
             analysis["total_elements"] += len(elements)
 
-            # Анализ типов элементов
+            # Analysis типов элементов
             for element in elements:
                 element_type = element.get("type", "unknown")
                 analysis["element_types"][element_type] = (
@@ -293,7 +293,7 @@ class EnhancedCrawlerIntegrationManager:
     async def _generate_user_scenarios(
         self, parsed_pages: List[Dict], analysis_results: Dict
     ) -> List[Dict[str, Any]]:
-        """Генерация пользовательских сценариев на основе собранных данных"""
+        """Generation пользовательских сценариев на основе собранных данных"""
         scenarios = []
 
         # Сценарий 1: Навигация по сайту
@@ -362,7 +362,7 @@ class EnhancedCrawlerIntegrationManager:
             {
                 "scenario_id": "responsive_design",
                 "title": "Адаптивный дизайн",
-                "description": "Проверка работы сайта на разных устройствах",
+                "description": "Check работы сайта на разных устройствах",
                 "steps": [
                     "Открыть сайт на десктопе",
                     "Изменить размер окна",
@@ -379,7 +379,7 @@ class EnhancedCrawlerIntegrationManager:
     async def _wait_for_crawl_completion(
         self, crawl_id: str, timeout: int = 300
     ) -> Optional[Dict[str, Any]]:
-        """Ожидание завершения краулинга"""
+        """Ожидание completedия краулинга"""
         start_time = datetime.now()
 
         while (datetime.now() - start_time).total_seconds() < timeout:
@@ -406,19 +406,19 @@ class EnhancedCrawlerIntegrationManager:
                     await asyncio.sleep(5)
                 else:
                     print(
-                        f"[ERROR] Ошибка проверки статуса: {status_response.status_code}"
+                        f"[ERROR] Error проверки статуса: {status_response.status_code}"
                     )
                     return None
 
             except Exception as e:
-                print(f"[ERROR] Ошибка ожидания: {e}")
+                print(f"[ERROR] Error ожидания: {e}")
                 return None
 
         print("[TIMEOUT] Краулинг не завершился в установленное время")
         return None
 
     def get_integration_status(self) -> Dict[str, Any]:
-        """Проверка статуса интеграции"""
+        """Check статуса интеграции"""
         status = {
             "crawler": self._check_service_health(self.crawler_url),
             "parser": self._check_service_health(self.parser_url),
@@ -434,7 +434,7 @@ class EnhancedCrawlerIntegrationManager:
         return status
 
     def _check_service_health(self, service_url: str) -> bool:
-        """Проверка здоровья сервиса"""
+        """Check здоровья serviceа"""
         try:
             response = requests.get(f"{service_url}/health", timeout=5)
             return response.status_code == 200

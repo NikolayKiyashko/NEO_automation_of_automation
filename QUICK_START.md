@@ -1,29 +1,29 @@
-# 🚀 NEO Framework - Quick Start Guide
+# [START] NEO Framework - Quick Start Guide
 
 ## Быстрый старт
 
-### 1. Запуск инфраструктуры
+### 1. Start инфраструктуры
 ```bash
-# Запуск всех сервисов
+# Start всех serviceов
 docker-compose up -d
 
-# Ожидание запуска (30 секунд)
+# Ожидание startа (30 секунд)
 sleep 30
 
-# Проверка здоровья сервисов
+# Check здоровья serviceов
 python quick_health_check.py
 ```
 
-### 2. Запуск интерактивного workflow
+### 2. Start интерактивного workflow
 ```bash
 python follow_the_white_rabbit.py
 ```
 
 ### 3. Следование инструкциям
 - Выберите тип workflow (new/existing)
-- Введите URL сайта для анализа
+- Введите URL сайта для analysisа
 - Укажите дополнительные данные (опционально)
-- Дождитесь завершения процесса
+- Дождитесь completedия процесса
 
 ## Что создается
 
@@ -31,12 +31,12 @@ python follow_the_white_rabbit.py
 ```
 generated_framework/
 ├── src/
-│   ├── config/          # Конфигурация
+│   ├── config/          # Configuration
 │   ├── pages/           # Page Object Model
 │   ├── locators/        # Локаторы
 │   └── utils/           # Утилиты
 ├── tests/
-│   ├── conftest.py      # Pytest конфигурация
+│   ├── conftest.py      # Pytest configuration
 │   ├── test_login.py    # Тесты логина
 │   └── test_homepage.py # Тесты главной страницы
 ├── config/              # Конфигурации окружений
@@ -44,7 +44,7 @@ generated_framework/
 └── setup.py            # Установка пакета
 ```
 
-### 🧪 Запуск тестов
+### 🧪 Start тестов
 ```bash
 cd generated_framework
 pip install -r requirements.txt
@@ -53,20 +53,20 @@ pytest tests/ -v
 
 ## Возможности
 
-### ✅ Что работает
-- **Парсинг веб-сайтов** - Stealth режим, обход защиты
-- **Генерация фреймворков** - Enterprise-grade тестовые фреймворки
+### [OK] Что работает
+- **Parsing веб-сайтов** - Stealth режим, обход защиты
+- **Generation фреймворков** - Enterprise-grade тестовые фреймворки
 - **Page Object Model** - Современная архитектура тестов
 - **Множественные браузеры** - Chrome, Firefox, Safari
-- **Параллельное выполнение** - Быстрые тесты
+- **Параллельное execution** - Быстрые тесты
 - **Отчеты Allure** - Красивые отчеты
 - **Docker поддержка** - Контейнеризация
-- **CI/CD интеграция** - GitHub Actions, GitLab CI
+- **CI/CD integration** - GitHub Actions, GitLab CI
 
-### 🔧 Технические детали
-- **Микросервисы** - 5 независимых сервисов
-- **Docker Compose** - Легкое развертывание
-- **Jinja2 шаблоны** - Гибкая генерация
+### [FIX] Технические детали
+- **Микроserviceы** - 5 независимых serviceов
+- **Docker Compose** - Легкое deployment
+- **Jinja2 шаблоны** - Гибкая generation
 - **Selenium + Playwright** - Два фреймворка
 - **Pytest** - Современный тестовый движок
 
@@ -88,40 +88,40 @@ pytest tests/ -v
 
 ## Полезные команды
 
-### Управление сервисами
+### Управление serviceами
 ```bash
-# Запуск
+# Start
 docker-compose up -d
 
 # Остановка
 docker-compose down
 
-# Перезапуск
+# Переstart
 docker-compose restart
 
 # Логи
 docker-compose logs [service_name]
 ```
 
-### Проверка здоровья
+### Check здоровья
 ```bash
-# Быстрая проверка
+# Быстрая check
 python quick_health_check.py
 
-# Детальная проверка
+# Детальная check
 curl http://localhost:8000/health
 ```
 
 ## Troubleshooting
 
-### Проблемы с запуском
+### Проблемы с startом
 1. Убедитесь, что Docker запущен
 2. Проверьте, что порты 8000-8004, 4444, 5050 свободны
 3. Запустите `docker-compose down && docker-compose up -d`
 
 ### Проблемы с генерацией
 1. Проверьте логи: `docker-compose logs neo-generator`
-2. Убедитесь, что все сервисы здоровы
+2. Убедитесь, что все serviceы здоровы
 3. Перезапустите генератор: `docker-compose restart neo-generator`
 
 ## Поддержка

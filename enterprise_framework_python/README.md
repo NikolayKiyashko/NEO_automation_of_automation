@@ -1,10 +1,10 @@
 # Enterprise Testing Framework - Python + Selenium
 
-## 🚀 Overview
+## [START] Overview
 
 This is a comprehensive enterprise-grade testing framework built with Python and Selenium WebDriver. It implements industry best practices including Page Object Model, Component Object Pattern, Factory Pattern, and advanced reporting with Allure.
 
-## 🏗️ Architecture
+## [BUILD] Architecture
 
 ### **Core Components**
 - **E2E Tests**: End-to-end web application testing with Selenium
@@ -47,7 +47,7 @@ enterprise_framework_python/
 └── env.example                   # Environment variables
 ```
 
-## 🛠️ Installation
+## [TOOL] Installation
 
 ### **Prerequisites**
 - Python 3.8+
@@ -75,7 +75,7 @@ cp env.example .env
 playwright install
 ```
 
-## 🚀 Quick Start
+## [START] Quick Start
 
 ### **Running Tests**
 ```bash
@@ -117,7 +117,7 @@ docker-compose --profile python up python-test-runner
 open http://localhost:5050
 ```
 
-## 📊 Test Types
+## [STATS] Test Types
 
 ### **E2E Tests**
 - **Smoke Tests**: Critical functionality verification
@@ -137,7 +137,7 @@ open http://localhost:5050
 - **Authentication**: Security bypass testing
 - **Data Encryption**: Data protection verification
 
-## 🔧 Configuration
+## [FIX] Configuration
 
 ### **Environment Variables**
 ```bash
@@ -187,7 +187,7 @@ markers =
 - **Coverage Reports**: Code coverage analysis
 - **Performance Metrics**: Response time analysis
 
-## 🐳 Docker Support
+## [DOCKER] Docker Support
 
 ### **Infrastructure Services**
 - **Selenium Grid**: Multi-browser testing
@@ -211,7 +211,7 @@ docker-compose logs -f
 docker-compose down
 ```
 
-## 🔄 CI/CD Integration
+## [UPDATE] CI/CD Integration
 
 ### **GitHub Actions**
 ```yaml

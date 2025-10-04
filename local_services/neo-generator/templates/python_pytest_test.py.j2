@@ -1,0 +1,59 @@
+"""
+{{ group_name }} Tests - {{ framework }}
+Generated: {{ timestamp }}
+"""
+
+import pytest
+import requests
+from typing import Dict, Any
+
+class Test{{ group_name.replace(' ', '') }}:
+    """Test class for {{ group_name }} functionality"""
+    
+    @pytest.fixture(autouse=True)
+    def setup(self):
+        """Setup test environment"""
+        self.base_url = "{{ project_url }}"
+        self.session = requests.Session()
+        self.session.headers.update({
+            'User-Agent': 'NEO-Test-Framework/1.0'
+        })
+    
+    {% for scenario in scenarios %}
+    def test_{{ scenario.name.lower().replace(' ', '_').replace('-', '_') }}(self):
+        """{{ scenario.description }}"""
+        # Test: {{ scenario.name }}
+        # Description: {{ scenario.description }}
+        
+        {% if scenario.steps %}
+        # Test steps:
+        {% for step in scenario.steps %}
+        # {{ loop.index }}. {{ step }}
+        {% endfor %}
+        {% endif %}
+        
+        {% if scenario.expected_result %}
+        # Expected result: {{ scenario.expected_result }}
+        {% endif %}
+        
+        # TODO: Implement test logic
+        # This is a generated test template
+        # Replace with actual test implementation
+        
+        # Example implementation:
+        # response = self.session.get(f"{self.base_url}/")
+        # assert response.status_code == 200
+        
+        # Placeholder assertion
+        assert True, "Test not implemented yet"
+    
+    {% endfor %}
+    
+    def test_general_functionality(self):
+        """Test general {{ group_name.lower() }} functionality"""
+        # Basic connectivity test
+        try:
+            response = self.session.get(self.base_url, timeout=10)
+            assert response.status_code in [200, 301, 302], f"Unexpected status code: {response.status_code}"
+        except requests.RequestException as e:
+            pytest.fail(f"Failed to connect to {self.base_url}: {e}")

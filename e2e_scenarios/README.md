@@ -2,16 +2,16 @@
 
 Advanced business scenario testing and validation system for complex enterprise workflows.
 
-## 🚀 Features
+## [START] Features
 
-### **📋 Business Scenario Types**
+### **[INFO] Business Scenario Types**
 - **User Registration & Login Flow** - Complete user onboarding process
 - **E-commerce Purchase Flow** - End-to-end shopping experience
 - **Data Analysis Flow** - Complex data processing and analysis
 - **Error Recovery Flow** - System resilience and recovery testing
 - **Performance Under Load Flow** - Load testing and performance validation
 
-### **🛠️ Advanced Capabilities**
+### **[TOOL] Advanced Capabilities**
 - **Step Dependencies** - Define complex step relationships
 - **Data Extraction** - Extract and share data between steps
 - **Parallel Execution** - Run independent steps concurrently
@@ -22,7 +22,7 @@ Advanced business scenario testing and validation system for complex enterprise 
 - **Error Recovery** - Graceful handling of failures
 - **Comprehensive Reporting** - Detailed analysis and recommendations
 
-### **🔧 CLI Interface**
+### **[FIX] CLI Interface**
 - **List Scenarios** - View all available scenarios
 - **Run Scenarios** - Execute individual scenarios or suites
 - **Monitor Execution** - Real-time scenario monitoring
@@ -40,7 +40,7 @@ e2e_scenarios/
 └── README.md               # This documentation
 ```
 
-## 🚀 Quick Start
+## [START] Quick Start
 
 ### **1. List Available Scenarios**
 ```bash
@@ -67,7 +67,7 @@ python scenario_cli.py report --save
 python scenario_cli.py monitor --duration 60 --interval 5
 ```
 
-## 📊 Scenario Types
+## [STATS] Scenario Types
 
 ### **User Registration & Login Flow**
 - **Purpose**: Test complete user onboarding process
@@ -104,7 +104,7 @@ python scenario_cli.py monitor --duration 60 --interval 5
 - **Services**: neo-core, neo-generator, neo-runner, neo-parser
 - **Business Value**: High (scalability)
 
-## 🔧 CLI Commands
+## [FIX] CLI Commands
 
 ### **List Scenarios**
 ```bash
@@ -180,7 +180,7 @@ The system calculates a **Business Value Score** (0-100) based on:
 - **50-69**: Fair business value (needs improvement)
 - **0-49**: Poor business value (requires attention)
 
-## 🔄 Step Dependencies
+## [UPDATE] Step Dependencies
 
 Scenarios support complex step dependencies:
 
@@ -193,7 +193,7 @@ ScenarioStep(
 )
 ```
 
-## 📊 Data Extraction
+## [STATS] Data Extraction
 
 Steps can extract and share data:
 
@@ -208,7 +208,7 @@ ScenarioStep(
 )
 ```
 
-## 🚀 Parallel Execution
+## [START] Parallel Execution
 
 Enable parallel execution for independent steps:
 
@@ -220,7 +220,7 @@ BusinessScenario(
 )
 ```
 
-## 📋 Validation Rules
+## [INFO] Validation Rules
 
 Define custom validation for each step:
 
@@ -235,7 +235,7 @@ ScenarioStep(
 )
 ```
 
-## 🔧 Configuration
+## [FIX] Configuration
 
 ### **Service URLs**
 ```python
@@ -262,7 +262,7 @@ ScenarioStep(
 )
 ```
 
-## 📊 Performance Metrics
+## [STATS] Performance Metrics
 
 The system tracks various performance metrics:
 
@@ -272,7 +272,7 @@ The system tracks various performance metrics:
 - **Success Rate**: Percentage of successful steps
 - **Error Rate**: Percentage of failed steps
 
-## 🎯 Best Practices
+## [TARGET] Best Practices
 
 ### **1. Scenario Design**
 - Keep scenarios focused on specific business workflows
@@ -300,7 +300,7 @@ The system tracks various performance metrics:
 - Use business value scores to prioritize improvements
 - Monitor scenario execution patterns
 
-## 🚀 Demo
+## [START] Demo
 
 Run the demonstration script:
 
@@ -316,7 +316,7 @@ This will showcase:
 - Advanced features
 - Validation and comparison
 
-## 🔧 Troubleshooting
+## [FIX] Troubleshooting
 
 ### **Common Issues**
 

@@ -2,7 +2,7 @@
 
 Comprehensive technical documentation for developers and system administrators.
 
-## 📋 Table of Contents
+## [INFO] Table of Contents
 
 1. [Architecture Overview](#architecture-overview)
 2. [Service Architecture](#service-architecture)
@@ -17,7 +17,7 @@ Comprehensive technical documentation for developers and system administrators.
 11. [Development Guidelines](#development-guidelines)
 12. [Testing Strategy](#testing-strategy)
 
-## 🏗️ Architecture Overview
+## [BUILD] Architecture Overview
 
 ### **System Architecture**
 
@@ -60,7 +60,7 @@ Comprehensive technical documentation for developers and system administrators.
 | **Orchestration** | Kubernetes | 1.28+ | Container orchestration |
 | **Monitoring** | Custom | - | Observability |
 
-## 🏗️ Service Architecture
+## [BUILD] Service Architecture
 
 ### **NEO-Core Service**
 
@@ -255,7 +255,7 @@ Comprehensive technical documentation for developers and system administrators.
 - **Azure DevOps**: Azure Pipelines YAML
 - **Docker**: Container orchestration
 
-## 🔄 Data Flow
+## [UPDATE] Data Flow
 
 ### **Complete Test Flow**
 
@@ -379,7 +379,7 @@ X-RateLimit-Remaining: 999
 X-RateLimit-Reset: 1640995200
 ```
 
-## 🗄️ Database Schema
+## [DATA] Database Schema
 
 ### **Core Tables**
 
@@ -495,7 +495,7 @@ CREATE TABLE monitoring_metrics (
 );
 ```
 
-## ⚙️ Configuration Management
+## [CONFIG] Configuration Management
 
 ### **Configuration Hierarchy**
 
@@ -754,7 +754,7 @@ class DatabaseManager:
             return result
 ```
 
-## 🚀 Deployment Architecture
+## [START] Deployment Architecture
 
 ### **Container Architecture**
 
@@ -885,7 +885,7 @@ spec:
 - Connection pooling
 - Query optimization
 
-## 📊 Monitoring and Observability
+## [STATS] Monitoring and Observability
 
 ### **Monitoring Stack**
 

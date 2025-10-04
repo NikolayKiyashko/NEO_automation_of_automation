@@ -112,7 +112,7 @@ class PerformanceProfiler:
         )
         self.monitoring_thread.start()
         
-        print(f"🔍 Started continuous monitoring with {interval}s interval")
+        print(f"[CHECK] Started continuous monitoring with {interval}s interval")
     
     def stop_monitoring(self):
         """Stop continuous monitoring"""
@@ -138,7 +138,7 @@ class PerformanceProfiler:
                 time.sleep(interval)
                 
             except Exception as e:
-                print(f"⚠️ Monitoring error: {e}")
+                print(f"[WARN] Monitoring error: {e}")
                 time.sleep(interval)
     
     def _collect_service_metrics(self):
@@ -157,7 +157,7 @@ class PerformanceProfiler:
                         self.metrics_history.append(metrics)
                         
             except Exception as e:
-                print(f"⚠️ Failed to collect metrics for {service_name}: {e}")
+                print(f"[WARN] Failed to collect metrics for {service_name}: {e}")
     
     def _measure_endpoint_performance(
         self, 
@@ -268,7 +268,7 @@ class PerformanceProfiler:
             self.resource_history.append(resource_metrics)
             
         except Exception as e:
-            print(f"⚠️ Failed to collect resource metrics: {e}")
+            print(f"[WARN] Failed to collect resource metrics: {e}")
     
     def _analyze_bottlenecks(self):
         """Analyze performance data for bottlenecks"""
@@ -417,7 +417,7 @@ class PerformanceProfiler:
         # Generate analysis
         analysis = self.generate_performance_analysis()
         
-        print("✅ Comprehensive profiling completed")
+        print("[OK] Comprehensive profiling completed")
         
         return analysis
     
@@ -427,7 +427,7 @@ class PerformanceProfiler:
         if service_name not in self.services:
             raise ValueError(f"Unknown service: {service_name}")
         
-        print(f"🎯 Profiling {service_name}...")
+        print(f"[TARGET] Profiling {service_name}...")
         
         base_url = self.services[service_name]
         results = {
@@ -441,7 +441,7 @@ class PerformanceProfiler:
         endpoints = ["/health", "/", "/docs"]
         
         for endpoint in endpoints:
-            print(f"  📊 Testing endpoint: {endpoint}")
+            print(f"  [STATS] Testing endpoint: {endpoint}")
             
             metrics = self._measure_endpoint_performance(
                 service_name, base_url, endpoint, num_requests=50
@@ -729,7 +729,7 @@ if __name__ == "__main__":
     # Example usage
     profiler = PerformanceProfiler()
     
-    print("🚀 Starting NEO Framework Performance Profiler")
+    print("[START] Starting NEO Framework Performance Profiler")
     
     # Run comprehensive profiling for 5 minutes
     analysis = profiler.run_comprehensive_profiling(duration=300)
@@ -738,7 +738,7 @@ if __name__ == "__main__":
     profiler.save_analysis()
     
     # Display summary
-    print(f"\n📊 Performance Analysis Summary:")
+    print(f"\n[STATS] Performance Analysis Summary:")
     print(f"Performance Score: {analysis['performance_score']:.2%}")
     print(f"Bottlenecks Found: {len(analysis['bottlenecks'])}")
     print(f"Recommendations: {len(analysis['recommendations'])}")
@@ -750,4 +750,4 @@ if __name__ == "__main__":
         for bottleneck in critical_bottlenecks:
             print(f"  - {bottleneck['service']}: {bottleneck['description']}")
     else:
-        print(f"\n✅ No critical bottlenecks found!")
+        print(f"\n[OK] No critical bottlenecks found!")

@@ -2,7 +2,7 @@
 
 Comprehensive guide to using the NEO Framework for automated testing and quality assurance.
 
-## 📋 Table of Contents
+## [INFO] Table of Contents
 
 1. [Introduction](#introduction)
 2. [Quick Start](#quick-start)
@@ -15,7 +15,7 @@ Comprehensive guide to using the NEO Framework for automated testing and quality
 9. [Examples](#examples)
 10. [API Reference](#api-reference)
 
-## 🚀 Introduction
+## [START] Introduction
 
 The NEO Framework is a comprehensive, enterprise-grade automated testing and quality assurance platform designed to streamline the entire testing lifecycle. Built with modern technologies and best practices, it provides everything needed for effective test automation, from simple unit tests to complex end-to-end scenarios.
 
@@ -42,7 +42,7 @@ The NEO Framework is a comprehensive, enterprise-grade automated testing and qua
 └─────────────────┘    └─────────────────┘    └─────────────────┘
 ```
 
-## 🚀 Quick Start
+## [START] Quick Start
 
 ### **Prerequisites**
 - Python 3.11+
@@ -96,7 +96,7 @@ python neo-runner/main.py
 python neo-core/main.py
 ```
 
-## 🏗️ Core Services
+## [BUILD] Core Services
 
 ### **NEO-Core (Port 8000)**
 The central orchestration service that provides AI-powered analysis and coordination.
@@ -259,7 +259,7 @@ pipeline = response.json()
 print(f"Pipeline created: {pipeline['pipeline_id']}")
 ```
 
-## 🔧 Advanced Modules
+## [FIX] Advanced Modules
 
 ### **Chaos Engineering**
 Fault tolerance and resilience testing capabilities.
@@ -356,7 +356,7 @@ python production_deployment/deployment_cli.py deploy neo-production
 python production_deployment/deployment_cli.py scale --service-name neo-core --replicas 3
 ```
 
-## 🔧 CLI Reference
+## [FIX] CLI Reference
 
 ### **Service Management**
 ```bash
@@ -532,7 +532,7 @@ services:
       - ./data:/app/data
 ```
 
-## 🎯 Best Practices
+## [TARGET] Best Practices
 
 ### **1. Test Organization**
 - Use Page Object Model (POM) for maintainable tests
@@ -564,7 +564,7 @@ services:
 - Scan for vulnerabilities regularly
 - Follow security best practices
 
-## 🔧 Troubleshooting
+## [FIX] Troubleshooting
 
 ### **Common Issues**
 

@@ -8,7 +8,7 @@
 
 **NEO Framework** is a comprehensive, enterprise-grade automated testing and quality assurance platform designed to streamline the entire testing lifecycle. Built with modern technologies and best practices, it provides everything needed for effective test automation, from simple unit tests to complex end-to-end scenarios.
 
-## 🚀 Quick Start
+## [START] Quick Start
 
 ### **Prerequisites**
 - Python 3.11+
@@ -78,7 +78,7 @@ curl -X POST "http://localhost:8003/run-tests" \
   -d '{"test_suite": "e2e_tests", "browsers": ["chrome", "firefox"]}'
 ```
 
-## 🔄 Complete Workflow
+## [UPDATE] Complete Workflow
 
 ### **Interactive User Journey**
 
@@ -128,14 +128,14 @@ graph TD
 
 ### **Two Main Scenarios**
 
-#### **🆕 Scenario 1: Create New Framework**
+#### **[NEW] Scenario 1: Create New Framework**
 1. **Data Collection**: User provides URL + optional documentation
 2. **Website Analysis**: NEO-Parser crawls and analyzes the website
 3. **AI Analysis**: NEO-Core generates comprehensive test strategy
 4. **Framework Generation**: NEO-Generator creates enterprise-grade framework
 5. **Test Execution**: NEO-Runner executes tests with full reporting
 
-#### **🔧 Scenario 2: Improve Existing Framework**
+#### **[FIX] Scenario 2: Improve Existing Framework**
 1. **Project Analysis**: NEO-Core analyzes existing test project
 2. **Data Extraction**: Extract test cases, user stories, naming conventions
 3. **Website Analysis**: NEO-Parser crawls the target website
@@ -143,7 +143,7 @@ graph TD
 5. **Framework Enhancement**: Extend existing framework with new capabilities
 6. **Test Execution**: Run enhanced tests with comprehensive reporting
 
-## 🏗️ Architecture
+## [BUILD] Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -162,7 +162,7 @@ graph TD
 └─────────────────────────────────────────────────────────────────┘
 ```
 
-## 📋 Input Data Requirements
+## [INFO] Input Data Requirements
 
 ### **Required Fields**
 - **URL** (string): Target website URL for analysis and testing
@@ -199,7 +199,7 @@ graph TD
   - Example: `/home/user/existing_test_project`
   - Validation: Directory must exist and contain test files
 
-## 🔧 Core Services
+## [FIX] Core Services
 
 ### **NEO-Core (Port 8000)**
 Central orchestration service providing AI-powered analysis and coordination.
@@ -283,7 +283,7 @@ CI/CD pipeline integration and management service.
 - Azure DevOps integration
 - Docker container management
 
-## 🔧 Advanced Modules
+## [FIX] Advanced Modules
 
 ### **Chaos Engineering**
 Fault tolerance and resilience testing capabilities.
@@ -348,7 +348,7 @@ python production_deployment/deployment_cli.py scale --service-name neo-core --r
 - **[Deployment Guide](docs/DEPLOYMENT_GUIDE.md)** - Deployment instructions for all environments
 - **[API Reference](docs/API_REFERENCE.md)** - Complete API documentation
 
-## 🚀 Features
+## [START] Features
 
 ### **Multi-Framework Support**
 - **Python**: Selenium, Pytest, Unittest
@@ -376,7 +376,7 @@ python production_deployment/deployment_cli.py scale --service-name neo-core --r
 - Production deployment
 - Security and compliance
 
-## 🔧 Configuration
+## [FIX] Configuration
 
 ### **Environment Variables**
 
@@ -414,7 +414,7 @@ kubectl apply -f k8s/
 kubectl get pods -n neo-framework
 ```
 
-## 📊 Examples
+## [STATS] Examples
 
 ### **Interactive Workflow Example**
 
@@ -553,7 +553,7 @@ jobs:
         python neo-core/main.py --report --save
 ```
 
-## 🎯 Use Cases
+## [TARGET] Use Cases
 
 ### **Web Application Testing**
 - E2E testing with Selenium/Playwright
@@ -617,7 +617,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - **Discussions**: [GitHub Discussions](https://github.com/your-org/neo-framework/discussions)
 - **Email**: support@neo-framework.com
 
-## 🗺️ Roadmap
+## [MAP] Roadmap
 
 ### **Version 1.1** (Q2 2024)
 - [ ] Mobile testing support

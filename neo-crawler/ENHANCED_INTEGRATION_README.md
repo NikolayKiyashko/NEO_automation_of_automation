@@ -1,50 +1,50 @@
 # NEO Framework - Enhanced Integration
 
-## 🚀 Улучшенная интеграция краулера и парсера
+## [START] Улучшенная integration краулера и парсера
 
-Система автоматического анализа веб-сайтов с максимальным сбором данных для генерации пользовательских сценариев.
+Система автоматического analysisа веб-сайтов с максимальным сбором данных для генерации пользовательских сценариев.
 
-## 📋 Возможности
+## [INFO] Возможности
 
-### ✅ Автоматический сбор данных
+### [OK] Автоматический сбор данных
 - **Краулинг**: Находит и обходит все страницы сайта
-- **Парсинг**: Детально анализирует каждую страницу
-- **Интеграция**: Объединяет данные от обоих сервисов
+- **Parsing**: Детально analysisирует каждую страницу
+- **Integration**: Объединяет данные от обоих serviceов
 
-### ✅ Глубокий анализ
-- **3 уровня анализа**: basic, standard, deep
+### [OK] Глубокий analysis
+- **3 уровня analysisа**: basic, standard, deep
 - **Извлечение форм**: Все формы и их поля
 - **Извлечение элементов**: Интерактивные элементы
 - **Извлечение ссылок**: Навигационная структура
 - **Метаданные**: Заголовки, описания, ключевые слова
 
-### ✅ Генерация сценариев
+### [OK] Generation сценариев
 - **Навигация**: Исследование структуры сайта
 - **Работа с формами**: Заполнение и отправка
 - **Поиск и фильтрация**: Использование поисковых функций
-- **Адаптивность**: Тестирование на разных устройствах
+- **Адаптивность**: Testing на разных устройствах
 
-## 🛠️ Использование
+## [TOOL] Использование
 
-### Быстрый анализ
+### Быстрый analysis
 ```bash
 python quick_integration.py https://example.com
 ```
 
-### Детальный анализ
+### Детальный analysis
 ```bash
 python run_enhanced_integration.py https://example.com 10 standard
 ```
 
 ### Параметры
-- `URL` - адрес сайта для анализа
+- `URL` - адрес сайта для analysisа
 - `max_pages` - максимальное количество страниц (по умолчанию: 10)
-- `depth` - глубина анализа: basic, standard, deep (по умолчанию: standard)
+- `depth` - глубина analysisа: basic, standard, deep (по умолчанию: standard)
 
-## 📊 Результаты
+## [STATS] Результаты
 
 ### JSON файлы
-- `enhanced_analysis_[site].json` - полные результаты анализа
+- `enhanced_analysis_[site].json` - полные результаты analysisа
 - Детальная информация о каждой странице
 - Сгенерированные пользовательские сценарии
 - Статистика и метрики
@@ -55,19 +55,19 @@ python run_enhanced_integration.py https://example.com 10 standard
 - Список пользовательских сценариев
 - Точки взаимодействия пользователя
 
-## 🔧 Архитектура
+## [FIX] Архитектура
 
 ### Компоненты
 1. **EnhancedCrawlerIntegrationManager** - основной менеджер интеграции
 2. **NEOWebCrawler** - краулер для обхода страниц
-3. **NEO-Parser** - парсер для анализа контента
+3. **NEO-Parser** - парсер для analysisа контента
 4. **DataExtractor** - извлечение структурированных данных
 
 ### Процесс работы
 1. **Краулинг** - обход сайта и сбор страниц
-2. **Парсинг** - детальный анализ каждой страницы
-3. **Анализ** - агрегация и анализ собранных данных
-4. **Генерация** - создание пользовательских сценариев
+2. **Parsing** - детальный analysis каждой страницы
+3. **Analysis** - агрегация и analysis собранных данных
+4. **Generation** - createdие пользовательских сценариев
 
 ## 📈 Метрики
 
@@ -77,7 +77,7 @@ python run_enhanced_integration.py https://example.com 10 standard
 - Количество интерактивных элементов
 - Количество ссылок
 - Время выполнения
-- Успешность парсинга
+- Successсть parsingа
 
 ### Пользовательские сценарии
 - Приоритет (high, medium, low)
@@ -85,26 +85,26 @@ python run_enhanced_integration.py https://example.com 10 standard
 - Ожидаемые элементы
 - Бизнес-ценность
 
-## 🚀 Примеры использования
+## [START] Примеры использования
 
-### Анализ простого сайта
+### Analysis простого сайта
 ```bash
 python quick_integration.py https://example.com
 ```
 
-### Глубокий анализ API
+### Глубокий analysis API
 ```bash
 python run_enhanced_integration.py https://httpbin.org 20 deep
 ```
 
-### Анализ GitHub
+### Analysis GitHub
 ```bash
 python run_enhanced_integration.py https://github.com 15 standard
 ```
 
-## 🔍 Требования
+## [CHECK] Требования
 
-### Сервисы
+### Serviceы
 - NEO-Parser (порт 8001)
 - NEO-Crawler (порт 8005)
 
@@ -119,16 +119,16 @@ python run_enhanced_integration.py https://github.com 15 standard
 ### Уровни логирования
 - `[INTEGRATION]` - общий процесс интеграции
 - `[STEP X]` - этапы выполнения
-- `[PARSE]` - процесс парсинга
-- `[OK]` - успешное выполнение
+- `[PARSE]` - процесс parsingа
+- `[OK]` - successе execution
 - `[WARNING]` - предупреждения
 - `[ERROR]` - ошибки
 
-## 🎯 Результаты
+## [TARGET] Результаты
 
 ### Пример вывода
 ```
-[RESULTS] Результаты анализа:
+[RESULTS] Результаты analysisа:
   Страниц: 5
   Форм: 1
   Элементов: 6347
@@ -142,9 +142,9 @@ python run_enhanced_integration.py https://github.com 15 standard
   3. Адаптивный дизайн
 ```
 
-## 🔧 Настройка
+## [FIX] Setup
 
-### Конфигурация сервисов
+### Configuration serviceов
 ```python
 integration = EnhancedCrawlerIntegrationManager(
     crawler_url="http://localhost:8005",
@@ -152,7 +152,7 @@ integration = EnhancedCrawlerIntegrationManager(
 )
 ```
 
-### Параметры анализа
+### Параметры analysisа
 ```python
 results = await integration.full_website_analysis(
     start_url="https://example.com",
@@ -171,7 +171,7 @@ results = await integration.full_website_analysis(
 ## 🤝 Поддержка
 
 При возникновении проблем:
-1. Проверьте доступность сервисов
+1. Проверьте доступность serviceов
 2. Убедитесь в корректности URL
 3. Проверьте логи на наличие ошибок
 4. Обратитесь к документации

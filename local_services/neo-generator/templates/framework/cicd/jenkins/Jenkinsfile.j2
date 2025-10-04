@@ -1,0 +1,726 @@
+#!/usr/bin/env groovy
+
+/**
+ * Jenkins Pipeline for {{ project_name }} Test Automation
+ * Comprehensive CI/CD pipeline with multi-stage testing and deployment
+ */
+
+pipeline {
+    agent any
+    
+    options {
+        buildDiscarder(logRotator(numToKeepStr: '30', daysToKeepStr: '30'))
+        timeout(time: 2, unit: 'HOURS')
+        retry(3)
+        skipStagesAfterUnstable()
+        parallelsAlwaysFailFast()
+        timestamps()
+        ansiColor('xterm')
+    }
+    
+    parameters {
+        choice(
+            name: 'TEST_SUITE',
+            choices: ['all', 'smoke', 'regression', 'api', 'ui', 'performance'],
+            description: 'Test suite to run'
+        )
+        choice(
+            name: 'ENVIRONMENT',
+            choices: ['dev', 'staging', 'prod'],
+            description: 'Environment to test against'
+        )
+        string(
+            name: 'BROWSERS',
+            defaultValue: 'chrome,firefox',
+            description: 'Browsers to test (comma-separated)'
+        )
+        string(
+            name: 'PARALLEL_WORKERS',
+            defaultValue: '4',
+            description: 'Number of parallel workers'
+        )
+        booleanParam(
+            name: 'SKIP_TESTS',
+            defaultValue: false,
+            description: 'Skip test execution (build only)'
+        )
+        booleanParam(
+            name: 'DEPLOY_TO_STAGING',
+            defaultValue: false,
+            description: 'Deploy to staging after successful tests'
+        )
+    }
+    
+    environment {
+        PYTHON_VERSION = '3.11'
+        DOCKER_BUILDKIT = '1'
+        COMPOSE_DOCKER_CLI_BUILD = '1'
+        SELENIUM_HUB_URL = 'http://selenium-hub:4444/wd/hub'
+        REGISTRY_URL = 'registry.example.com'
+        PROJECT_NAME = '{{ project_name }}'
+        
+        // Credentials
+        DOCKER_REGISTRY = credentials('docker-registry-credentials')
+        SLACK_WEBHOOK = credentials('slack-webhook-url')
+        EMAIL_CREDENTIALS = credentials('email-credentials')
+        SONARQUBE_TOKEN = credentials('sonarqube-token')
+        KUBERNETES_CONFIG = credentials('kubernetes-config')
+    }
+    
+    stages {
+        stage('Checkout & Setup') {
+            steps {
+                script {
+                    // Clean workspace
+                    cleanWs()
+                    
+                    // Checkout code
+                    checkout scm
+                    
+                    // Set build display name
+                    currentBuild.displayName = "#${BUILD_NUMBER} - ${params.TEST_SUITE} - ${params.ENVIRONMENT}"
+                    
+                    // Print build information
+                    echo """
+                    ====================================
+                    Build Information
+                    ====================================
+                    Project: ${PROJECT_NAME}
+                    Build Number: ${BUILD_NUMBER}
+                    Branch: ${env.BRANCH_NAME}
+                    Commit: ${env.GIT_COMMIT}
+                    Test Suite: ${params.TEST_SUITE}
+                    Environment: ${params.ENVIRONMENT}
+                    Browsers: ${params.BROWSERS}
+                    Parallel Workers: ${params.PARALLEL_WORKERS}
+                    ====================================
+                    """
+                }
+            }
+        }
+        
+        stage('Code Quality') {
+            parallel {
+                stage('Linting & Formatting') {
+                    steps {
+                        script {
+                            docker.image("python:${PYTHON_VERSION}-slim").inside {
+                                sh '''
+                                    pip install --upgrade pip
+                                    pip install flake8 black isort bandit safety mypy pylint
+                                    
+                                    echo "Running code formatting check..."
+                                    black --check --diff . || exit 1
+                                    
+                                    echo "Running import sorting check..."
+                                    isort --check-only --diff . || exit 1
+                                    
+                                    echo "Running linting..."
+                                    flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+                                    
+                                    echo "Running type checking..."
+                                    mypy . --ignore-missing-imports || true
+                                    
+                                    echo "Running code quality analysis..."
+                                    pylint **/*.py --exit-zero --output-format=json > pylint-report.json || true
+                                '''
+                            }
+                        }
+                    }
+                    post {
+                        always {
+                            archiveArtifacts artifacts: 'pylint-report.json', allowEmptyArchive: true
+                        }
+                    }
+                }
+                
+                stage('Security Scan') {
+                    steps {
+                        script {
+                            docker.image("python:${PYTHON_VERSION}-slim").inside {
+                                sh '''
+                                    pip install --upgrade pip bandit safety
+                                    
+                                    echo "Running security scan..."
+                                    bandit -r . -f json -o bandit-report.json || true
+                                    
+                                    echo "Checking dependencies for vulnerabilities..."
+                                    safety check --json --output safety-report.json || true
+                                '''
+                            }
+                        }
+                    }
+                    post {
+                        always {
+                            archiveArtifacts artifacts: 'bandit-report.json,safety-report.json', allowEmptyArchive: true
+                        }
+                    }
+                }
+                
+                stage('SonarQube Analysis') {
+                    when {
+                        anyOf {
+                            branch 'main'
+                            branch 'develop'
+                            changeRequest()
+                        }
+                    }
+                    steps {
+                        script {
+                            def scannerHome = tool 'SonarQubeScanner'
+                            withSonarQubeEnv('SonarQube') {
+                                sh """
+                                    ${scannerHome}/bin/sonar-scanner \
+                                        -Dsonar.projectKey=${PROJECT_NAME} \
+                                        -Dsonar.projectName=${PROJECT_NAME} \
+                                        -Dsonar.projectVersion=${BUILD_NUMBER} \
+                                        -Dsonar.sources=. \
+                                        -Dsonar.exclusions=**/tests/**,**/venv/**,**/.venv/** \
+                                        -Dsonar.python.coverage.reportPaths=coverage.xml \
+                                        -Dsonar.python.xunit.reportPath=reports/unit-test-results.xml
+                                """
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        
+        stage('Build') {
+            parallel {
+                stage('Build Docker Images') {
+                    steps {
+                        script {
+                            // Build test runner image
+                            def testRunnerImage = docker.build(
+                                "${REGISTRY_URL}/${PROJECT_NAME}/test-runner:${BUILD_NUMBER}",
+                                "-f docker/Dockerfile.test-runner ."
+                            )
+                            
+                            // Build framework image
+                            def frameworkImage = docker.build(
+                                "${REGISTRY_URL}/${PROJECT_NAME}/framework:${BUILD_NUMBER}",
+                                "-f docker/Dockerfile.framework ."
+                            )
+                            
+                            // Push images to registry
+                            docker.withRegistry("https://${REGISTRY_URL}", 'docker-registry-credentials') {
+                                testRunnerImage.push()
+                                testRunnerImage.push('latest')
+                                frameworkImage.push()
+                                frameworkImage.push('latest')
+                            }
+                            
+                            // Store image references
+                            env.TEST_RUNNER_IMAGE = "${REGISTRY_URL}/${PROJECT_NAME}/test-runner:${BUILD_NUMBER}"
+                            env.FRAMEWORK_IMAGE = "${REGISTRY_URL}/${PROJECT_NAME}/framework:${BUILD_NUMBER}"
+                        }
+                    }
+                }
+                
+                stage('Build Python Package') {
+                    when {
+                        anyOf {
+                            branch 'main'
+                            tag pattern: 'v\\d+\\.\\d+\\.\\d+', comparator: 'REGEXP'
+                        }
+                    }
+                    steps {
+                        script {
+                            docker.image("python:${PYTHON_VERSION}-slim").inside {
+                                sh '''
+                                    pip install --upgrade pip build twine
+                                    python -m build
+                                    twine check dist/*
+                                '''
+                            }
+                        }
+                    }
+                    post {
+                        success {
+                            archiveArtifacts artifacts: 'dist/*', fingerprint: true
+                        }
+                    }
+                }
+            }
+        }
+        
+        stage('Test') {
+            when {
+                not { params.SKIP_TESTS }
+            }
+            parallel {
+                stage('Unit Tests') {
+                    steps {
+                        script {
+                            docker.image("python:${PYTHON_VERSION}-slim").inside {
+                                sh '''
+                                    pip install --upgrade pip
+                                    pip install -r requirements.txt
+                                    pip install pytest pytest-cov pytest-html pytest-xdist
+                                    
+                                    mkdir -p reports
+                                    
+                                    pytest tests/unit/ \
+                                        --cov=. \
+                                        --cov-report=xml \
+                                        --cov-report=html \
+                                        --html=reports/unit-test-report.html \
+                                        --self-contained-html \
+                                        --junitxml=reports/unit-test-results.xml \
+                                        --maxfail=10 \
+                                        -v
+                                '''
+                            }
+                        }
+                    }
+                    post {
+                        always {
+                            publishTestResults testResultsPattern: 'reports/unit-test-results.xml'
+                            publishHTML([
+                                allowMissing: false,
+                                alwaysLinkToLastBuild: true,
+                                keepAll: true,
+                                reportDir: 'reports',
+                                reportFiles: 'unit-test-report.html',
+                                reportName: 'Unit Test Report'
+                            ])
+                            publishCoverage adapters: [
+                                coberturaAdapter('coverage.xml')
+                            ], sourceFileResolver: sourceFiles('STORE_LAST_BUILD')
+                        }
+                    }
+                }
+                
+                stage('Integration Tests') {
+                    steps {
+                        script {
+                            // Start services
+                            sh '''
+                                docker-compose -f docker-compose.test.yml up -d postgres redis
+                                sleep 15
+                            '''
+                            
+                            try {
+                                docker.image("python:${PYTHON_VERSION}-slim").inside("--network ${PROJECT_NAME}_default") {
+                                    sh '''
+                                        pip install --upgrade pip
+                                        pip install -r requirements.txt
+                                        
+                                        export DATABASE_URL="postgresql://testuser:testpass@postgres:5432/testdb"
+                                        export REDIS_URL="redis://redis:6379/0"
+                                        export TEST_ENVIRONMENT="ci"
+                                        
+                                        mkdir -p reports
+                                        
+                                        pytest tests/integration/ \
+                                            --html=reports/integration-test-report.html \
+                                            --self-contained-html \
+                                            --junitxml=reports/integration-test-results.xml \
+                                            --maxfail=10 \
+                                            -v
+                                    '''
+                                }
+                            } finally {
+                                // Cleanup services
+                                sh 'docker-compose -f docker-compose.test.yml down -v'
+                            }
+                        }
+                    }
+                    post {
+                        always {
+                            publishTestResults testResultsPattern: 'reports/integration-test-results.xml'
+                            publishHTML([
+                                allowMissing: false,
+                                alwaysLinkToLastBuild: true,
+                                keepAll: true,
+                                reportDir: 'reports',
+                                reportFiles: 'integration-test-report.html',
+                                reportName: 'Integration Test Report'
+                            ])
+                        }
+                    }
+                }
+                
+                stage('API Tests') {
+                    steps {
+                        script {
+                            docker.image("python:${PYTHON_VERSION}-slim").inside {
+                                sh '''
+                                    pip install --upgrade pip
+                                    pip install -r requirements.txt
+                                    
+                                    mkdir -p reports
+                                    
+                                    pytest tests/api/ \
+                                        --html=reports/api-test-report.html \
+                                        --self-contained-html \
+                                        --junitxml=reports/api-test-results.xml \
+                                        --maxfail=10 \
+                                        -v
+                                '''
+                            }
+                        }
+                    }
+                    post {
+                        always {
+                            publishTestResults testResultsPattern: 'reports/api-test-results.xml'
+                            publishHTML([
+                                allowMissing: false,
+                                alwaysLinkToLastBuild: true,
+                                keepAll: true,
+                                reportDir: 'reports',
+                                reportFiles: 'api-test-report.html',
+                                reportName: 'API Test Report'
+                            ])
+                        }
+                    }
+                }
+            }
+        }
+        
+        stage('E2E Tests') {
+            when {
+                not { params.SKIP_TESTS }
+            }
+            parallel {
+                stage('Chrome Smoke Tests') {
+                    steps {
+                        script {
+                            runE2ETests('chrome', 'smoke')
+                        }
+                    }
+                }
+                
+                stage('Firefox Smoke Tests') {
+                    steps {
+                        script {
+                            runE2ETests('firefox', 'smoke')
+                        }
+                    }
+                }
+                
+                stage('Chrome Regression Tests') {
+                    when {
+                        anyOf {
+                            branch 'main'
+                            params.TEST_SUITE == 'regression'
+                            params.TEST_SUITE == 'all'
+                        }
+                    }
+                    steps {
+                        script {
+                            runE2ETests('chrome', 'regression')
+                        }
+                    }
+                }
+            }
+        }
+        
+        stage('Performance Tests') {
+            when {
+                anyOf {
+                    params.TEST_SUITE == 'performance'
+                    params.TEST_SUITE == 'all'
+                    branch 'main'
+                }
+            }
+            steps {
+                script {
+                    docker.image("python:${PYTHON_VERSION}-slim").inside {
+                        sh '''
+                            pip install --upgrade pip locust
+                            
+                            mkdir -p reports
+                            
+                            locust -f tests/performance/locustfile.py \
+                                --headless \
+                                --users 50 \
+                                --spawn-rate 5 \
+                                --run-time 5m \
+                                --host https://${ENVIRONMENT}.example.com \
+                                --html reports/performance-report.html \
+                                --csv reports/performance
+                        '''
+                    }
+                }
+            }
+            post {
+                always {
+                    publishHTML([
+                        allowMissing: false,
+                        alwaysLinkToLastBuild: true,
+                        keepAll: true,
+                        reportDir: 'reports',
+                        reportFiles: 'performance-report.html',
+                        reportName: 'Performance Test Report'
+                    ])
+                    archiveArtifacts artifacts: 'reports/performance*', allowEmptyArchive: true
+                }
+            }
+        }
+        
+        stage('Security Tests') {
+            when {
+                anyOf {
+                    branch 'main'
+                    changeRequest()
+                }
+            }
+            parallel {
+                stage('Container Security Scan') {
+                    steps {
+                        script {
+                            sh """
+                                docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+                                    -v \$(pwd):/tmp/.cache/ aquasec/trivy:latest \
+                                    image --format json --output /tmp/.cache/trivy-report.json \
+                                    ${env.TEST_RUNNER_IMAGE}
+                            """
+                        }
+                    }
+                    post {
+                        always {
+                            archiveArtifacts artifacts: 'trivy-report.json', allowEmptyArchive: true
+                        }
+                    }
+                }
+                
+                stage('OWASP ZAP Scan') {
+                    steps {
+                        script {
+                            sh """
+                                docker run --rm -v \$(pwd):/zap/wrk/:rw \
+                                    owasp/zap2docker-stable zap-baseline.py \
+                                    -t https://${params.ENVIRONMENT}.example.com \
+                                    -J zap-report.json \
+                                    -r zap-report.html || true
+                            """
+                        }
+                    }
+                    post {
+                        always {
+                            publishHTML([
+                                allowMissing: true,
+                                alwaysLinkToLastBuild: true,
+                                keepAll: true,
+                                reportDir: '.',
+                                reportFiles: 'zap-report.html',
+                                reportName: 'OWASP ZAP Security Report'
+                            ])
+                            archiveArtifacts artifacts: 'zap-report.*', allowEmptyArchive: true
+                        }
+                    }
+                }
+            }
+        }
+        
+        stage('Deploy to Staging') {
+            when {
+                anyOf {
+                    params.DEPLOY_TO_STAGING
+                    branch 'main'
+                }
+            }
+            steps {
+                script {
+                    deployToEnvironment('staging')
+                }
+            }
+        }
+        
+        stage('Deploy to Production') {
+            when {
+                tag pattern: 'v\\d+\\.\\d+\\.\\d+', comparator: 'REGEXP'
+            }
+            steps {
+                script {
+                    input message: 'Deploy to Production?', ok: 'Deploy',
+                          submitterParameter: 'DEPLOYER'
+                    
+                    deployToEnvironment('production')
+                }
+            }
+        }
+        
+        stage('Generate Reports') {
+            steps {
+                script {
+                    docker.image("python:${PYTHON_VERSION}-slim").inside {
+                        sh '''
+                            pip install --upgrade pip
+                            pip install -r requirements.txt
+                            
+                            python scripts/generate_consolidated_report.py \
+                                --output-dir consolidated-reports \
+                                --include-artifacts .
+                        '''
+                    }
+                }
+            }
+            post {
+                always {
+                    publishHTML([
+                        allowMissing: false,
+                        alwaysLinkToLastBuild: true,
+                        keepAll: true,
+                        reportDir: 'consolidated-reports',
+                        reportFiles: 'index.html',
+                        reportName: 'Consolidated Test Report'
+                    ])
+                    archiveArtifacts artifacts: 'consolidated-reports/**', fingerprint: true
+                }
+            }
+        }
+    }
+    
+    post {
+        always {
+            // Clean up Docker containers and images
+            sh '''
+                docker system prune -f
+                docker volume prune -f
+            '''
+            
+            // Archive logs
+            archiveArtifacts artifacts: 'logs/**', allowEmptyArchive: true
+        }
+        
+        success {
+            script {
+                sendNotification('success')
+            }
+        }
+        
+        failure {
+            script {
+                sendNotification('failure')
+            }
+        }
+        
+        unstable {
+            script {
+                sendNotification('unstable')
+            }
+        }
+        
+        cleanup {
+            cleanWs()
+        }
+    }
+}
+
+// Helper function to run E2E tests
+def runE2ETests(browser, testType) {
+    try {
+        // Start Selenium Grid
+        sh 'docker-compose -f docker-compose.ci.yml up -d'
+        sh 'sleep 30'
+        sh 'timeout 300 bash -c "until curl -f http://localhost:4444/wd/hub/status; do sleep 5; done"'
+        
+        // Run tests
+        sh """
+            docker-compose -f docker-compose.ci.yml exec -T test-runner \
+                pytest tests/e2e/ \
+                    -m ${testType} \
+                    --browser=${browser} \
+                    --selenium-hub=http://selenium-hub:4444/wd/hub \
+                    --alluredir=/app/allure-results \
+                    --html=/app/reports/e2e-${browser}-${testType}-report.html \
+                    --self-contained-html \
+                    --junitxml=/app/reports/e2e-${browser}-${testType}-results.xml \
+                    --maxfail=10 \
+                    -n auto \
+                    -v
+        """
+        
+        // Copy reports from container
+        sh """
+            docker cp \$(docker-compose -f docker-compose.ci.yml ps -q test-runner):/app/reports/. ./reports/
+            docker cp \$(docker-compose -f docker-compose.ci.yml ps -q test-runner):/app/allure-results/. ./allure-results/
+        """
+        
+    } finally {
+        // Cleanup
+        sh 'docker-compose -f docker-compose.ci.yml down -v'
+    }
+    
+    // Publish results
+    publishTestResults testResultsPattern: "reports/e2e-${browser}-${testType}-results.xml"
+    publishHTML([
+        allowMissing: false,
+        alwaysLinkToLastBuild: true,
+        keepAll: true,
+        reportDir: 'reports',
+        reportFiles: "e2e-${browser}-${testType}-report.html",
+        reportName: "E2E ${browser.capitalize()} ${testType.capitalize()} Report"
+    ])
+}
+
+// Helper function to deploy to environment
+def deployToEnvironment(environment) {
+    withCredentials([kubeconfigFile(credentialsId: 'kubernetes-config', variable: 'KUBECONFIG')]) {
+        sh """
+            kubectl set image deployment/app \
+                app=${env.TEST_RUNNER_IMAGE} \
+                --namespace=${environment}
+            
+            kubectl rollout status deployment/app --namespace=${environment}
+        """
+        
+        // Run smoke tests after deployment
+        sleep 60
+        sh """
+            kubectl run ${environment}-smoke-test \
+                --image=${env.TEST_RUNNER_IMAGE} \
+                --rm -i --restart=Never \
+                --namespace=${environment} \
+                -- pytest tests/e2e/ -m "smoke and critical" \
+                  --base-url=https://${environment}.example.com \
+                  --maxfail=1
+        """
+    }
+}
+
+// Helper function to send notifications
+def sendNotification(status) {
+    def color = status == 'success' ? 'good' : (status == 'unstable' ? 'warning' : 'danger')
+    def emoji = status == 'success' ? '✅' : (status == 'unstable' ? '⚠️' : '❌')
+    
+    // Slack notification
+    slackSend(
+        channel: '#test-automation',
+        color: color,
+        message: """
+            ${emoji} Pipeline ${status.toUpperCase()} for ${PROJECT_NAME}
+            
+            *Branch:* ${env.BRANCH_NAME}
+            *Build:* ${BUILD_NUMBER}
+            *Commit:* ${env.GIT_COMMIT?.take(8)}
+            *Test Suite:* ${params.TEST_SUITE}
+            *Environment:* ${params.ENVIRONMENT}
+            
+            *Pipeline:* ${BUILD_URL}
+        """,
+        teamDomain: 'your-team',
+        token: env.SLACK_WEBHOOK
+    )
+    
+    // Email notification for failures
+    if (status == 'failure') {
+        emailext(
+            subject: "Pipeline Failed: ${PROJECT_NAME} - ${env.BRANCH_NAME}",
+            body: """
+                Pipeline failed for commit ${env.GIT_COMMIT?.take(8)} on branch ${env.BRANCH_NAME}.
+                
+                Build Number: ${BUILD_NUMBER}
+                Test Suite: ${params.TEST_SUITE}
+                Environment: ${params.ENVIRONMENT}
+                
+                Check the pipeline: ${BUILD_URL}
+            """,
+            to: env.EMAIL_CREDENTIALS_USR,
+            from: 'jenkins@example.com'
+        )
+    }
+}

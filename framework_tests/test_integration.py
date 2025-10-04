@@ -31,7 +31,7 @@ class NEOFrameworkTester:
     def wait_for_services(self, timeout: int = 120):
         """Wait for all services to be ready"""
         
-        print("🔄 Waiting for NEO services to be ready...")
+        print("[UPDATE] Waiting for NEO services to be ready...")
         start_time = time.time()
         
         while time.time() - start_time < timeout:
@@ -48,7 +48,7 @@ class NEOFrameworkTester:
                     break
             
             if all_ready:
-                print("✅ All services are ready!")
+                print("[OK] All services are ready!")
                 return True
             
             print(f"⏳ Services not ready yet... ({int(time.time() - start_time)}s)")
@@ -75,14 +75,14 @@ class NEOFrameworkTester:
                     "details": response.json() if response.headers.get('content-type') == 'application/json' else response.text
                 }
                 
-                print(f"  ✅ {service}: {response.status_code} ({response_time:.2f}s)")
+                print(f"  [OK] {service}: {response.status_code} ({response_time:.2f}s)")
                 
             except Exception as e:
                 health_results[service] = {
                     "status": "error",
                     "error": str(e)
                 }
-                print(f"  ❌ {service}: {str(e)}")
+                print(f"  [FAIL] {service}: {str(e)}")
         
         return health_results
     
@@ -155,7 +155,7 @@ class NEOFrameworkTester:
     def test_ai_prompt_system(self) -> Dict[str, Any]:
         """Test AI prompt system integration"""
         
-        print("🧠 Testing AI prompt system...")
+        print("[AI] Testing AI prompt system...")
         ai_results = {}
         
         # Test parser AI endpoints
@@ -257,7 +257,7 @@ class NEOFrameworkTester:
     def test_docker_integration(self) -> Dict[str, Any]:
         """Test Docker integration and container health"""
         
-        print("🐳 Testing Docker integration...")
+        print("[DOCKER] Testing Docker integration...")
         docker_results = {}
         
         try:
@@ -353,7 +353,7 @@ class NEOFrameworkTester:
             test_results["error"] = str(e)
             test_results["overall_score"] = 0.0
             test_results["grade"] = "FAILED"
-            print(f"❌ Test suite failed: {str(e)}")
+            print(f"[FAIL] Test suite failed: {str(e)}")
         
         return test_results
 
@@ -419,4 +419,4 @@ if __name__ == "__main__":
         json.dump(results, f, indent=2)
     
     print(f"\n📄 Test results saved to framework_test_results.json")
-    print(f"🎯 Final Score: {results.get('overall_score', 0):.2%} - {results.get('grade', 'UNKNOWN')}")
+    print(f"[TARGET] Final Score: {results.get('overall_score', 0):.2%} - {results.get('grade', 'UNKNOWN')}")

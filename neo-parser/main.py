@@ -154,7 +154,7 @@ async def parse_web(request: ParseRequest):
 @app.post("/parse-stealth")
 async def parse_stealth(request: ParseRequest):
     """
-    Стелс-парсинг с максимальной защитой от детектирования
+    Стелс-parsing с максимальной защитой от детектирования
     Автоматически использует несколько методов обхода защит
     """
     try:

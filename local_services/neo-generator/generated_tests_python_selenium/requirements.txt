@@ -1,0 +1,67 @@
+# Core testing framework
+pytest==7.4.3
+pytest-html==4.1.1
+pytest-xdist==3.3.1
+pytest-allure-adaptor==1.7.5
+allure-pytest==2.13.2
+
+# Selenium WebDriver
+selenium==4.15.2
+webdriver-manager==4.0.1
+
+# Browser automation
+undetected-chromedriver==3.5.4
+selenium-stealth==1.0.6
+
+# HTTP requests and API testing
+requests==2.31.0
+httpx==0.25.2
+aiohttp==3.9.1
+
+# Data handling
+beautifulsoup4==4.12.2
+lxml==4.9.3
+html5lib==1.1
+
+# Test data generation
+faker==20.1.0
+factory-boy==3.3.0
+
+# Configuration and environment
+python-dotenv==1.0.0
+pydantic==2.5.0
+pyyaml==6.0.1
+
+# Database testing
+sqlalchemy==2.0.23
+psycopg2-binary==2.9.9
+pymongo==4.6.0
+
+# Performance testing
+locust==2.17.0
+k6==0.0.1
+
+# Security testing
+bandit==1.7.5
+safety==2.3.5
+
+# Reporting and logging
+allure-python-commons==2.13.2
+rich==13.7.0
+colorama==0.4.6
+
+# Utilities
+click==8.1.7
+tqdm==4.66.1
+schedule==1.2.0
+
+# Development tools
+black==23.11.0
+flake8==6.1.0
+pylint==3.0.3
+isort==5.12.0
+mypy==1.7.1
+
+# CI/CD
+pytest-cov==4.1.0
+coverage==7.3.2

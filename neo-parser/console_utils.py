@@ -27,7 +27,7 @@ def safe_print(*args, **kwargs):
 
 def setup_console_encoding():
     """
-    Настройка кодировки консоли для Windows
+    Setup кодировки консоли для Windows
     """
     if sys.platform.startswith("win"):
         try:

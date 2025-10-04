@@ -2,7 +2,7 @@
 
 A comprehensive, enterprise-grade test automation framework built with JavaScript and Playwright, incorporating industry best practices and advanced testing capabilities.
 
-## 🚀 Features
+## [START] Features
 
 - **Page Object Model (POM)** - Clean, maintainable test structure
 - **Component Object Pattern (COP)** - Reusable UI components
@@ -48,7 +48,7 @@ enterprise_framework_javascript/
 └── package.json                  # Dependencies
 ```
 
-## 🛠️ Installation
+## [TOOL] Installation
 
 ### Prerequisites
 
@@ -80,7 +80,7 @@ enterprise_framework_javascript/
    # Edit .env with your configuration
    ```
 
-## 🚀 Quick Start
+## [START] Quick Start
 
 ### Running Tests
 
@@ -156,7 +156,7 @@ test('should handle multiple credentials', async ({ page }) => {
 });
 ```
 
-## 🔧 Configuration
+## [FIX] Configuration
 
 ### Playwright Configuration
 
@@ -200,7 +200,7 @@ class TestData {
 }
 ```
 
-## 📊 Reporting
+## [STATS] Reporting
 
 ### Allure Reports
 
@@ -217,7 +217,7 @@ npx allure open
 open reports/html/index.html
 ```
 
-## 🐳 Docker Support
+## [DOCKER] Docker Support
 
 ### Docker Compose Services
 
@@ -242,7 +242,7 @@ COPY . .
 CMD ["npx", "playwright", "test"]
 ```
 
-## 🔄 CI/CD Integration
+## [UPDATE] CI/CD Integration
 
 ### GitHub Actions
 
@@ -323,7 +323,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - **Discussions**: [GitHub Discussions](https://github.com/your-repo/discussions)
 - **Documentation**: [Wiki](https://github.com/your-repo/wiki)
 
-## 🗺️ Roadmap
+## [MAP] Roadmap
 
 - [ ] Visual regression testing
 - [ ] Mobile app testing

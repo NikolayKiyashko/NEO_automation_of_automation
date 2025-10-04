@@ -535,3 +535,4 @@ class Config:
         """String representation"""
         return f"Config({len(self.get_all())} settings)"
 
+

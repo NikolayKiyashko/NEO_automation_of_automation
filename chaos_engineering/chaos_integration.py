@@ -85,7 +85,7 @@ class ChaosIntegration:
                 )
                 entry["status"] = "completed"
                 entry["result"] = result.__dict__
-                print(f"   Result: {'✅' if result.success else '❌'}")
+                print(f"   Result: {'[OK]' if result.success else '[FAIL]'}")
             except Exception as e:
                 print(f"   Error: {e}")
                 entry["status"] = "failed"
@@ -94,7 +94,7 @@ class ChaosIntegration:
     def run_health_check_chaos(self, health_threshold: float = 0.8):
         """Run chaos experiments based on system health"""
         if not self.orchestrator:
-            print("⚠️ No orchestrator available for health-based chaos")
+            print("[WARN] No orchestrator available for health-based chaos")
             return
         
         # Get current system health
@@ -102,7 +102,7 @@ class ChaosIntegration:
         health_score = health.performance_score / 100
         
         if health_score < health_threshold:
-            print(f"⚠️ System health below threshold ({health_score:.1%} < {health_threshold:.1%})")
+            print(f"[WARN] System health below threshold ({health_score:.1%} < {health_threshold:.1%})")
             print("🔥 Running recovery-focused chaos experiments...")
             
             # Run gentle experiments to test recovery
@@ -115,11 +115,11 @@ class ChaosIntegration:
                 try:
                     print(f"   Running: {exp_id}")
                     result = self.chaos_manager.run_experiment(exp_id, dry_run=True)
-                    print(f"   Result: {'✅' if result.success else '❌'}")
+                    print(f"   Result: {'[OK]' if result.success else '[FAIL]'}")
                 except Exception as e:
                     print(f"   Error: {e}")
         else:
-            print(f"✅ System health good ({health_score:.1%}) - no chaos needed")
+            print(f"[OK] System health good ({health_score:.1%}) - no chaos needed")
     
     def run_load_based_chaos(self, load_threshold: float = 0.7):
         """Run chaos experiments based on system load"""
@@ -142,15 +142,15 @@ class ChaosIntegration:
                 try:
                     print(f"   Running: {exp_id}")
                     result = self.chaos_manager.run_experiment(exp_id, dry_run=True)
-                    print(f"   Result: {'✅' if result.success else '❌'}")
+                    print(f"   Result: {'[OK]' if result.success else '[FAIL]'}")
                 except Exception as e:
                     print(f"   Error: {e}")
         else:
-            print(f"✅ System load normal (CPU: {cpu_percent:.1f}%, Memory: {memory_percent:.1f}%)")
+            print(f"[OK] System load normal (CPU: {cpu_percent:.1f}%, Memory: {memory_percent:.1f}%)")
     
     def run_continuous_chaos(self, interval_minutes: int = 30):
         """Run continuous chaos experiments"""
-        print(f"🔄 Starting continuous chaos mode (interval: {interval_minutes} minutes)")
+        print(f"[UPDATE] Starting continuous chaos mode (interval: {interval_minutes} minutes)")
         
         while True:
             try:
@@ -163,7 +163,7 @@ class ChaosIntegration:
                     
                     print(f"\n🎲 Running random experiment: {exp['name']}")
                     result = self.chaos_manager.run_experiment(exp_id, dry_run=True)
-                    print(f"   Result: {'✅' if result.success else '❌'}")
+                    print(f"   Result: {'[OK]' if result.success else '[FAIL]'}")
                 
                 # Wait for next interval
                 time.sleep(interval_minutes * 60)
@@ -172,7 +172,7 @@ class ChaosIntegration:
                 print("\n⏹️ Continuous chaos stopped by user")
                 break
             except Exception as e:
-                print(f"❌ Error in continuous chaos: {e}")
+                print(f"[FAIL] Error in continuous chaos: {e}")
                 time.sleep(60)  # Wait before retrying
     
     def generate_chaos_dashboard_data(self) -> Dict[str, Any]:
@@ -292,7 +292,7 @@ class ChaosIntegration:
             print(f"📥 Chaos data imported from: {filename}")
             
         except Exception as e:
-            print(f"❌ Error importing chaos data: {e}")
+            print(f"[FAIL] Error importing chaos data: {e}")
 
 
 def main():
@@ -313,13 +313,13 @@ def main():
             "service_restart_neo_core", 
             dry_run=True
         )
-        print(f"   Result: {'✅' if result.success else '❌'}")
+        print(f"   Result: {'[OK]' if result.success else '[FAIL]'}")
         print(f"   Duration: {result.duration:.1f}s")
     except Exception as e:
         print(f"   Error: {e}")
     
     # Generate dashboard data
-    print("\n📊 Generating chaos dashboard data...")
+    print("\n[STATS] Generating chaos dashboard data...")
     dashboard_data = chaos_integration.generate_chaos_dashboard_data()
     print(f"   Auto-chaos enabled: {dashboard_data['auto_chaos_enabled']}")
     print(f"   Scheduled experiments: {dashboard_data['scheduled_experiments']}")

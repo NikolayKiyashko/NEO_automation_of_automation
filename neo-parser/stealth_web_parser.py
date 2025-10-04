@@ -23,7 +23,7 @@ from urllib.parse import urljoin, urlparse
 import logging
 from base_parser import WebParserBase
 
-# Настройка логирования
+# Setup логирования
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
@@ -88,10 +88,10 @@ class StealthWebParser(WebParserBase):
             )
 
         except Exception as e:
-            logger.error(f"Ошибка инициализации парсеров: {e}")
+            logger.error(f"Error инициализации парсеров: {e}")
 
     def _create_stealth_driver(self) -> uc.Chrome:
-        """Создание максимально стелс Chrome драйвера"""
+        """Createdие максимально стелс Chrome драйвера"""
         try:
             # Настройки Chrome для максимальной скрытности
             options = uc.ChromeOptions()
@@ -128,7 +128,7 @@ class StealthWebParser(WebParserBase):
             user_agent = random.choice(self.user_agents)
             options.add_argument(f"--user-agent={user_agent}")
 
-            # Создание драйвера
+            # Createdие драйвера
             driver = uc.Chrome(options=options, version_main=None)
 
             # Применение selenium-stealth
@@ -156,7 +156,7 @@ class StealthWebParser(WebParserBase):
             return driver
 
         except Exception as e:
-            logger.error(f"Ошибка создания драйвера: {e}")
+            logger.error(f"Error createdия драйвера: {e}")
             return None
 
     def _human_delay(self, min_delay: float = None, max_delay: float = None):
@@ -194,7 +194,7 @@ class StealthWebParser(WebParserBase):
             driver.execute_script("window.scrollTo(0, 0);")
 
         except Exception as e:
-            logger.error(f"Ошибка прокрутки: {e}")
+            logger.error(f"Error прокрутки: {e}")
 
     def _random_mouse_movement(self, driver):
         """Случайные движения мыши"""
@@ -211,7 +211,7 @@ class StealthWebParser(WebParserBase):
             actions.perform()
 
         except Exception as e:
-            logger.error(f"Ошибка движения мыши: {e}")
+            logger.error(f"Error движения мыши: {e}")
 
     def _bypass_cloudflare(self, url: str) -> Optional[str]:
         """Обход Cloudflare защиты"""
@@ -220,14 +220,14 @@ class StealthWebParser(WebParserBase):
             response = self.scraper.get(url, timeout=30)
 
             if response.status_code == 200:
-                logger.info("Cloudflare успешно обойден!")
+                logger.info("Cloudflare success обойден!")
                 return response.text
             else:
                 logger.warning(f"Cloudflare не обойден, статус: {response.status_code}")
                 return None
 
         except Exception as e:
-            logger.error(f"Ошибка обхода Cloudflare: {e}")
+            logger.error(f"Error обхода Cloudflare: {e}")
             return None
 
     def _parse_html_content(self, html_content: str, url: str, parse_level: str = "medium") -> Dict[str, Any]:
@@ -255,7 +255,7 @@ class StealthWebParser(WebParserBase):
             return data
             
         except Exception as e:
-            logger.error(f"Ошибка парсинга HTML: {e}")
+            logger.error(f"Error parsingа HTML: {e}")
             return {"error": str(e)}
 
     def _get_meta_content(self, soup: BeautifulSoup, name: str) -> str:
@@ -365,10 +365,10 @@ class StealthWebParser(WebParserBase):
         return level
 
     def _generate_test_scenarios(self, soup: BeautifulSoup, url: str) -> List[Dict[str, Any]]:
-        """Генерация тестовых сценариев на основе извлеченных данных"""
+        """Generation тестовых сценариев на основе извлеченных данных"""
         scenarios = []
         
-        # Сценарий 1: Проверка загрузки страницы
+        # Сценарий 1: Check загрузки страницы
         scenarios.append({
             "name": "Page Load Test",
             "description": f"Verify that {url} loads correctly",
@@ -380,7 +380,7 @@ class StealthWebParser(WebParserBase):
             "expected_elements": ["title"]
         })
         
-        # Сценарий 2: Тестирование форм
+        # Сценарий 2: Testing форм
         forms = soup.find_all('form')
         for i, form in enumerate(forms):
             if form.find('input', {'type': 'submit'}) or form.find('button'):
@@ -399,7 +399,7 @@ class StealthWebParser(WebParserBase):
                     }
                 })
         
-        # Сценарий 3: Тестирование навигации
+        # Сценарий 3: Testing навигации
         nav_links = soup.find_all('a', href=True)
         if nav_links:
             scenarios.append({
@@ -418,7 +418,7 @@ class StealthWebParser(WebParserBase):
     def parse_with_multiple_methods(
         self, url: str, parse_level: str = "medium"
     ) -> Dict[str, Any]:
-        """Парсинг с использованием нескольких методов"""
+        """Parsing с использованием нескольких методов"""
         results = {
             "url": url,
             "methods_tried": [],
@@ -432,7 +432,7 @@ class StealthWebParser(WebParserBase):
 
         # Метод 1: CloudScraper (быстрый, обходит Cloudflare)
         try:
-            logger.info("Попытка парсинга через CloudScraper...")
+            logger.info("Попытка parsingа через CloudScraper...")
             html_content = self._bypass_cloudflare(url)
 
             if html_content:
@@ -448,7 +448,7 @@ class StealthWebParser(WebParserBase):
 
         # Метод 2: Requests-HTML (средний, поддерживает JS)
         try:
-            logger.info("Попытка парсинга через Requests-HTML...")
+            logger.info("Попытка parsingа через Requests-HTML...")
             r = self.session.get(url, timeout=30)
             r.html.render(timeout=20)  # Рендерим JS
 
@@ -462,21 +462,21 @@ class StealthWebParser(WebParserBase):
 
         # Метод 3: Undetected Chrome (самый мощный, но медленный)
         try:
-            logger.info("Попытка парсинга через Undetected Chrome...")
+            logger.info("Попытка parsingа через Undetected Chrome...")
             return self._parse_with_selenium(url, parse_level, results)
 
         except Exception as e:
             logger.error(f"Selenium не сработал: {e}")
 
         # Если все методы не сработали
-        results["error"] = "Все методы парсинга не сработали"
+        results["error"] = "Все методы parsingа не сработали"
         results["status"] = "failed"
         return results
 
     def _parse_with_selenium(
         self, url: str, parse_level: str, results: Dict
     ) -> Dict[str, Any]:
-        """Парсинг с помощью Selenium"""
+        """Parsing с помощью Selenium"""
         driver = None
         try:
             driver = self._create_stealth_driver()
@@ -511,7 +511,7 @@ class StealthWebParser(WebParserBase):
             return results
 
         except Exception as e:
-            logger.error(f"Ошибка Selenium парсинга: {e}")
+            logger.error(f"Error Selenium parsingа: {e}")
             results["error"] = str(e)
             return results
 

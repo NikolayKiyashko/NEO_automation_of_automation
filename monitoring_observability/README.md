@@ -2,9 +2,9 @@
 
 Comprehensive monitoring, logging, and observability system for enterprise applications.
 
-## 🚀 Features
+## [START] Features
 
-### **📊 Metric Collection**
+### **[STATS] Metric Collection**
 - **System Metrics** - CPU, Memory, Disk, Network I/O
 - **Application Metrics** - Response times, Error rates, Service status
 - **Network Metrics** - Latency, Connection failures, Throughput
@@ -32,14 +32,14 @@ Comprehensive monitoring, logging, and observability system for enterprise appli
 - **Custom Dashboards** - User-defined dashboards
 - **Real-time Updates** - Live data visualization
 
-### **📋 Reporting & Analytics**
+### **[INFO] Reporting & Analytics**
 - **Comprehensive Reports** - Detailed monitoring reports
 - **Trend Analysis** - Historical data analysis
 - **Performance Insights** - Performance recommendations
 - **Capacity Planning** - Resource utilization analysis
 - **SLA Monitoring** - Service level agreement tracking
 
-### **🔧 CLI Interface**
+### **[FIX] CLI Interface**
 - **Start/Stop Monitoring** - Control monitoring system
 - **View Metrics** - Browse collected metrics
 - **Manage Alerts** - Alert configuration and management
@@ -57,7 +57,7 @@ monitoring_observability/
 └── README.md                 # This documentation
 ```
 
-## 🚀 Quick Start
+## [START] Quick Start
 
 ### **1. Start Monitoring**
 ```bash
@@ -89,7 +89,7 @@ python monitoring_cli.py dashboard --type system --save
 python monitoring_cli.py report --save
 ```
 
-## 📊 Metric Types
+## [STATS] Metric Types
 
 ### **System Metrics**
 - **cpu_usage_percent** - CPU utilization percentage
@@ -136,7 +136,7 @@ python monitoring_cli.py report --save
 - **LOW** - Low priority issue
 - **INFO** - Informational alert
 
-## 🔧 CLI Commands
+## [FIX] CLI Commands
 
 ### **Start Monitoring**
 ```bash
@@ -251,7 +251,7 @@ python monitoring_cli.py cleanup [--days <number>]
 - **Error Rate** - Percentage of failed requests
 - **Last Check** - Timestamp of last health check
 
-## 📊 Data Management
+## [STATS] Data Management
 
 ### **Database Schema**
 - **metrics** - Store monitoring metrics
@@ -271,7 +271,7 @@ python monitoring_cli.py cleanup [--days <number>]
 - Database optimization
 - Storage management
 
-## 🎯 Best Practices
+## [TARGET] Best Practices
 
 ### **1. Metric Collection**
 - Collect relevant metrics for your use case
@@ -303,7 +303,7 @@ python monitoring_cli.py cleanup [--days <number>]
 - Monitor storage usage
 - Optimize database performance
 
-## 🚀 Demo
+## [START] Demo
 
 Run the demonstration script:
 
@@ -323,7 +323,7 @@ This will showcase:
 - Alert management
 - Data management
 
-## 🔧 Configuration
+## [FIX] Configuration
 
 ### **Service URLs**
 ```python
@@ -355,7 +355,7 @@ alert_rules = {
 - **Network Metrics** - 60 seconds
 - **Database Metrics** - 120 seconds
 
-## 🔧 Troubleshooting
+## [FIX] Troubleshooting
 
 ### **Common Issues**
 

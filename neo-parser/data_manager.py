@@ -1,6 +1,6 @@
 """
 Менеджер данных для NEO Parser
-Управляет путями и хранением результатов парсинга
+Управляет путями и хранением результатов parsingа
 """
 
 import os
@@ -35,7 +35,7 @@ class DataManager:
         self._setup_logging()
 
     def _create_directory_structure(self):
-        """Создание структуры папок для данных"""
+        """Createdие структуры папок для данных"""
         directories = [
             "parsing_results/sessions",
             "parsing_results/reports",
@@ -49,7 +49,7 @@ class DataManager:
             dir_path.mkdir(parents=True, exist_ok=True)
 
     def _setup_logging(self):
-        """Настройка логирования в файл"""
+        """Setup логирования в файл"""
         log_file = (
             self.base_path / "logs" / f"parser_{datetime.now().strftime('%Y%m%d')}.log"
         )
@@ -67,7 +67,7 @@ class DataManager:
 
     def get_session_path(self, date: str = None) -> Path:
         """
-        Получить путь для сессии парсинга
+        Получить путь для сессии parsingа
 
         Args:
             date: Дата в формате YYYY-MM-DD. Если None, используется текущая дата
@@ -91,7 +91,7 @@ class DataManager:
 
     def get_results_filename(self, session_id: str = None, date: str = None) -> Path:
         """
-        Получить имя файла для результатов парсинга
+        Получить имя файла для результатов parsingа
 
         Args:
             session_id: ID сессии
@@ -116,10 +116,10 @@ class DataManager:
         self, results: Dict[str, Any], filename: str = None
     ) -> Path:
         """
-        Сохранить результаты парсинга
+        Сохранить результаты parsingа
 
         Args:
-            results: Результаты парсинга
+            results: Результаты parsingа
             filename: Имя файла (опционально)
 
         Returns:
@@ -145,7 +145,7 @@ class DataManager:
             return filename
 
         except Exception as e:
-            self.logger.error(f"Ошибка сохранения результатов: {e}")
+            self.logger.error(f"Error сохранения результатов: {e}")
             raise
 
     def save_report(self, report_data: Dict[str, Any], report_name: str) -> Path:
@@ -171,7 +171,7 @@ class DataManager:
             return filename
 
         except Exception as e:
-            self.logger.error(f"Ошибка сохранения отчета: {e}")
+            self.logger.error(f"Error сохранения отчета: {e}")
             raise
 
     def export_to_csv(self, results: Dict[str, Any], export_name: str = None) -> Path:
@@ -179,7 +179,7 @@ class DataManager:
         Экспорт результатов в CSV
 
         Args:
-            results: Результаты парсинга
+            results: Результаты parsingа
             export_name: Имя экспорта
 
         Returns:
@@ -244,7 +244,7 @@ class DataManager:
             return csv_file
 
         except Exception as e:
-            self.logger.error(f"Ошибка экспорта в CSV: {e}")
+            self.logger.error(f"Error экспорта в CSV: {e}")
             raise
 
     def get_cache_path(self, cache_key: str) -> Path:
@@ -287,7 +287,7 @@ class DataManager:
             return cache_file
 
         except Exception as e:
-            self.logger.error(f"Ошибка сохранения в кеш: {e}")
+            self.logger.error(f"Error сохранения в кеш: {e}")
             raise
 
     def load_from_cache(self, cache_key: str) -> Optional[Any]:
@@ -321,7 +321,7 @@ class DataManager:
             return cache_data["data"]
 
         except Exception as e:
-            self.logger.error(f"Ошибка загрузки из кеша: {e}")
+            self.logger.error(f"Error загрузки из кеша: {e}")
             return None
 
     def cleanup_old_files(self, days_to_keep: int = 30):
@@ -346,7 +346,7 @@ class DataManager:
                         import shutil
 
                         shutil.rmtree(date_dir)
-                        self.logger.info(f"Удалена старая сессия: {date_dir}")
+                        self.logger.info(f"Deletedа старая сессия: {date_dir}")
                 except ValueError:
                     # Неправильный формат даты в имени папки
                     continue
@@ -356,7 +356,7 @@ class DataManager:
         for cache_file in cache_path.glob("*.json"):
             if cache_file.stat().st_mtime < cutoff_date.timestamp():
                 cache_file.unlink()
-                self.logger.info(f"Удален старый кеш: {cache_file}")
+                self.logger.info(f"Deleted старый кеш: {cache_file}")
 
     def get_stats(self) -> Dict[str, Any]:
         """

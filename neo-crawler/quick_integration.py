@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 NEO Framework - Quick Integration
-Быстрый запуск интеграции краулера и парсера
+Быстрый start интеграции краулера и парсера
 """
 
 import asyncio
@@ -10,21 +10,21 @@ from enhanced_integration_manager import EnhancedCrawlerIntegrationManager
 
 
 async def quick_analysis(url: str):
-    """Быстрый анализ сайта"""
-    print(f"[QUICK] Быстрый анализ: {url}")
+    """Быстрый analysis сайта"""
+    print(f"[QUICK] Быстрый analysis: {url}")
     print("=" * 50)
 
     integration = EnhancedCrawlerIntegrationManager()
 
-    # Проверка сервисов
+    # Check serviceов
     status = integration.get_integration_status()
     if not status["integration_ready"]:
-        print("[ERROR] Сервисы недоступны!")
+        print("[ERROR] Serviceы недоступны!")
         return False
 
-    print("[OK] Сервисы готовы!")
+    print("[OK] Serviceы готовы!")
 
-    # Быстрый анализ
+    # Быстрый analysis
     results = await integration.full_website_analysis(
         start_url=url, max_pages=5, stealth_mode=True, analysis_depth="basic"
     )
@@ -35,7 +35,7 @@ async def quick_analysis(url: str):
 
     # Краткая сводка
     summary = results["analysis_summary"]
-    print(f"\n[RESULTS] Результаты анализа:")
+    print(f"\n[RESULTS] Результаты analysisа:")
     print(f"  Страниц: {summary['total_pages_parsed']}")
     print(f"  Форм: {summary['total_forms_found']}")
     print(f"  Элементов: {summary['total_elements_found']}")
@@ -62,9 +62,9 @@ def main():
     success = asyncio.run(quick_analysis(url))
 
     if success:
-        print("\n[SUCCESS] Анализ завершен!")
+        print("\n[SUCCESS] Analysis completed!")
     else:
-        print("\n[FAILED] Анализ не удался!")
+        print("\n[FAILED] Analysis не удался!")
 
 
 if __name__ == "__main__":

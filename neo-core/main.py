@@ -152,15 +152,45 @@ async def analyze_project(config: ProjectConfig, request: Request):
         await security_middleware.security_check(request, config.dict())
         
         if not ai_analyzer:
-            # Fallback when AI is not available
-            test_plan = TestPlan(
-                project_name=config.name,
-                test_scenarios=[
+            # Fallback when AI is not available - create test plan from parsed data
+            parsing_data = config.settings.get("parsing_data", {}) if config.settings else {}
+            
+            # Extract specific test scenarios from parsed data
+            test_scenarios = []
+            if parsing_data and "data" in parsing_data:
+                website_data = parsing_data["data"]
+                
+                # Generate specific tests based on parsed elements
+                if website_data.get("forms"):
+                    test_scenarios.append("Form validation tests")
+                    test_scenarios.append("Form submission tests")
+                
+                if website_data.get("buttons"):
+                    test_scenarios.append("Button interaction tests")
+                
+                if website_data.get("links"):
+                    test_scenarios.append("Navigation link tests")
+                
+                if website_data.get("navigation"):
+                    test_scenarios.append("Navigation menu tests")
+                
+                if website_data.get("content_areas"):
+                    test_scenarios.append("Content verification tests")
+                
+                # Add page load test
+                test_scenarios.append("Page load performance test")
+            else:
+                # Default fallback
+                test_scenarios = [
                     "Login functionality",
-                    "User registration",
+                    "User registration", 
                     "Main navigation",
                     "API endpoints validation",
-                ],
+                ]
+
+            test_plan = TestPlan(
+                project_name=config.name,
+                test_scenarios=test_scenarios,
                 estimated_time="2-3 hours",
                 priority="high",
             )
@@ -168,10 +198,11 @@ async def analyze_project(config: ProjectConfig, request: Request):
             return {
                 "status": "success",
                 "test_plan": test_plan.dict(),
+                "parsing_data": parsing_data,  # Include parsed data for generator
                 "next_steps": [
-                    "Parse web application",
-                    "Extract UI elements",
-                    "Generate test code",
+                    "Generate test code from parsed elements",
+                    "Create page objects with specific locators",
+                    "Implement test scenarios",
                 ],
                 "ai_available": False,
             }

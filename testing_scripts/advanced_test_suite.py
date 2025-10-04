@@ -813,7 +813,7 @@ class AdvancedTestingSuite:
                 "",
                 " " * 10000,  # Very long string
                 "\x00\x01\x02",  # Binary data
-                "🚀💥🔥",  # Unicode
+                "[START]💥🔥",  # Unicode
             ]
 
             validation_failures = 0

@@ -478,3 +478,4 @@ def get_suite_logger(suite_name: str, **kwargs) -> SuiteLogger:
     """Get suite logger instance"""
     return SuiteLogger(suite_name, **kwargs)
 
+

@@ -1,5 +1,5 @@
 """
-Конфигурация для стелс-парсера
+Configuration для стелс-парсера
 """
 
 import random
@@ -7,7 +7,7 @@ from typing import List, Dict, Any
 
 
 class StealthConfig:
-    """Конфигурация для максимально незаметного парсинга"""
+    """Configuration для максимально незаметного parsingа"""
 
     # Список реальных User-Agent'ов (обновляется регулярно)
     USER_AGENTS = [

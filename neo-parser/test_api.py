@@ -20,28 +20,28 @@ def test_stealth_api():
     }
 
     try:
-        # Тест обычного парсинга
-        print("[REQUEST] Обычный парсинг...")
+        # Тест обычного parsingа
+        print("[REQUEST] Обычный parsing...")
         response = requests.post(
             "http://localhost:8001/parse-web", json=test_data, timeout=30
         )
 
         if response.status_code == 200:
             result = response.json()
-            print("[OK] Обычный парсинг работает!")
+            print("[OK] Обычный parsing работает!")
             print(f"[DATA] Статус: {result.get('status')}")
         else:
-            print(f"[ERROR] Ошибка обычного парсинга: {response.status_code}")
+            print(f"[ERROR] Error обычного parsingа: {response.status_code}")
 
-        # Тест стелс-парсинга
-        print("\n[REQUEST] Стелс-парсинг...")
+        # Тест стелс-parsingа
+        print("\n[REQUEST] Стелс-parsing...")
         response = requests.post(
             "http://localhost:8001/parse-stealth", json=test_data, timeout=60
         )
 
         if response.status_code == 200:
             result = response.json()
-            print("[OK] Стелс-парсинг работает!")
+            print("[OK] Стелс-parsing работает!")
             print(f"[DATA] Статус: {result.get('status')}")
 
             # Детали результата
@@ -55,14 +55,14 @@ def test_stealth_api():
                     print(f"[TITLE] Заголовок: {basic_info.get('title', 'Не найден')}")
                     print(f"[DOMAIN] Домен: {basic_info.get('domain', 'Не найден')}")
         else:
-            print(f"[ERROR] Ошибка стелс-парсинга: {response.status_code}")
+            print(f"[ERROR] Error стелс-parsingа: {response.status_code}")
             print(f"[RESPONSE] {response.text}")
 
     except requests.exceptions.ConnectionError:
-        print("[ERROR] Сервис не запущен на localhost:8001")
-        print("[INFO] Запустите сервис: python neo-parser/main.py")
+        print("[ERROR] Service не запущен на localhost:8001")
+        print("[INFO] Запустите service: python neo-parser/main.py")
     except Exception as e:
-        print(f"[ERROR] Ошибка: {e}")
+        print(f"[ERROR] Error: {e}")
 
 
 def test_health():
@@ -77,7 +77,7 @@ def test_health():
             print(f"[ERROR] Health check не прошел: {response.status_code}")
             return False
     except:
-        print("[ERROR] Сервис недоступен")
+        print("[ERROR] Service недоступен")
         return False
 
 
@@ -91,7 +91,7 @@ if __name__ == "__main__":
         # Тестируем API
         test_stealth_api()
     else:
-        print("\n[INFO] Для запуска сервиса выполните:")
+        print("\n[INFO] Для startа serviceа выполните:")
         print("cd neo-parser && python main.py")
 
-    print("\n[DONE] Тест завершен")
+    print("\n[DONE] Тест completed")

@@ -8,7 +8,7 @@ import json
 
 def test_runner_detailed():
     """Test neo-runner with detailed output"""
-    print("🔍 Testing neo-runner execution details...")
+    print("[CHECK] Testing neo-runner execution details...")
     
     test_data = {
         "test_suite": "e2e_tests",
@@ -49,7 +49,7 @@ def test_runner_detailed():
                     else:
                         print(f"Status check failed: {status_response.status_code}")
                 else:
-                    print("❌ Timeout waiting for completion")
+                    print("[FAIL] Timeout waiting for completion")
         else:
             print(f"Error: {response.text}")
             
@@ -58,7 +58,7 @@ def test_runner_detailed():
 
 def test_runner_status():
     """Test neo-runner status"""
-    print("\n📊 Testing neo-runner status...")
+    print("\n[STATS] Testing neo-runner status...")
     
     try:
         response = requests.get("http://localhost:8003/status", timeout=5)
@@ -73,7 +73,7 @@ def test_runner_status():
         print(f"Error: {e}")
 
 if __name__ == "__main__":
-    print("🚀 Neo-Runner Debug Test")
+    print("[START] Neo-Runner Debug Test")
     print("=" * 50)
     
     test_runner_status()

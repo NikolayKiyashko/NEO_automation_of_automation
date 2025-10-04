@@ -1,0 +1,512 @@
+# GitHub Actions Workflow for {{ project_name }} Release Management
+# Automated release pipeline with semantic versioning and deployment
+
+name: Release Pipeline
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version (e.g., v1.2.3)'
+        required: true
+        type: string
+      pre_release:
+        description: 'Mark as pre-release'
+        required: false
+        default: false
+        type: boolean
+      draft:
+        description: 'Create as draft release'
+        required: false
+        default: false
+        type: boolean
+
+env:
+  PYTHON_VERSION: '3.11'
+  NODE_VERSION: '18'
+  DOCKER_BUILDKIT: 1
+
+jobs:
+  # Job 1: Validate Release
+  validate-release:
+    name: Validate Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      is-prerelease: ${{ steps.version.outputs.is-prerelease }}
+    
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+    
+    - name: Extract Version
+      id: version
+      run: |
+        if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+          VERSION="${{ github.event.inputs.version }}"
+        else
+          VERSION="${GITHUB_REF#refs/tags/}"
+        fi
+        
+        echo "version=${VERSION}" >> $GITHUB_OUTPUT
+        
+        if [[ "${VERSION}" =~ -alpha|-beta|-rc ]]; then
+          echo "is-prerelease=true" >> $GITHUB_OUTPUT
+        else
+          echo "is-prerelease=false" >> $GITHUB_OUTPUT
+        fi
+        
+        echo "Release version: ${VERSION}"
+    
+    - name: Validate Version Format
+      run: |
+        VERSION="${{ steps.version.outputs.version }}"
+        if [[ ! "${VERSION}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9]+)?$ ]]; then
+          echo "Invalid version format: ${VERSION}"
+          echo "Expected format: vX.Y.Z or vX.Y.Z-suffix"
+          exit 1
+        fi
+    
+    - name: Check if Tag Exists
+      run: |
+        VERSION="${{ steps.version.outputs.version }}"
+        if git rev-parse "${VERSION}" >/dev/null 2>&1; then
+          echo "Tag ${VERSION} already exists"
+          exit 1
+        fi
+
+  # Job 2: Run Full Test Suite
+  full-test-suite:
+    name: Full Test Suite
+    uses: ./.github/workflows/test-automation.yml
+    needs: validate-release
+    with:
+      test_suite: 'all'
+      environment: 'staging'
+      browsers: 'chrome,firefox,edge'
+      parallel_workers: '6'
+    secrets: inherit
+
+  # Job 3: Build Release Artifacts
+  build-artifacts:
+    name: Build Release Artifacts
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: [validate-release, full-test-suite]
+    
+    outputs:
+      docker-image: ${{ steps.docker.outputs.image }}
+      package-version: ${{ steps.package.outputs.version }}
+    
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+    
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ env.NODE_VERSION }}
+    
+    - name: Install Build Dependencies
+      run: |
+        python -m pip install --upgrade pip build twine
+        npm install -g semantic-release @semantic-release/changelog @semantic-release/git
+    
+    - name: Update Version in Files
+      run: |
+        VERSION="${{ needs.validate-release.outputs.version }}"
+        VERSION_NUMBER="${VERSION#v}"
+        
+        # Update Python package version
+        sed -i "s/version = .*/version = \"${VERSION_NUMBER}\"/" pyproject.toml
+        
+        # Update package.json version
+        npm version "${VERSION_NUMBER}" --no-git-tag-version
+        
+        # Update version in source code
+        echo "__version__ = '${VERSION_NUMBER}'" > src/version.py
+    
+    - name: Build Python Package
+      id: package
+      run: |
+        python -m build
+        echo "version=${{ needs.validate-release.outputs.version }}" >> $GITHUB_OUTPUT
+    
+    - name: Build Documentation
+      run: |
+        pip install -r docs/requirements.txt
+        cd docs && make html
+    
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+    
+    - name: Log in to Container Registry
+      uses: docker/login-action@v3
+      with:
+        registry: ghcr.io
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    
+    - name: Build and Push Docker Images
+      id: docker
+      run: |
+        VERSION="${{ needs.validate-release.outputs.version }}"
+        VERSION_NUMBER="${VERSION#v}"
+        
+        # Build test runner image
+        docker buildx build \
+          --platform linux/amd64,linux/arm64 \
+          --tag ghcr.io/${{ github.repository }}/test-runner:${VERSION} \
+          --tag ghcr.io/${{ github.repository }}/test-runner:${VERSION_NUMBER} \
+          --tag ghcr.io/${{ github.repository }}/test-runner:latest \
+          --file docker/Dockerfile.test-runner \
+          --push .
+        
+        # Build framework image
+        docker buildx build \
+          --platform linux/amd64,linux/arm64 \
+          --tag ghcr.io/${{ github.repository }}/framework:${VERSION} \
+          --tag ghcr.io/${{ github.repository }}/framework:${VERSION_NUMBER} \
+          --tag ghcr.io/${{ github.repository }}/framework:latest \
+          --file docker/Dockerfile.framework \
+          --push .
+        
+        echo "image=ghcr.io/${{ github.repository }}/test-runner:${VERSION}" >> $GITHUB_OUTPUT
+    
+    - name: Generate SBOM
+      uses: anchore/sbom-action@v0
+      with:
+        image: ${{ steps.docker.outputs.image }}
+        format: spdx-json
+        output-file: sbom.spdx.json
+    
+    - name: Upload Build Artifacts
+      uses: actions/upload-artifact@v3
+      with:
+        name: release-artifacts
+        path: |
+          dist/
+          docs/_build/html/
+          sbom.spdx.json
+        retention-days: 90
+
+  # Job 4: Security Scan
+  security-scan:
+    name: Security Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: build-artifacts
+    
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+    
+    - name: Download Artifacts
+      uses: actions/download-artifact@v3
+      with:
+        name: release-artifacts
+    
+    - name: Run Trivy Vulnerability Scanner
+      uses: aquasecurity/trivy-action@master
+      with:
+        image-ref: ${{ needs.build-artifacts.outputs.docker-image }}
+        format: 'sarif'
+        output: 'trivy-results.sarif'
+    
+    - name: Upload Trivy Results to GitHub Security
+      uses: github/codeql-action/upload-sarif@v2
+      with:
+        sarif_file: 'trivy-results.sarif'
+    
+    - name: Run Grype Vulnerability Scanner
+      uses: anchore/scan-action@v3
+      with:
+        image: ${{ needs.build-artifacts.outputs.docker-image }}
+        fail-build: false
+        output-format: json
+        output-file: grype-results.json
+    
+    - name: Upload Security Scan Results
+      uses: actions/upload-artifact@v3
+      with:
+        name: security-scan-results
+        path: |
+          trivy-results.sarif
+          grype-results.json
+        retention-days: 90
+
+  # Job 5: Deploy to Production
+  deploy-production:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: [validate-release, build-artifacts, security-scan]
+    if: needs.validate-release.outputs.is-prerelease == 'false'
+    environment:
+      name: production
+      url: https://production.example.com
+    
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+    
+    - name: Deploy to Production
+      run: |
+        echo "Deploying version ${{ needs.validate-release.outputs.version }} to production..."
+        
+        # Example Kubernetes deployment
+        # kubectl set image deployment/app app=${{ needs.build-artifacts.outputs.docker-image }}
+        # kubectl rollout status deployment/app
+        
+        # Example Helm deployment
+        # helm upgrade --install app ./helm-chart \
+        #   --set image.tag=${{ needs.validate-release.outputs.version }} \
+        #   --namespace production
+    
+    - name: Run Production Smoke Tests
+      run: |
+        sleep 120  # Wait for deployment
+        
+        # Run critical smoke tests
+        docker run --rm \
+          -e BASE_URL=https://production.example.com \
+          -e TEST_ENVIRONMENT=production \
+          ${{ needs.build-artifacts.outputs.docker-image }} \
+          pytest tests/e2e/ -m "smoke and critical" \
+            --html=/tmp/production-smoke-report.html \
+            --self-contained-html \
+            --maxfail=1
+    
+    - name: Rollback on Failure
+      if: failure()
+      run: |
+        echo "Production deployment failed, initiating rollback..."
+        # kubectl rollout undo deployment/app
+        # helm rollback app
+
+  # Job 6: Create GitHub Release
+  create-release:
+    name: Create GitHub Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: [validate-release, build-artifacts, deploy-production]
+    if: always() && needs.validate-release.result == 'success' && needs.build-artifacts.result == 'success'
+    
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+    
+    - name: Download Artifacts
+      uses: actions/download-artifact@v3
+      with:
+        name: release-artifacts
+    
+    - name: Generate Release Notes
+      id: release-notes
+      run: |
+        VERSION="${{ needs.validate-release.outputs.version }}"
+        PREVIOUS_TAG=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || echo "")
+        
+        echo "# Release ${VERSION}" > release-notes.md
+        echo "" >> release-notes.md
+        
+        if [[ -n "${PREVIOUS_TAG}" ]]; then
+          echo "## Changes since ${PREVIOUS_TAG}" >> release-notes.md
+          echo "" >> release-notes.md
+          
+          # Generate changelog
+          git log --pretty=format:"- %s (%h)" ${PREVIOUS_TAG}..HEAD >> release-notes.md
+        else
+          echo "## Initial Release" >> release-notes.md
+          echo "" >> release-notes.md
+          echo "This is the first release of {{ project_name }}." >> release-notes.md
+        fi
+        
+        echo "" >> release-notes.md
+        echo "## Docker Images" >> release-notes.md
+        echo "" >> release-notes.md
+        echo "- \`ghcr.io/${{ github.repository }}/test-runner:${VERSION}\`" >> release-notes.md
+        echo "- \`ghcr.io/${{ github.repository }}/framework:${VERSION}\`" >> release-notes.md
+        
+        echo "" >> release-notes.md
+        echo "## Installation" >> release-notes.md
+        echo "" >> release-notes.md
+        echo "\`\`\`bash" >> release-notes.md
+        echo "pip install {{ project_name }}==${VERSION#v}" >> release-notes.md
+        echo "\`\`\`" >> release-notes.md
+    
+    - name: Create Release
+      uses: softprops/action-gh-release@v1
+      with:
+        tag_name: ${{ needs.validate-release.outputs.version }}
+        name: Release ${{ needs.validate-release.outputs.version }}
+        body_path: release-notes.md
+        draft: ${{ github.event.inputs.draft == 'true' }}
+        prerelease: ${{ needs.validate-release.outputs.is-prerelease == 'true' }}
+        files: |
+          dist/*
+          sbom.spdx.json
+        token: ${{ secrets.GITHUB_TOKEN }}
+
+  # Job 7: Publish Packages
+  publish-packages:
+    name: Publish Packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: [validate-release, create-release]
+    if: needs.validate-release.outputs.is-prerelease == 'false'
+    
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+    
+    - name: Download Artifacts
+      uses: actions/download-artifact@v3
+      with:
+        name: release-artifacts
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+    
+    - name: Install Publishing Dependencies
+      run: |
+        python -m pip install --upgrade pip twine
+    
+    - name: Publish to PyPI
+      env:
+        TWINE_USERNAME: __token__
+        TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
+      run: |
+        twine upload dist/*
+    
+    - name: Publish to GitHub Packages
+      env:
+        TWINE_USERNAME: __token__
+        TWINE_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        TWINE_REPOSITORY_URL: https://upload.pypi.org/legacy/
+      run: |
+        twine upload --repository-url https://upload.pypi.org/legacy/ dist/*
+
+  # Job 8: Update Documentation
+  update-documentation:
+    name: Update Documentation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: [validate-release, create-release]
+    
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+      with:
+        token: ${{ secrets.GITHUB_TOKEN }}
+    
+    - name: Download Artifacts
+      uses: actions/download-artifact@v3
+      with:
+        name: release-artifacts
+    
+    - name: Deploy Documentation to GitHub Pages
+      uses: peaceiris/actions-gh-pages@v3
+      with:
+        github_token: ${{ secrets.GITHUB_TOKEN }}
+        publish_dir: docs/_build/html
+        destination_dir: ${{ needs.validate-release.outputs.version }}
+    
+    - name: Update Latest Documentation
+      uses: peaceiris/actions-gh-pages@v3
+      if: needs.validate-release.outputs.is-prerelease == 'false'
+      with:
+        github_token: ${{ secrets.GITHUB_TOKEN }}
+        publish_dir: docs/_build/html
+        destination_dir: latest
+
+  # Job 9: Notify Stakeholders
+  notify-stakeholders:
+    name: Notify Stakeholders
+    runs-on: ubuntu-latest
+    needs: [validate-release, create-release, publish-packages]
+    if: always()
+    
+    steps:
+    - name: Notify Slack
+      uses: 8398a7/action-slack@v3
+      with:
+        status: custom
+        custom_payload: |
+          {
+            "text": "🚀 New Release: {{ project_name }} ${{ needs.validate-release.outputs.version }}",
+            "attachments": [
+              {
+                "color": "${{ job.status == 'success' && 'good' || 'danger' }}",
+                "fields": [
+                  {
+                    "title": "Version",
+                    "value": "${{ needs.validate-release.outputs.version }}",
+                    "short": true
+                  },
+                  {
+                    "title": "Status",
+                    "value": "${{ job.status }}",
+                    "short": true
+                  },
+                  {
+                    "title": "Release URL",
+                    "value": "${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ needs.validate-release.outputs.version }}",
+                    "short": false
+                  }
+                ]
+              }
+            ]
+          }
+        webhook_url: ${{ secrets.SLACK_WEBHOOK }}
+    
+    - name: Send Release Email
+      uses: dawidd6/action-send-mail@v3
+      with:
+        server_address: smtp.gmail.com
+        server_port: 587
+        username: ${{ secrets.EMAIL_USERNAME }}
+        password: ${{ secrets.EMAIL_PASSWORD }}
+        subject: "🚀 {{ project_name }} ${{ needs.validate-release.outputs.version }} Released"
+        to: ${{ secrets.RELEASE_NOTIFICATION_EMAIL }}
+        from: GitHub Actions
+        body: |
+          Hello,
+          
+          A new version of {{ project_name }} has been released!
+          
+          **Version:** ${{ needs.validate-release.outputs.version }}
+          **Release Date:** $(date)
+          **Status:** ${{ job.status }}
+          
+          **Release Notes:** ${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ needs.validate-release.outputs.version }}
+          
+          **Docker Images:**
+          - ghcr.io/${{ github.repository }}/test-runner:${{ needs.validate-release.outputs.version }}
+          - ghcr.io/${{ github.repository }}/framework:${{ needs.validate-release.outputs.version }}
+          
+          **Installation:**
+          ```bash
+          pip install {{ project_name }}==${{ needs.validate-release.outputs.version }}
+          ```
+          
+          Thank you for using {{ project_name }}!
+          
+          Best regards,
+          The {{ project_name }} Team

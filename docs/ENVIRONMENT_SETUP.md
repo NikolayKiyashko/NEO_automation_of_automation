@@ -2,11 +2,11 @@
 
 This guide explains how to configure environment variables for all NEO Framework services.
 
-## 📋 Overview
+## [INFO] Overview
 
 NEO Framework uses environment variables for configuration across all services. Each service has its own `.env.example` file with specific settings, plus a global `env.example` file with shared configurations.
 
-## 🚀 Quick Start
+## [START] Quick Start
 
 1. **Copy the example files:**
    ```bash
@@ -33,7 +33,7 @@ NEO Framework uses environment variables for configuration across all services. 
    docker-compose up -d
    ```
 
-## 🔧 Global Configuration (`env.example`)
+## [FIX] Global Configuration (`env.example`)
 
 The global configuration file contains settings shared across all services:
 
@@ -67,7 +67,7 @@ The global configuration file contains settings shared across all services:
 - `JWT_SECRET` - JWT token secret
 - `ENCRYPTION_KEY` - Data encryption key
 
-## 🏗️ Service-Specific Configurations
+## [BUILD] Service-Specific Configurations
 
 ### NEO-Core (`neo-core/env.example`)
 
@@ -230,7 +230,7 @@ The global configuration file contains settings shared across all services:
    SMTP_PASSWORD=your-app-password
    ```
 
-## 🐳 Docker Configuration
+## [DOCKER] Docker Configuration
 
 The `docker-compose.yml` file automatically loads environment variables from:
 1. Global `env.example` file
@@ -243,7 +243,7 @@ The `docker-compose.yml` file automatically loads environment variables from:
 3. Global `.env` file
 4. Default values in `env.example` files (lowest priority)
 
-## 📊 Monitoring & Observability
+## [STATS] Monitoring & Observability
 
 ### Prometheus Metrics
 Each service exposes metrics on a different port:
@@ -260,7 +260,7 @@ All services include health check endpoints:
 - `/ready` - Readiness check
 - `/live` - Liveness check
 
-## 🔧 Development vs Production
+## [FIX] Development vs Production
 
 ### Development Environment
 ```bash
@@ -321,7 +321,7 @@ NEO_LOG_LEVEL=DEBUG
 5. **Monitor logs** - Check service logs for configuration issues
 6. **Test configurations** - Validate settings before deployment
 
-## 🔄 Environment Variable Updates
+## [UPDATE] Environment Variable Updates
 
 To update environment variables:
 

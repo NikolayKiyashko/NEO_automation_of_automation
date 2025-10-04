@@ -330,14 +330,14 @@ class WebParserBase:
     def _parse_html_content(
         self, html_content: str, url: str, parse_level: str = "medium"
     ) -> Dict[str, Any]:
-        """Общий метод парсинга HTML контента"""
+        """Общий метод parsingа HTML контента"""
         try:
             soup = BeautifulSoup(html_content, "html.parser")
 
             # Базовая информация
             basic_info = self._extract_basic_info(soup, url)
 
-            # Элементы в зависимости от уровня парсинга
+            # Элементы в зависимости от уровня parsingа
             elements = {}
             if parse_level in ["medium", "deep"]:
                 elements.update(self._extract_forms(soup))
@@ -368,7 +368,7 @@ class WebParserBase:
     def create_result_structure(
         self, url: str, parse_level: str, timestamp: str = None
     ) -> Dict[str, Any]:
-        """Создание базовой структуры результата"""
+        """Createdие базовой структуры результата"""
         return {
             "url": url,
             "basic_info": {},

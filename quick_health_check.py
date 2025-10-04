@@ -13,15 +13,13 @@ from rich.table import Table
 from rich.panel import Panel
 from rich import print as rprint
 
-# Service URLs
+# Service URLs - New Architecture
 SERVICES = {
-    "neo-core": "http://localhost:8000",
-    "neo-parser": "http://localhost:8001",
-    "neo-generator": "http://localhost:8002",
-    "neo-runner": "http://localhost:8003",
-    "neo-ci": "http://localhost:8004",
-    "allure": "http://localhost:5050",
-    "selenium-hub": "http://localhost:4444",
+    "neo-core": "http://localhost:8000",  # Local
+    "neo-parser": "http://localhost:8001",  # Docker
+    "neo-generator": "http://localhost:8002",  # Local
+    "allure": "http://localhost:5050",  # Docker
+    "selenium-hub": "http://localhost:4444",  # Docker
 }
 
 
@@ -38,7 +36,7 @@ class HealthChecker:
         """Check individual service health"""
         try:
             start_time = time.time()
-            
+
             # Special handling for different services
             if service_name == "allure":
                 response = requests.get(f"{service_url}/", timeout=5)
@@ -46,7 +44,7 @@ class HealthChecker:
                 response = requests.get(f"{service_url}/wd/hub/status", timeout=5)
             else:
                 response = requests.get(f"{service_url}/health", timeout=5)
-            
+
             response_time = (time.time() - start_time) * 1000
 
             if response.status_code == 200:
@@ -67,7 +65,7 @@ class HealthChecker:
 
     def check_all_services(self) -> Dict[str, Dict[str, any]]:
         """Check all services health"""
-        self.console.print("🔍 Checking NEO Framework services health...")
+        self.console.print("[CHECK] Checking NEO Framework services health...")
 
         results = {}
 
@@ -84,7 +82,7 @@ class HealthChecker:
             }
 
             # Print individual result
-            status_icon = "✅" if is_healthy else "❌"
+            status_icon = "[OK]" if is_healthy else "[FAIL]"
             self.console.print(
                 f"{status_icon} {service_name}: {status} ({response_time:.1f}ms)"
             )
@@ -104,7 +102,7 @@ class HealthChecker:
         table.add_column("URL", style="blue")
 
         for service_name, result in results.items():
-            status_icon = "✅" if result["healthy"] else "❌"
+            status_icon = "[OK]" if result["healthy"] else "[FAIL]"
             status_text = f"{status_icon} {result['status']}"
             response_time = (
                 f"{result['response_time']:.1f}ms"
@@ -118,11 +116,11 @@ class HealthChecker:
 
         # Overall status
         if healthy_count == total_count:
-            self.console.print(f"\n🎉 All {total_count} services are healthy!")
+            self.console.print(f"\n[SUCCESS] All {total_count} services are healthy!")
             return True
         else:
             self.console.print(
-                f"\n⚠️  {healthy_count}/{total_count} services are healthy"
+                f"\n[WARN]  {healthy_count}/{total_count} services are healthy"
             )
 
             # Show unhealthy services
@@ -131,14 +129,14 @@ class HealthChecker:
             ]
             if unhealthy_services:
                 self.console.print(
-                    f"❌ Unhealthy services: {', '.join(unhealthy_services)}"
+                    f"[FAIL] Unhealthy services: {', '.join(unhealthy_services)}"
                 )
 
             return False
 
     def check_dependencies(self):
         """Check external dependencies"""
-        self.console.print("\n🔍 Checking external dependencies...")
+        self.console.print("\n[CHECK] Checking external dependencies...")
 
         dependencies = {
             "Docker": self._check_docker(),
@@ -148,7 +146,7 @@ class HealthChecker:
         }
 
         for dep_name, is_available in dependencies.items():
-            status_icon = "✅" if is_available else "❌"
+            status_icon = "[OK]" if is_available else "[FAIL]"
             self.console.print(
                 f"{status_icon} {dep_name}: {'Available' if is_available else 'Not Available'}"
             )
@@ -234,10 +232,12 @@ class HealthChecker:
 
         # Overall status
         if deps_ok and services_ok:
-            self.console.print("\n🎉 NEO Framework is ready to use!")
+            self.console.print("\n[SUCCESS] NEO Framework is ready to use!")
             return True
         else:
-            self.console.print("\n❌ NEO Framework has issues that need to be resolved")
+            self.console.print(
+                "\n[FAIL] NEO Framework has issues that need to be resolved"
+            )
 
             if not deps_ok:
                 self.console.print("💡 Please install missing dependencies")
@@ -261,7 +261,7 @@ def main():
         print("\n🛑 Health check interrupted by user")
         exit(1)
     except Exception as e:
-        print(f"\n❌ Health check failed: {str(e)}")
+        print(f"\n[FAIL] Health check failed: {str(e)}")
         exit(1)
 
 

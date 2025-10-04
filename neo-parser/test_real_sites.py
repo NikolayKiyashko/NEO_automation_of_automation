@@ -18,7 +18,7 @@ def test_httpbin():
 
     parser = StealthWebParser(headless=True)
 
-    # Тест 1: Проверка заголовков
+    # Тест 1: Check заголовков
     print("[TEST] Тест заголовков...")
     result = parser.parse_with_multiple_methods("https://httpbin.org/headers", "basic")
 
@@ -49,7 +49,7 @@ def test_example_com():
 
         # Проверяем ссылки
         links = result["data"]["elements"].get("links", [])
-        print(f"🔗 Найдено ссылок: {len(links)}")
+        print(f"🔗 Found ссылок: {len(links)}")
         for link in links[:3]:  # Первые 3 ссылки
             print(
                 f"   - {link.get('text', 'Без текста')}: {link.get('href', 'Без href')}"
@@ -73,7 +73,7 @@ def test_github_login():
 
         # Проверяем формы
         forms = result["data"]["elements"].get("forms", [])
-        print(f"📝 Найдено форм: {len(forms)}")
+        print(f"📝 Found форм: {len(forms)}")
 
         for i, form in enumerate(forms):
             print(
@@ -90,7 +90,7 @@ def test_github_login():
 
         # Проверяем кнопки
         buttons = result["data"]["elements"].get("buttons", [])
-        print(f"🔘 Найдено кнопок: {len(buttons)}")
+        print(f"🔘 Found кнопок: {len(buttons)}")
         for btn in buttons[:5]:
             print(f"   - {btn.get('text', 'Без текста')} ({btn.get('type', 'button')})")
 
@@ -117,7 +117,7 @@ def test_wikipedia():
 
         # Навигация
         navigation = result["data"]["elements"].get("navigation", [])
-        print(f"🧭 Найдено навигационных блоков: {len(navigation)}")
+        print(f"🧭 Found навигационных блоков: {len(navigation)}")
 
         # Ссылки
         links = result["data"]["elements"].get("links", [])
@@ -143,7 +143,7 @@ def save_results(results, filename="real_sites_test_results.json"):
             json.dump(results, f, ensure_ascii=False, indent=2)
         print(f"\n💾 Результаты сохранены в {filename}")
     except Exception as e:
-        print(f"[FAIL] Ошибка сохранения: {e}")
+        print(f"[FAIL] Error сохранения: {e}")
 
 
 def main():
@@ -173,11 +173,11 @@ def main():
     except KeyboardInterrupt:
         print("\n⏹️ Тесты прерваны пользователем")
     except Exception as e:
-        print(f"\n[FAIL] Критическая ошибка: {e}")
+        print(f"\n[FAIL] Критическая error: {e}")
 
     finally:
         print("\n" + "=" * 60)
-        print("🏁 Тестирование завершено!")
+        print("🏁 Testing completed!")
 
         # Сохраняем результаты
         save_results(results)

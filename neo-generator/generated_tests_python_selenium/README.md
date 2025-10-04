@@ -2,7 +2,7 @@
 
 A comprehensive, enterprise-grade test automation framework built with Python and Selenium, incorporating industry best practices and advanced testing patterns.
 
-## 🚀 **Quick Start**
+## [START] **Quick Start**
 
 ### Prerequisites
 - Python 3.11+
@@ -39,7 +39,7 @@ make test-parallel
 make test-headless
 ```
 
-## 🏗️ **Architecture**
+## [BUILD] **Architecture**
 
 ### Design Patterns
 - **Page Object Model (POM)**: Encapsulates page elements and actions
@@ -115,7 +115,7 @@ python-selenium-tests/
 - **Multi-environment**: Different test environments
 - **Selenium Grid**: Distributed testing
 
-## 🛠️ **Configuration**
+## [TOOL] **Configuration**
 
 ### Environment Variables
 ```bash
@@ -143,7 +143,7 @@ TEST_VIDEO_DIR=videos
 - **`settings/environments.py`**: Environment settings
 - **`settings/reporting.py`**: Reporting settings
 
-## 📊 **Reporting**
+## [STATS] **Reporting**
 
 ### Report Types
 - **HTML Reports**: Detailed test results
@@ -166,7 +166,7 @@ make report-open
 make report-allure-open
 ```
 
-## 🐳 **Docker Support**
+## [DOCKER] **Docker Support**
 
 ### Docker Images
 - **Chrome**: `python-selenium-tests:chrome`
@@ -194,7 +194,7 @@ make docker-test-all
 make docker-down
 ```
 
-## 🔧 **Development**
+## [FIX] **Development**
 
 ### Code Quality
 ```bash
@@ -252,7 +252,7 @@ make test-watch
 - **XSS Protection**: Cross-site scripting
 - **CSRF Protection**: Cross-site request forgery
 
-## 🚀 **CI/CD Integration**
+## [START] **CI/CD Integration**
 
 ### Pipeline Templates
 - **GitHub Actions**: GitHub CI/CD
@@ -321,7 +321,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - **Logs**: Check the logs folder
 - **Screenshots**: Check the screenshots folder
 
-## 🗺️ **Roadmap**
+## [MAP] **Roadmap**
 
 ### Upcoming Features
 - [ ] Mobile testing support

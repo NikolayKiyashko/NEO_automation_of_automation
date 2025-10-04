@@ -53,7 +53,7 @@ class QualityGateValidator:
     def analyze_code_coverage(self) -> float:
         """Analyze code coverage across all services"""
         
-        print("📊 Analyzing code coverage...")
+        print("[STATS] Analyzing code coverage...")
         
         coverage_data = {}
         total_coverage = 0.0
@@ -88,7 +88,7 @@ class QualityGateValidator:
                         coverage_data[service] = 0.0
                         
                 except Exception as e:
-                    print(f"  ⚠️ Coverage analysis failed for {service}: {e}")
+                    print(f"  [WARN] Coverage analysis failed for {service}: {e}")
                     coverage_data[service] = 0.0
         
         overall_coverage = total_coverage / service_count if service_count > 0 else 0.0
@@ -144,7 +144,7 @@ class QualityGateValidator:
                         test_results[service] = {"total": 0, "passed": 0, "pass_rate": 0}
                         
                 except Exception as e:
-                    print(f"  ⚠️ Test analysis failed for {service}: {e}")
+                    print(f"  [WARN] Test analysis failed for {service}: {e}")
                     test_results[service] = {"total": 0, "passed": 0, "pass_rate": 0}
         
         overall_pass_rate = passed_tests / total_tests if total_tests > 0 else 0.0
@@ -158,7 +158,7 @@ class QualityGateValidator:
             "passed": overall_pass_rate >= self.quality_thresholds["test_pass_rate"]
         }
         
-        print(f"  ✅ Overall Pass Rate: {overall_pass_rate:.2%} ({passed_tests}/{total_tests})")
+        print(f"  [OK] Overall Pass Rate: {overall_pass_rate:.2%} ({passed_tests}/{total_tests})")
         return overall_pass_rate
     
     def analyze_performance_metrics(self) -> float:
@@ -221,8 +221,8 @@ class QualityGateValidator:
                       performance_score >= self.quality_thresholds["performance_score"])
         }
         
-        print(f"  📊 Avg Response Time: {avg_response_time:.2f}s")
-        print(f"  🎯 Performance Score: {performance_score:.2%}")
+        print(f"  [STATS] Avg Response Time: {avg_response_time:.2f}s")
+        print(f"  [TARGET] Performance Score: {performance_score:.2%}")
         
         return performance_score
     
@@ -425,7 +425,7 @@ class QualityGateValidator:
     def analyze_maintainability(self) -> float:
         """Analyze code maintainability"""
         
-        print("🔧 Analyzing maintainability...")
+        print("[FIX] Analyzing maintainability...")
         
         maintainability_metrics = {
             "code_complexity": self._analyze_code_complexity(),
@@ -445,7 +445,7 @@ class QualityGateValidator:
             "passed": maintainability_score >= self.quality_thresholds["maintainability_score"]
         }
         
-        print(f"  🔧 Maintainability Score: {maintainability_score:.2%}")
+        print(f"  [FIX] Maintainability Score: {maintainability_score:.2%}")
         
         return maintainability_score
     
@@ -658,7 +658,7 @@ class QualityGateValidator:
             print(f"\n🏆 Quality Gates Results:")
             print(f"   Overall Score: {overall_quality_score:.2%}")
             print(f"   Grade: {results['grade']}")
-            print(f"   Status: {'✅ PASSED' if gates_passed else '❌ FAILED'}")
+            print(f"   Status: {'[OK] PASSED' if gates_passed else '[FAIL] FAILED'}")
             
             if critical_failures:
                 print(f"   Critical Failures: {', '.join(critical_failures)}")

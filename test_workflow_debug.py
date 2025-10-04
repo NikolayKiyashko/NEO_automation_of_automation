@@ -17,17 +17,17 @@ SERVICES = {
 
 def test_health():
     """Test all services health"""
-    print("🔍 Testing service health...")
+    print("[CHECK] Testing service health...")
     
     for service, url in SERVICES.items():
         try:
             response = requests.get(f"{url}/health", timeout=5)
             if response.status_code == 200:
-                print(f"✅ {service}: OK")
+                print(f"[OK] {service}: OK")
             else:
-                print(f"❌ {service}: {response.status_code}")
+                print(f"[FAIL] {service}: {response.status_code}")
         except Exception as e:
-            print(f"❌ {service}: {e}")
+            print(f"[FAIL] {service}: {e}")
 
 def test_generator():
     """Test neo-generator directly"""
@@ -56,18 +56,18 @@ def test_generator():
         
         if response.status_code == 200:
             result = response.json()
-            print(f"✅ Generator: {result.get('success', False)}")
+            print(f"[OK] Generator: {result.get('success', False)}")
             print(f"📁 Output: {result.get('output_directory', 'N/A')}")
             print(f"📂 User: {result.get('user_directory', 'N/A')}")
-            print(f"📊 Files: {result.get('generated_files', 0)}")
+            print(f"[STATS] Files: {result.get('generated_files', 0)}")
             return result
         else:
-            print(f"❌ Generator: {response.status_code}")
+            print(f"[FAIL] Generator: {response.status_code}")
             print(f"Error: {response.text}")
             return None
             
     except Exception as e:
-        print(f"❌ Generator error: {e}")
+        print(f"[FAIL] Generator error: {e}")
         return None
 
 def test_runner(test_dir):
@@ -91,21 +91,21 @@ def test_runner(test_dir):
         
         if response.status_code == 200:
             result = response.json()
-            print(f"✅ Runner: {result.get('success', False)}")
-            print(f"📊 Results: {result.get('results', {})}")
+            print(f"[OK] Runner: {result.get('success', False)}")
+            print(f"[STATS] Results: {result.get('results', {})}")
             return result
         else:
-            print(f"❌ Runner: {response.status_code}")
+            print(f"[FAIL] Runner: {response.status_code}")
             print(f"Error: {response.text}")
             return None
             
     except Exception as e:
-        print(f"❌ Runner error: {e}")
+        print(f"[FAIL] Runner error: {e}")
         return None
 
 def main():
     """Main test function"""
-    print("🚀 NEO Framework Debug Test")
+    print("[START] NEO Framework Debug Test")
     print("=" * 50)
     
     # Test 1: Health check
@@ -122,9 +122,9 @@ def main():
             docker_path = output_dir.replace('./generated_framework', '/app/generated_frameworks')
             test_runner(docker_path)
         else:
-            print("❌ No output directory from generator")
+            print("[FAIL] No output directory from generator")
     else:
-        print("❌ Generator failed, skipping runner test")
+        print("[FAIL] Generator failed, skipping runner test")
     
     print("\n🏁 Debug test completed")
 

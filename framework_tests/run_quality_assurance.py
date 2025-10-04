@@ -45,15 +45,15 @@ class QualityAssuranceRunner:
         ], capture_output=True, text=True)
         
         if result.returncode != 0:
-            self.console.print(f"❌ Failed to install dependencies: {result.stderr}", style="red")
+            self.console.print(f"[FAIL] Failed to install dependencies: {result.stderr}", style="red")
             return False
         
         # Check if NEO services are running
-        self.console.print("🔍 Checking NEO services...")
+        self.console.print("[CHECK] Checking NEO services...")
         services_status = self.check_services_status()
         
         if not any(services_status.values()):
-            self.console.print("⚠️ No NEO services are running. Starting services...", style="yellow")
+            self.console.print("[WARN] No NEO services are running. Starting services...", style="yellow")
             
             if self.docker_client:
                 try:
@@ -63,16 +63,16 @@ class QualityAssuranceRunner:
                     ], cwd="..", capture_output=True, text=True)
                     
                     if result.returncode == 0:
-                        self.console.print("✅ Services started successfully", style="green")
+                        self.console.print("[OK] Services started successfully", style="green")
                         
                         # Wait for services to be ready
                         self.console.print("⏳ Waiting for services to be ready...")
                         time.sleep(30)
                     else:
-                        self.console.print("⚠️ Failed to start services with docker-compose", style="yellow")
+                        self.console.print("[WARN] Failed to start services with docker-compose", style="yellow")
                         
                 except Exception as e:
-                    self.console.print(f"⚠️ Could not start services: {e}", style="yellow")
+                    self.console.print(f"[WARN] Could not start services: {e}", style="yellow")
         
         return True
     
@@ -328,8 +328,8 @@ class QualityAssuranceRunner:
         
         overall_panel = Panel(
             f"""
-🎯 Overall Pass Rate: {overall['pass_rate']:.1%}
-📊 Quality Score: {overall['quality_score']:.1%}
+[TARGET] Overall Pass Rate: {overall['pass_rate']:.1%}
+[STATS] Quality Score: {overall['quality_score']:.1%}
 🧪 Tests: {overall['passed_tests']}/{overall['total_tests']} passed
 📦 Test Suites: {overall['test_suites_passed']}/{overall['total_test_suites']} passed
 ⏱️ Execution Time: {report['execution_time']:.1f}s
@@ -360,7 +360,7 @@ class QualityAssuranceRunner:
             if suite_key in self.test_results:
                 result = self.test_results[suite_key]
                 
-                status = "✅ PASSED" if result.get("passed", False) else "❌ FAILED"
+                status = "[OK] PASSED" if result.get("passed", False) else "[FAIL] FAILED"
                 
                 if suite_key == "quality_gates":
                     tests = f"Score: {result.get('overall_quality_score', 0):.1%}"
@@ -378,7 +378,7 @@ class QualityAssuranceRunner:
         
         # Recommendations
         if report["recommendations"]:
-            rprint("\n📋 [bold blue]Recommendations:[/bold blue]")
+            rprint("\n[INFO] [bold blue]Recommendations:[/bold blue]")
             for i, rec in enumerate(report["recommendations"], 1):
                 rprint(f"  {i}. {rec}")
     
@@ -397,11 +397,11 @@ class QualityAssuranceRunner:
         # Setup environment
         if not skip_setup:
             if not self.setup_test_environment():
-                self.console.print("❌ Environment setup failed", style="red")
+                self.console.print("[FAIL] Environment setup failed", style="red")
                 return {"error": "Environment setup failed"}
         
         # Run test suites
-        self.console.print("\n🚀 Starting comprehensive test execution...\n")
+        self.console.print("\n[START] Starting comprehensive test execution...\n")
         
         # Integration tests
         self.test_results["integration"] = self.run_integration_tests()

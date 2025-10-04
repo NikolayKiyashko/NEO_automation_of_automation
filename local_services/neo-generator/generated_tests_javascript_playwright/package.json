@@ -1,0 +1,17 @@
+{
+  "name": "sample-web-application",
+  "version": "1.0.0",
+  "description": "Generated tests for Sample Web Application",
+  "scripts": {
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:headed": "playwright test --headed"
+  },
+  "devDependencies": {
+    "jest": "^29.0.0",
+    "@playwright/test": "^1.40.0"
+  }
+}

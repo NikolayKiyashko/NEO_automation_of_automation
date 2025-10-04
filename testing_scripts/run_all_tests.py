@@ -35,7 +35,7 @@ class NEOMasterTestRunner:
     def run_command(self, command: List[str], description: str, timeout: int = 300) -> Dict[str, Any]:
         """Run a command and return results"""
         
-        print(f"\n{Colors.BLUE}🚀 {description}{Colors.NC}")
+        print(f"\n{Colors.BLUE}[START] {description}{Colors.NC}")
         print(f"Command: {' '.join(command)}")
         print("-" * 50)
         
@@ -57,9 +57,9 @@ class NEOMasterTestRunner:
             print(f"Exit Code: {result.returncode}")
             
             if success:
-                print(f"{Colors.GREEN}✅ SUCCESS{Colors.NC}")
+                print(f"{Colors.GREEN}[OK] SUCCESS{Colors.NC}")
             else:
-                print(f"{Colors.RED}❌ FAILED{Colors.NC}")
+                print(f"{Colors.RED}[FAIL] FAILED{Colors.NC}")
                 if result.stderr:
                     print(f"{Colors.RED}Error Output:{Colors.NC}")
                     print(result.stderr[:1000])  # Limit error output
@@ -301,7 +301,7 @@ class NEOMasterTestRunner:
     def display_summary(self, report: Dict[str, Any]):
         """Display test summary"""
         
-        print(f"\n{Colors.WHITE}{Colors.BOLD}🎯 NEO Framework v2.0 - Master Test Results{Colors.NC}")
+        print(f"\n{Colors.WHITE}{Colors.BOLD}[TARGET] NEO Framework v2.0 - Master Test Results{Colors.NC}")
         print("=" * 60)
         
         summary = report["master_test_summary"]
@@ -323,12 +323,12 @@ class NEOMasterTestRunner:
         print(f"Overall Grade: {grade_color}{summary['overall_grade']}{Colors.NC}")
         
         # Test suite breakdown
-        print(f"\n{Colors.WHITE}{Colors.BOLD}📊 Test Suite Breakdown{Colors.NC}")
+        print(f"\n{Colors.WHITE}{Colors.BOLD}[STATS] Test Suite Breakdown{Colors.NC}")
         print("-" * 40)
         
         for test_name, result in self.test_results.items():
             status_color = Colors.GREEN if result.get("success", False) else Colors.RED
-            status_icon = "✅" if result.get("success", False) else "❌"
+            status_icon = "[OK]" if result.get("success", False) else "[FAIL]"
             duration = result.get("duration", 0)
             
             print(f"{status_icon} {status_color}{test_name}{Colors.NC} ({duration:.1f}s)")
@@ -342,7 +342,7 @@ class NEOMasterTestRunner:
         
         # Next steps
         if report["next_steps"]:
-            print(f"\n{Colors.WHITE}{Colors.BOLD}🚀 Next Steps{Colors.NC}")
+            print(f"\n{Colors.WHITE}{Colors.BOLD}[START] Next Steps{Colors.NC}")
             print("-" * 15)
             for i, step in enumerate(report["next_steps"], 1):
                 print(f"{i}. {step}")
@@ -362,7 +362,7 @@ def main():
     runner = NEOMasterTestRunner()
     runner.start_time = time.time()
     
-    print(f"{Colors.WHITE}{Colors.BOLD}🚀 NEO Framework v2.0 - Master Test Runner{Colors.NC}")
+    print(f"{Colors.WHITE}{Colors.BOLD}[START] NEO Framework v2.0 - Master Test Runner{Colors.NC}")
     print(f"Starting comprehensive testing suite...")
     print(f"Test Suite: {args.test_suite}")
     print("=" * 60)
@@ -404,13 +404,13 @@ def main():
         success_rate = report["master_test_summary"]["success_rate"]
         
         if success_rate >= 0.8:
-            print(f"\n🎉 {Colors.GREEN}MASTER TEST SUITE PASSED{Colors.NC} - Framework ready for production!")
+            print(f"\n[SUCCESS] {Colors.GREEN}MASTER TEST SUITE PASSED{Colors.NC} - Framework ready for production!")
             return 0
         elif success_rate >= 0.6:
-            print(f"\n⚠️  {Colors.YELLOW}MASTER TEST SUITE PARTIAL{Colors.NC} - Some issues detected")
+            print(f"\n[WARN]  {Colors.YELLOW}MASTER TEST SUITE PARTIAL{Colors.NC} - Some issues detected")
             return 1
         else:
-            print(f"\n❌ {Colors.RED}MASTER TEST SUITE FAILED{Colors.NC} - Significant issues require attention")
+            print(f"\n[FAIL] {Colors.RED}MASTER TEST SUITE FAILED{Colors.NC} - Significant issues require attention")
             return 2
     
     except KeyboardInterrupt:

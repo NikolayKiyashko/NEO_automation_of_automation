@@ -262,7 +262,7 @@ def main():
         print("[PASS] All chaos engineering demos completed successfully!")
         print("[TIP] Try running actual experiments with: python chaos_cli.py run <experiment_id>")
         print("[STATS] Generate reports with: python chaos_cli.py report")
-        print("🔄 Monitor system with: python chaos_cli.py monitor")
+        print("[UPDATE] Monitor system with: python chaos_cli.py monitor")
         
     except KeyboardInterrupt:
         print("\n[STOP] Demo stopped by user")

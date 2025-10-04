@@ -798,3 +798,4 @@ class BasePage:
         time.sleep(seconds)
         self.logger.debug(f"Waited for {seconds} seconds")
 
+

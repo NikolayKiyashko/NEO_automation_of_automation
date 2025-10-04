@@ -660,3 +660,4 @@ class Locators:
         """Create locator by class name ending with"""
         return (By.CSS_SELECTOR, f"[class$='{class_name}']")
 
+

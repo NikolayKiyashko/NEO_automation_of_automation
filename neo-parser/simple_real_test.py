@@ -24,7 +24,7 @@ def test_httpbin():
         print(f"[DOMAIN] {basic_info.get('domain', 'Не найден')}")
         return True
     else:
-        print(f"[ERROR] {result.get('error', 'Неизвестная ошибка')}")
+        print(f"[ERROR] {result.get('error', 'Неизвестная error')}")
         return False
 
 
@@ -43,7 +43,7 @@ def test_example():
 
         # Ссылки
         links = result["data"]["elements"].get("links", [])
-        print(f"[LINKS] Найдено: {len(links)}")
+        print(f"[LINKS] Found: {len(links)}")
         for link in links[:3]:
             text = link.get("text", "Без текста")[:30]
             href = link.get("href", "Без href")[:50]
@@ -51,7 +51,7 @@ def test_example():
 
         return True
     else:
-        print(f"[ERROR] {result.get('error', 'Неизвестная ошибка')}")
+        print(f"[ERROR] {result.get('error', 'Неизвестная error')}")
         return False
 
 
@@ -67,7 +67,7 @@ def test_github():
 
         # Формы
         forms = result["data"]["elements"].get("forms", [])
-        print(f"[FORMS] Найдено: {len(forms)}")
+        print(f"[FORMS] Found: {len(forms)}")
 
         for i, form in enumerate(forms[:2]):
             method = form.get("method", "GET")
@@ -77,7 +77,7 @@ def test_github():
 
         # Кнопки
         buttons = result["data"]["elements"].get("buttons", [])
-        print(f"[BUTTONS] Найдено: {len(buttons)}")
+        print(f"[BUTTONS] Found: {len(buttons)}")
         for btn in buttons[:3]:
             text = btn.get("text", "Без текста")[:20]
             btn_type = btn.get("type", "button")
@@ -85,7 +85,7 @@ def test_github():
 
         return True
     else:
-        print(f"[ERROR] {result.get('error', 'Неизвестная ошибка')}")
+        print(f"[ERROR] {result.get('error', 'Неизвестная error')}")
         return False
 
 
@@ -120,7 +120,7 @@ def main():
         if success:
             successful += 1
 
-    print(f"\nУспешно: {successful}/{len(results)}")
+    print(f"\nSuccess: {successful}/{len(results)}")
     print("=" * 50)
 
 

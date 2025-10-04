@@ -540,3 +540,4 @@ class LoginPage(BasePage):
             self.logger.error(f"Failed to wait for login error: {e}")
             return False
 
+

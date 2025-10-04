@@ -6,7 +6,7 @@ Advanced fault tolerance and resilience testing system for the NEO Framework.
 
 The Chaos Engineering module provides comprehensive testing capabilities to ensure system resilience and fault tolerance. It simulates various failure scenarios and monitors system behavior to identify weaknesses and improve reliability.
 
-## 🚀 Features
+## [START] Features
 
 ### Core Capabilities
 - **Service Restart Testing** - Test service recovery after restarts
@@ -34,7 +34,7 @@ chaos_engineering/
 └── README.md               # This file
 ```
 
-## 🛠️ Installation
+## [TOOL] Installation
 
 The chaos engineering module requires additional dependencies:
 
@@ -42,7 +42,7 @@ The chaos engineering module requires additional dependencies:
 pip install psutil docker
 ```
 
-## 🎯 Quick Start
+## [TARGET] Quick Start
 
 ### 1. List Available Experiments
 
@@ -100,7 +100,7 @@ python chaos_engineering/chaos_cli.py report --save
 ### Cascade Failure Experiments
 - **cascade_failure_core_down** - Simulate core service failure
 
-## 📊 Experiment Suites
+## [STATS] Experiment Suites
 
 ### Basic Suite
 - Service restart testing
@@ -116,7 +116,7 @@ python chaos_engineering/chaos_cli.py report --save
 - Container kill testing
 - Cascade failure testing
 
-## 🔧 Configuration
+## [FIX] Configuration
 
 ### Experiment Configuration
 
@@ -206,7 +206,7 @@ Experiments include automatic recovery mechanisms to restore system state.
 ### Health Checks
 Pre and post-experiment health checks ensure system stability.
 
-## 📋 Best Practices
+## [INFO] Best Practices
 
 ### 1. Start with Dry Runs
 Always test experiments in dry-run mode first.

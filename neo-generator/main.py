@@ -412,6 +412,12 @@ async def generate_enterprise_framework(request: EnterpriseFrameworkRequest):
             max_workers=request.max_workers,
         )
 
+        # Debug: Print what we receive
+        print(f"[CHECK] Received project_data: {request.project_data}")
+        print(
+            f"[CHECK] Received parsing_data: {request.project_data.get('parsing_data') if request.project_data else 'None'}"
+        )
+
         # Generate enterprise framework
         result = enterprise_generator.generate_enterprise_framework(
             config=config,

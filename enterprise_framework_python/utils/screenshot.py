@@ -470,3 +470,4 @@ class ScreenshotManager:
             self.logger.error(f"Failed to create screenshot report: {e}")
             raise
 
+

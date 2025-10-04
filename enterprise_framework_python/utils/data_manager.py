@@ -650,3 +650,4 @@ class DataManager:
             self.logger.error(f"Failed to get data stats: {e}")
             return {}
 
+

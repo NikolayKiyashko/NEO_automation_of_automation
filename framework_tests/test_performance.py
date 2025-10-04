@@ -90,7 +90,7 @@ class PerformanceTester:
     def test_throughput_benchmarks(self):
         """Test throughput benchmarks for all services"""
         
-        print("🚀 Testing throughput benchmarks...")
+        print("[START] Testing throughput benchmarks...")
         
         for service, url in self.base_urls.items():
             successful_requests = 0
@@ -140,7 +140,7 @@ class PerformanceTester:
     async def test_async_performance(self):
         """Test async performance with aiohttp"""
         
-        print("🔄 Testing async performance...")
+        print("[UPDATE] Testing async performance...")
         
         async def make_async_request(session, url):
             try:
@@ -256,7 +256,7 @@ class PerformanceTester:
     def test_startup_time(self):
         """Test service startup time"""
         
-        print("🚀 Testing startup time...")
+        print("[START] Testing startup time...")
         
         # This test assumes services are being started fresh
         # In a real scenario, you might restart Docker containers
@@ -430,7 +430,7 @@ class PerformanceTester:
 def test_framework_performance_report():
     """Generate comprehensive performance report"""
     
-    print("📊 Generating performance report...")
+    print("[STATS] Generating performance report...")
     
     tester = PerformanceTester()
     

@@ -28,13 +28,13 @@ def test_basic_stealth():
     print(f"[METHODS] Попробованные методы: {result.get('methods_tried', [])}")
 
     if result.get("data") and result["data"].get("status") == "success":
-        print("[SUCCESS] Парсинг успешен!")
+        print("[SUCCESS] Parsing успешен!")
         basic_info = result["data"].get("basic_info", {})
         print(f"[INFO] Заголовок страницы: {basic_info.get('title', 'Не найден')}")
         print(f"[INFO] Домен: {basic_info.get('domain', 'Не найден')}")
     else:
-        print("[ERROR] Парсинг не удался")
-        print(f"Ошибка: {result.get('error', 'Неизвестная ошибка')}")
+        print("[ERROR] Parsing не удался")
+        print(f"Error: {result.get('error', 'Неизвестная error')}")
 
     return result
 
@@ -62,7 +62,7 @@ def test_bot_detection_sites():
                 print("[ERROR] Обход не удался")
 
         except Exception as e:
-            print(f"[ERROR] Ошибка: {e}")
+            print(f"[ERROR] Error: {e}")
 
 
 def test_cloudflare_bypass():
@@ -88,12 +88,12 @@ def test_cloudflare_bypass():
                 print("[ERROR] Cloudflare не обойден")
 
         except Exception as e:
-            print(f"[ERROR] Ошибка: {e}")
+            print(f"[ERROR] Error: {e}")
 
 
 def test_different_methods():
-    """Тест различных методов парсинга"""
-    print("\n[METHODS] Тестируем различные методы парсинга...")
+    """Тест различных методов parsingа"""
+    print("\n[METHODS] Тестируем различные методы parsingа...")
 
     test_url = "https://example.com"
 
@@ -128,7 +128,7 @@ def test_human_behavior():
         ua = config.get_random_user_agent()
         print(f"  {i+1}: {ua[:50]}...")
 
-    print("\n📋 Случайные заголовки:")
+    print("\n[INFO] Случайные заголовки:")
     headers = config.get_random_headers()
     for key, value in list(headers.items())[:3]:
         print(f"  {key}: {value}")
@@ -141,12 +141,12 @@ def save_test_results(results: dict, filename: str = "stealth_test_results.json"
             json.dump(results, f, ensure_ascii=False, indent=2)
         print(f"💾 Результаты сохранены в {filename}")
     except Exception as e:
-        print(f"[ERROR] Ошибка сохранения: {e}")
+        print(f"[ERROR] Error сохранения: {e}")
 
 
 def main():
     """Главная функция тестирования"""
-    print("🚀 Запуск тестов стелс-парсера NEO")
+    print("[START] Start тестов стелс-парсера NEO")
     print("=" * 50)
 
     all_results = {"timestamp": time.strftime("%Y-%m-%d %H:%M:%S"), "tests": {}}
@@ -167,14 +167,14 @@ def main():
 
         # Тест 4: Детектирование ботов (осторожно - может быть медленным)
         print("\n" + "=" * 20 + " ТЕСТ 4 " + "=" * 20)
-        print("⚠️ Этот тест может быть медленным...")
+        print("[WARN] Этот тест может быть медленным...")
         user_input = input("Продолжить? (y/n): ")
         if user_input.lower() == "y":
             test_bot_detection_sites()
 
         # Тест 5: Cloudflare (очень осторожно)
         print("\n" + "=" * 20 + " ТЕСТ 5 " + "=" * 20)
-        print("⚠️ Этот тест может вызвать блокировку IP...")
+        print("[WARN] Этот тест может вызвать блокировку IP...")
         user_input = input("Продолжить? (y/n): ")
         if user_input.lower() == "y":
             test_cloudflare_bypass()
@@ -182,11 +182,11 @@ def main():
     except KeyboardInterrupt:
         print("\n⏹️ Тесты прерваны пользователем")
     except Exception as e:
-        print(f"\n[ERROR] Критическая ошибка: {e}")
+        print(f"\n[ERROR] Критическая error: {e}")
 
     finally:
         print("\n" + "=" * 50)
-        print("🏁 Тестирование завершено!")
+        print("🏁 Testing completed!")
 
         # Сохраняем результаты
         save_test_results(all_results)
