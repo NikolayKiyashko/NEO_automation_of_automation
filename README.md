@@ -296,7 +296,7 @@ python chaos_engineering/chaos_cli.py monitor --duration 300
 Advanced performance testing and optimization.
 
 ```bash
-# Run performance benchmark
+# Run performance benchmark (if available)
 python performance_optimization/performance_cli.py run --type load_test
 
 # Generate performance report
@@ -307,7 +307,7 @@ python performance_optimization/performance_cli.py report --save
 Complex business scenario testing and validation.
 
 ```bash
-# Run E2E scenarios
+# Run E2E scenarios (if available)
 python e2e_scenarios/scenario_cli.py run --scenario user_registration
 
 # Monitor scenario execution
@@ -318,7 +318,7 @@ python e2e_scenarios/scenario_cli.py monitor --live
 Comprehensive monitoring and observability system.
 
 ```bash
-# Start monitoring
+# Start monitoring (if available)
 python monitoring_observability/monitoring_cli.py start --interval 30
 
 # View metrics
