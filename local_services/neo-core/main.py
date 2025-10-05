@@ -28,7 +28,12 @@ app = FastAPI(
 # CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://localhost:8000", "http://127.0.0.1:3000", "http://127.0.0.1:8000"],
+    allow_origins=[
+        "http://localhost:3000",
+        "http://localhost:8000",
+        "http://127.0.0.1:3000",
+        "http://127.0.0.1:8000",
+    ],
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE"],
     allow_headers=["*"],
@@ -172,7 +177,9 @@ async def analyze_project(config: ProjectConfig, request: Request):
 
         if not ai_analyzer:
             # Fallback when AI is not available - create test plan from parsed data
-            parsing_data = config.settings.get("parsing_data", {}) if config.settings else {}
+            parsing_data = (
+                config.settings.get("parsing_data", {}) if config.settings else {}
+            )
 
             # Extract specific test scenarios from parsed data
             test_scenarios = []
@@ -188,7 +195,9 @@ async def analyze_project(config: ProjectConfig, request: Request):
 
                 if website_data.get("buttons"):
                     button_count = len(website_data["buttons"])
-                    test_scenarios.append(f"Button interaction tests ({button_count} buttons)")
+                    test_scenarios.append(
+                        f"Button interaction tests ({button_count} buttons)"
+                    )
                     test_scenarios.append("Button click functionality tests")
 
                 if website_data.get("links"):
@@ -208,7 +217,9 @@ async def analyze_project(config: ProjectConfig, request: Request):
 
                 if website_data.get("content_areas"):
                     content_count = len(website_data["content_areas"])
-                    test_scenarios.append(f"Content verification tests ({content_count} areas)")
+                    test_scenarios.append(
+                        f"Content verification tests ({content_count} areas)"
+                    )
                     test_scenarios.append("Content accessibility tests")
 
                 if website_data.get("api_endpoints"):
@@ -323,7 +334,9 @@ async def analyze_web_application(request: WebAppAnalysisRequest):
         raise HTTPException(status_code=503, detail="AI Analyzer not available")
 
     try:
-        result = ai_analyzer.analyze_web_application(request.parsed_data, request.business_context)
+        result = ai_analyzer.analyze_web_application(
+            request.parsed_data, request.business_context
+        )
         return {"status": "success", "analysis": result}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
@@ -409,7 +422,9 @@ async def analyze_from_parser_data(parser_data: Dict[str, Any], request: Request
         # Extract core data from parser response
         core_data = parser_data.get("core_service_data", {})
         if not core_data:
-            raise HTTPException(status_code=400, detail="No core service data found in parser response")
+            raise HTTPException(
+                status_code=400, detail="No core service data found in parser response"
+            )
 
         # Create enhanced test plan using rich parser data
         test_plan = await _create_enhanced_test_plan(core_data)
@@ -427,8 +442,12 @@ async def analyze_from_parser_data(parser_data: Dict[str, Any], request: Request
             "business_insights": business_insights,
             "recommendations": recommendations,
             "parser_metadata": {
-                "total_pages_analyzed": core_data.get("metadata", {}).get("total_pages_analyzed", 0),
-                "confidence_score": core_data.get("metadata", {}).get("confidence_score", 0.0),
+                "total_pages_analyzed": core_data.get("metadata", {}).get(
+                    "total_pages_analyzed", 0
+                ),
+                "confidence_score": core_data.get("metadata", {}).get(
+                    "confidence_score", 0.0
+                ),
                 "success_rate": core_data.get("metadata", {}).get("success_rate", 0.0),
             },
             "next_steps": [
@@ -474,7 +493,9 @@ async def comprehensive_analysis(
         # Extract core data from parser response
         core_data = parser_data.get("core_service_data", {})
         if not core_data:
-            raise HTTPException(status_code=400, detail="No core service data found in parser response")
+            raise HTTPException(
+                status_code=400, detail="No core service data found in parser response"
+            )
 
         # Perform comprehensive analysis
         analysis_result = enhanced_ai_analyzer.analyze_comprehensive_site_data(
@@ -558,7 +579,8 @@ async def process_requirements_changes(
 
         if result.get("status") == "error":
             raise HTTPException(
-                status_code=500, detail=f"Requirements change processing failed: {result.get('error', 'Unknown error')}"
+                status_code=500,
+                detail=f"Requirements change processing failed: {result.get('error', 'Unknown error')}",
             )
 
         logger.info("Requirements changes processed successfully")
@@ -618,12 +640,15 @@ async def requirements_evolution_workflow(
 
         if requirements_analysis.get("status") == "error":
             raise HTTPException(
-                status_code=500, detail=f"Requirements analysis failed: {requirements_analysis.get('error')}"
+                status_code=500,
+                detail=f"Requirements analysis failed: {requirements_analysis.get('error')}",
             )
 
         # Step 2: Determine if parser is needed
         logger.info("Step 2: Determining if parser is needed")
-        parser_needed = _determine_parser_necessity(requirements_analysis, new_requirements)
+        parser_needed = _determine_parser_necessity(
+            requirements_analysis, new_requirements
+        )
 
         parsed_data = None
         if parser_needed and target_url:
@@ -638,13 +663,17 @@ async def requirements_evolution_workflow(
 
         # Step 5: Generate missing test cases
         logger.info("Step 5: Generating missing test cases")
-        missing_tests = _generate_missing_test_cases(requirements_analysis, data_changes, parsed_data)
+        missing_tests = _generate_missing_test_cases(
+            requirements_analysis, data_changes, parsed_data
+        )
 
         # Step 6: Backup existing framework (if enabled)
         backup_info = None
         if backup_enabled:
             logger.info("Step 6: Creating backup of existing framework")
-            backup_info = _create_framework_backup(white_rabbit_path, change_description)
+            backup_info = _create_framework_backup(
+                white_rabbit_path, change_description
+            )
 
         # Step 7: Enrich existing framework
         logger.info("Step 7: Enriching existing framework")
@@ -676,9 +705,13 @@ async def requirements_evolution_workflow(
             "backup_info": backup_info,
             "enrichment_result": enrichment_result,
             "summary": {
-                "total_changes": requirements_analysis.get("versioning_info", {}).get("changes_count", 0),
+                "total_changes": requirements_analysis.get("versioning_info", {}).get(
+                    "changes_count", 0
+                ),
                 "new_tests_added": len(missing_tests.get("new_test_cases", [])),
-                "existing_tests_updated": len(requirements_analysis.get("tests_to_update", [])),
+                "existing_tests_updated": len(
+                    requirements_analysis.get("tests_to_update", [])
+                ),
                 "framework_enriched": True,
             },
         }
@@ -691,7 +724,9 @@ async def requirements_evolution_workflow(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-def _determine_parser_necessity(_requirements_analysis: Dict[str, Any], new_requirements: Dict[str, Any]) -> bool:
+def _determine_parser_necessity(
+    _requirements_analysis: Dict[str, Any], new_requirements: Dict[str, Any]
+) -> bool:
     """Determines if parser is needed based on changes"""
     logger.info("Determining parser necessity")
 
@@ -714,7 +749,9 @@ def _determine_parser_necessity(_requirements_analysis: Dict[str, Any], new_requ
         return True
 
     # Check if there are breaking changes that might affect UI
-    change_impact = _requirements_analysis.get("versioning_info", {}).get("change_impact", {})
+    change_impact = _requirements_analysis.get("versioning_info", {}).get(
+        "change_impact", {}
+    )
     breaking_changes = change_impact.get("breaking_changes", 0)
 
     if breaking_changes > 0:
@@ -790,7 +827,9 @@ def _analyze_data_changes(
 
 
 def _generate_missing_test_cases(
-    requirements_analysis: Dict[str, Any], data_changes: Dict[str, Any], _parsed_data: Optional[Dict[str, Any]]
+    requirements_analysis: Dict[str, Any],
+    data_changes: Dict[str, Any],
+    _parsed_data: Optional[Dict[str, Any]],
 ) -> Dict[str, Any]:
     """Generates missing test cases based on new requirements and data changes"""
     logger.info("Generating missing test cases")
@@ -854,8 +893,12 @@ def _generate_missing_test_cases(
         "new_test_cases": new_test_cases,
         "total_generated": len(new_test_cases),
         "generation_sources": {
-            "requirements_based": len([t for t in new_test_cases if t["source"] == "requirements_change"]),
-            "parser_based": len([t for t in new_test_cases if t["source"] == "parser_data"]),
+            "requirements_based": len(
+                [t for t in new_test_cases if t["source"] == "requirements_change"]
+            ),
+            "parser_based": len(
+                [t for t in new_test_cases if t["source"] == "parser_data"]
+            ),
         },
     }
 
@@ -863,7 +906,9 @@ def _generate_missing_test_cases(
     return missing_tests
 
 
-def _create_framework_backup(white_rabbit_path: str, change_description: str) -> Dict[str, Any]:
+def _create_framework_backup(
+    white_rabbit_path: str, change_description: str
+) -> Dict[str, Any]:
     """Creates backup of existing framework before enrichment"""
     logger.info(f"Creating backup of framework at: {white_rabbit_path}")
 
@@ -917,7 +962,8 @@ def _enrich_existing_framework(
         enrichment_result = {
             "status": "success",
             "framework_path": white_rabbit_path,
-            "backup_available": backup_info is not None and backup_info.get("status") == "success",
+            "backup_available": backup_info is not None
+            and backup_info.get("status") == "success",
             "enrichment_timestamp": datetime.now().isoformat(),
             "changes_applied": [],
             "files_modified": [],
@@ -929,20 +975,30 @@ def _enrich_existing_framework(
         for test_case in new_test_cases:
             # This would actually create the test files
             enrichment_result["files_added"].append(f"tests/{test_case['name']}.py")
-            enrichment_result["changes_applied"].append(f"Added test: {test_case['name']}")
+            enrichment_result["changes_applied"].append(
+                f"Added test: {test_case['name']}"
+            )
 
         # Update existing tests based on requirements changes
         tests_to_update = requirements_analysis.get("tests_to_update", [])
         for test_update in tests_to_update:
-            enrichment_result["files_modified"].append(f"tests/{test_update['requirement_id']}.py")
-            enrichment_result["changes_applied"].append(f"Updated test: {test_update['requirement_id']}")
+            enrichment_result["files_modified"].append(
+                f"tests/{test_update['requirement_id']}.py"
+            )
+            enrichment_result["changes_applied"].append(
+                f"Updated test: {test_update['requirement_id']}"
+            )
 
         # Update locators if needed
         tests_to_add = requirements_analysis.get("tests_to_add", [])
-        locator_updates = len([t for t in tests_to_add if "locator" in t.get("requirement_id", "")])
+        locator_updates = len(
+            [t for t in tests_to_add if "locator" in t.get("requirement_id", "")]
+        )
         if locator_updates > 0:
             enrichment_result["files_modified"].append("src/locators/locators.py")
-            enrichment_result["changes_applied"].append(f"Updated {locator_updates} locators")
+            enrichment_result["changes_applied"].append(
+                f"Updated {locator_updates} locators"
+            )
 
         enrichment_result["summary"] = {
             "total_changes": len(enrichment_result["changes_applied"]),
@@ -970,7 +1026,9 @@ async def _create_enhanced_test_plan(core_data: Dict[str, Any]) -> Dict[str, Any
 
     # Calculate complexity based on element counts
     total_elements = sum(len(website_data.get(key, [])) for key in website_data.keys())
-    complexity = "high" if total_elements > 50 else "medium" if total_elements > 20 else "low"
+    complexity = (
+        "high" if total_elements > 50 else "medium" if total_elements > 20 else "low"
+    )
 
     # Estimate time based on complexity and elements
     base_time = 2 if complexity == "low" else 4 if complexity == "medium" else 6
@@ -1008,9 +1066,15 @@ async def _extract_business_insights(
 ) -> Dict[str, Any]:
     """Extract business insights from intelligence data"""
     insights = {
-        "technology_stack": intelligence_data.get("site_structure", {}).get("technology_analysis", {}),
-        "security_level": intelligence_data.get("security_assessment", {}).get("security_level", "unknown"),
-        "performance_score": intelligence_data.get("performance_analysis", {}).get("accessibility_score", 0.0),
+        "technology_stack": intelligence_data.get("site_structure", {}).get(
+            "technology_analysis", {}
+        ),
+        "security_level": intelligence_data.get("security_assessment", {}).get(
+            "security_level", "unknown"
+        ),
+        "performance_score": intelligence_data.get("performance_analysis", {}).get(
+            "accessibility_score", 0.0
+        ),
         "business_logic_complexity": "medium",  # Could be enhanced with more analysis
         "user_interaction_patterns": [],
         "data_flow_analysis": {},
