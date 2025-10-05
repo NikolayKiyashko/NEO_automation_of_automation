@@ -132,11 +132,72 @@ Check service health status.
 }
 ```
 
-### **Analyze Project**
+### **Comprehensive Analysis**
+
+**POST** `/comprehensive-analysis`
+
+Perform comprehensive analysis with user documentation and existing framework integration.
+
+**Request Body**:
+```json
+{
+  "parser_data": {
+    "url": "https://example.com",
+    "crawl_results": {...},
+    "parse_results": {...}
+  },
+  "user_documentation": {
+    "analytical_docs": {...},
+    "technical_docs": {...},
+    "test_docs": {...}
+  },
+  "test_data": {...},
+  "existing_framework_path": "/path/to/existing/framework"
+}
+```
+
+### **Requirements Evolution Workflow**
+
+**POST** `/requirements-evolution-workflow`
+
+Complete workflow for handling requirements changes with intelligent processing.
+
+**Request Body**:
+```json
+{
+  "new_requirements": {
+    "design_docs": {...},
+    "analytical_docs": {...},
+    "technical_docs": {...}
+  },
+  "change_description": "Added express checkout functionality",
+  "target_url": "https://example.com",
+  "white_rabbit_path": "white_rabbit",
+  "backup_enabled": true
+}
+```
+
+### **Process Requirements Changes**
+
+**POST** `/process-requirements-changes`
+
+Process changes in requirements and update framework accordingly.
+
+**Request Body**:
+```json
+{
+  "new_documentation": {...},
+  "change_description": "Updated business rules",
+  "existing_framework_path": "/path/to/framework",
+  "update_mode": "incremental"
+}
+```
+
+### **Legacy Analyze Project**
 
 **POST** `/analyze`
 
-Analyze a project and generate recommendations.
+Analyze a project and generate recommendations (legacy endpoint).
 
 **Request Body**:
 ```json

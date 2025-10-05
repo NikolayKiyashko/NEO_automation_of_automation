@@ -8,6 +8,17 @@
 
 **NEO Framework** is a comprehensive, enterprise-grade automated testing and quality assurance platform designed to streamline the entire testing lifecycle. Built with modern technologies and best practices, it provides everything needed for effective test automation, from simple unit tests to complex end-to-end scenarios.
 
+## 🆕 **NEW: Requirements Evolution Workflow**
+
+NEO Framework now includes **intelligent requirements evolution capabilities** that automatically handle changes in project requirements:
+
+- 🔄 **Automatic Change Detection**: Compares new requirements with previous versions
+- 🧠 **Smart Parser Integration**: Determines when parsing is needed based on changes
+- 💾 **Automatic Backup**: Creates timestamped backups before any modifications
+- 🚀 **Framework Enrichment**: Automatically adds new tests based on requirement changes
+- 📊 **Change Impact Analysis**: Assesses the impact of changes on existing tests
+- 🔧 **Migration Support**: Migrates existing frameworks to NEO architecture
+
 ## [START] Quick Start
 
 ### **Prerequisites**
@@ -88,18 +99,38 @@ curl -X POST "http://localhost:8000/comprehensive-analysis" \
 ### **Manual API Usage**
 
 ```bash
-# 1. Parse website (legacy)
+# NEW: Requirements Evolution Workflow (Main Entry Point)
+curl -X POST "http://localhost:8000/requirements-evolution-workflow" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "new_requirements": {
+      "design_docs": {
+        "ui_components": [{"name": "new_button", "selector": "#new-btn"}]
+      }
+    },
+    "change_description": "Added new button functionality",
+    "target_url": "https://example.com",
+    "backup_enabled": true
+  }'
+
+# Comprehensive Analysis with Framework Migration
+curl -X POST "http://localhost:8000/comprehensive-analysis" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "parser_data": {...},
+    "user_documentation": {...},
+    "existing_framework_path": "/path/to/existing/framework"
+  }'
+
+# Legacy: Parse website
 curl -X POST "http://localhost:8001/parse-stealth" \
   -H "Content-Type: application/json" \
   -d '{"url": "https://example.com", "stealth_mode": true}'
 
-# 2. Generate enterprise framework
+# Generate enterprise framework
 curl -X POST "http://localhost:8002/generate-enterprise-framework" \
   -H "Content-Type: application/json" \
   -d '{"project_name": "MyApp", "framework_type": "enterprise"}'
-
-# 3. Run tests via Selenium Hub
-curl -X GET "http://localhost:4444/wd/hub/status"
 ```
 
 ## [UPDATE] Complete Workflow

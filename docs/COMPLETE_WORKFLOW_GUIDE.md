@@ -241,9 +241,64 @@ white_rabbit/project_name/
 └── scripts/                      # Helper scripts
 ```
 
-### **ШАГ 6: Выполнение тестов**
+### **ШАГ 6: Обработка изменений требований (НОВОЕ)**
 
-#### **6.1 Запуск тестового оркестратора**
+#### **6.1 Requirements Evolution Workflow**
+```python
+# Полный воркфлоу обработки изменений требований:
+# - Анализ новых требований против предыдущей версии
+# - Определение необходимости парсера
+# - Парсинг приложения (если нужен)
+# - Сравнение данных с предыдущей версией
+# - Генерация недостающих тестов
+# - Backup существующего фреймворка
+# - Обогащение фреймворка новыми тестами
+
+POST /requirements-evolution-workflow
+{
+  "new_requirements": {
+    "design_docs": {
+      "ui_components": [
+        {
+          "name": "express_checkout_button",
+          "selector": "#express-checkout-btn",
+          "properties": ["blue", "large", "animated"]
+        }
+      ]
+    },
+    "analytical_docs": {
+      "business_rules": [
+        "Express checkout available for verified users",
+        "Auto-fill shipping information from profile"
+      ]
+    }
+  },
+  "change_description": "Added express checkout functionality",
+  "target_url": "https://example.com",
+  "white_rabbit_path": "white_rabbit",
+  "backup_enabled": true
+}
+```
+
+#### **6.2 Миграция существующих фреймворков**
+```python
+# Анализ и миграция существующих фреймворков:
+# - Извлечение всех данных (тесты, локаторы, конфигурации)
+# - Конвертация в NEO формат
+# - Интеграция с AI-генерированными тестами
+# - Обогащение существующих тестов
+
+POST /comprehensive-analysis
+{
+  "parser_data": {...},
+  "user_documentation": {...},
+  "existing_framework_path": "/path/to/existing/framework"
+}
+```
+
+### **ШАГ 7: Выполнение тестов**
+
+#### **7.1 Запуск тестового оркестратора**
 ```python
 # TestOrchestrator выполняет:
 # - Последовательное выполнение по типам
