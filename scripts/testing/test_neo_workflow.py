@@ -5,8 +5,6 @@ Automated test of the complete workflow
 """
 
 import requests
-import time
-import json
 from typing import Dict, Any
 
 # Service URLs

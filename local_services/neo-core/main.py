@@ -70,7 +70,7 @@ async def security_middleware_handler(request: Request, call_next):
             content={"detail": e.detail},
             headers=security_middleware.create_security_headers(),
         )
-    except Exception as e:
+    except Exception:
         return JSONResponse(
             status_code=500,
             content={"detail": "Internal server error"},
@@ -794,13 +794,13 @@ async def _parse_target_application(target_url: str) -> Dict[str, Any]:
 
     try:
         # Call NEO-Parser service
-        _parser_request = {
-            "url": target_url,
-            "max_depth": 3,
-            "parse_forms": True,
-            "parse_interactions": True,
-            "extract_locators": True,
-        }
+        # parser_request = {
+        #     "url": target_url,
+        #     "max_depth": 3,
+        #     "parse_forms": True,
+        #     "parse_interactions": True,
+        #     "extract_locators": True,
+        # }
 
         # This would be an actual HTTP call to NEO-Parser service
         # For now, we'll simulate the response

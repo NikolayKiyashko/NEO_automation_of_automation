@@ -3,12 +3,9 @@ NEO Framework Generator - Universal Test Framework Generation
 Generates enterprise test frameworks for any website based on parsing data
 """
 
-import os
 import shutil
-import json
-import re
 from pathlib import Path
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List
 from urllib.parse import urlparse
 import logging
 
@@ -129,7 +126,7 @@ class FrameworkGenerator:
                 shutil.copytree(item, output_path / item.name, dirs_exist_ok=True)
 
     def _generate_page_objects(self, parsing_data: Dict[str, Any], website_info: Dict[str, Any],
-                             output_path: Path, framework_type: str) -> List[str]:
+                               output_path: Path, framework_type: str) -> List[str]:
         """Generate Page Objects based on real website elements"""
         generated_files = []
 
@@ -155,7 +152,7 @@ class FrameworkGenerator:
         return generated_files
 
     def _generate_python_page_object(self, website_info: Dict[str, Any], forms: List[Dict],
-                                   buttons: List[Dict], inputs: List[Dict], output_path: Path) -> str:
+                                     buttons: List[Dict], inputs: List[Dict], output_path: Path) -> str:
         """Generate Python Page Object with Allure integration"""
 
         site_name = website_info["site_name"]
@@ -287,11 +284,10 @@ class {site_name.title()}Page(BasePage):
         return str(page_file)
 
     def _generate_javascript_page_object(self, website_info: Dict[str, Any], forms: List[Dict],
-                                       buttons: List[Dict], inputs: List[Dict], output_path: Path) -> str:
+                                         buttons: List[Dict], inputs: List[Dict], output_path: Path) -> str:
         """Generate JavaScript Page Object"""
 
         site_name = website_info["site_name"]
-        domain = website_info["domain"]
 
         page_object_content = f'''/**
  * {website_info['title']} Page Object Model
@@ -409,7 +405,7 @@ module.exports = {{ {site_name.charAt(0).toUpperCase() + site_name.slice(1)}Page
         return "\n\n".join(methods) if methods else "    # No specific methods generated"
 
     def _generate_tests(self, parsing_data: Dict[str, Any], test_plan: Dict[str, Any],
-                       website_info: Dict[str, Any], output_path: Path, framework_type: str) -> List[str]:
+                        website_info: Dict[str, Any], output_path: Path, framework_type: str) -> List[str]:
         """Generate tests based on real website functionality"""
         generated_files = []
 
@@ -426,7 +422,7 @@ module.exports = {{ {site_name.charAt(0).toUpperCase() + site_name.slice(1)}Page
         return generated_files
 
     def _generate_python_tests(self, parsing_data: Dict[str, Any], test_plan: Dict[str, Any],
-                             website_info: Dict[str, Any], output_path: Path) -> List[str]:
+                               website_info: Dict[str, Any], output_path: Path) -> List[str]:
         """Generate Python tests with pytest markers and Allure"""
         generated_files = []
         site_name = website_info["site_name"]
@@ -512,7 +508,7 @@ class Test{site_name.title()}Smoke:
         return str(test_file)
 
     def _generate_e2e_form_tests(self, site_name: str, website_info: Dict[str, Any],
-                               forms: List[Dict], output_path: Path) -> str:
+                                 forms: List[Dict], output_path: Path) -> str:
         """Generate E2E form tests"""
         test_content = f'''"""
 E2E form tests for {website_info['domain']}
@@ -673,7 +669,7 @@ class Test{site_name.title()}Visual:
         return str(test_file)
 
     def _generate_javascript_tests(self, parsing_data: Dict[str, Any], test_plan: Dict[str, Any],
-                                 website_info: Dict[str, Any], output_path: Path) -> List[str]:
+                                   website_info: Dict[str, Any], output_path: Path) -> List[str]:
         """Generate JavaScript tests"""
         generated_files = []
         # Implementation for JavaScript tests would go here
@@ -685,7 +681,7 @@ class Test{site_name.title()}Visual:
 
         # Generate pytest.ini for Python
         if framework_type == "python":
-            pytest_config = f'''[tool:pytest]
+            pytest_config = """[tool:pytest]
 testpaths = src/tests
 python_files = test_*.py
 python_classes = Test*
@@ -705,7 +701,7 @@ markers =
     visual: marks tests as visual tests
     regression: marks tests as regression tests
     slow: marks tests as slow running
-'''
+"""
             pytest_file = output_path / "pytest.ini"
             pytest_file.write_text(pytest_config, encoding="utf-8")
             generated_files.append(str(pytest_file))
