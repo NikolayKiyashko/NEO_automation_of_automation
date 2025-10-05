@@ -17,8 +17,8 @@ class TestGenerator:
         """Initialize test generator"""
         self.templates_dir = templates_dir
         self.env = Environment(
-            loader=FileSystemLoader(templates_dir), 
-            trim_blocks=True, 
+            loader=FileSystemLoader(templates_dir),
+            trim_blocks=True,
             lstrip_blocks=True,
             autoescape=True
         )
@@ -43,6 +43,7 @@ class TestGenerator:
         test_plan: Dict[str, Any],
         framework: str = "python_selenium",
         output_dir: str = "generated_tests",
+        parsing_data: Dict[str, Any] = None,
     ) -> Dict[str, Any]:
         """
         Generate tests based on project data and test plan
@@ -66,7 +67,7 @@ class TestGenerator:
             # Generate E2E tests
             if "e2e" in test_plan.get("test_types", []):
                 e2e_files = self._generate_e2e_tests(
-                    project_data, test_plan, framework, output_path
+                    project_data, test_plan, framework, output_path, parsing_data
                 )
                 generated_files.extend(e2e_files)
 
@@ -106,6 +107,7 @@ class TestGenerator:
         test_plan: Dict[str, Any],
         framework: str,
         output_path: Path,
+        parsing_data: Dict[str, Any] = None,
     ) -> List[Dict[str, Any]]:
         """Generate E2E test files"""
         generated_files = []
@@ -114,8 +116,8 @@ class TestGenerator:
         test_scenarios = test_plan.get("test_scenarios", [])
 
         if not test_scenarios:
-            # Generate basic test scenarios from project data
-            test_scenarios = self._generate_basic_scenarios(project_data)
+            # Generate basic test scenarios from project data and parsing data
+            test_scenarios = self._generate_basic_scenarios(project_data, parsing_data)
 
         # Group scenarios by functionality
         scenario_groups = self._group_scenarios_by_functionality(test_scenarios)
@@ -227,7 +229,7 @@ class TestGenerator:
             return None
 
     def _generate_basic_scenarios(
-        self, project_data: Dict[str, Any]
+        self, project_data: Dict[str, Any], parsing_data: Dict[str, Any] = None
     ) -> List[Dict[str, Any]]:
         """Generate basic test scenarios from project data"""
         scenarios = []
@@ -250,19 +252,41 @@ class TestGenerator:
         elements = project_data.get("elements", {})
         forms = elements.get("forms", [])
 
+        # Use parsing_data if available (real form data from website)
+        if parsing_data and parsing_data.get("forms"):
+            forms = parsing_data.get("forms", [])
+        elif not forms:
+            forms = elements.get("forms", [])
+
         if forms:
-            scenarios.append(
-                {
-                    "name": "Form Submission",
-                    "description": "Test form submission functionality",
-                    "steps": [
-                        "Fill out form fields",
-                        "Submit form",
-                        "Verify submission response",
-                    ],
-                    "expected_result": "Form submits successfully",
-                }
-            )
+            # Create specific test scenarios based on real form fields
+            for i, form in enumerate(forms, 1):
+                form_inputs = form.get("inputs", [])
+                form_buttons = form.get("buttons", [])
+
+                if form_inputs:
+                    # Create test scenario for this specific form
+                    field_names = [inp.get("name", f"field_{j}") for j, inp in enumerate(form_inputs)]
+                    field_types = [inp.get("type", "text") for inp in form_inputs]
+
+                    scenarios.append(
+                        {
+                            "name": f"Form {i} Submission",
+                            "description": f"Test form submission with fields: {', '.join(field_names)}",
+                            "steps": [
+                                f"Fill out form fields: {', '.join(field_names)}",
+                                "Submit form",
+                                "Verify submission response",
+                            ],
+                            "expected_result": "Form submits successfully",
+                            "form_data": {
+                                "inputs": form_inputs,
+                                "buttons": form_buttons,
+                                "field_names": field_names,
+                                "field_types": field_types,
+                            }
+                        }
+                    )
 
         # Link navigation scenario
         links = elements.get("links", [])

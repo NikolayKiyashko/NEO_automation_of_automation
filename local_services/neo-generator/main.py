@@ -384,6 +384,7 @@ async def generate_advanced_tests(
             test_plan=test_plan,
             framework=framework,
             output_dir=output_dir,
+            parsing_data=project_data.get("parsing_data", {}) if project_data else {},
         )
 
         return result

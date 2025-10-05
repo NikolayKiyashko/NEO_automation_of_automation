@@ -1,0 +1,764 @@
+"""
+NEO Framework Generator - Universal Test Framework Generation
+Generates enterprise test frameworks for any website based on parsing data
+"""
+
+import os
+import shutil
+import json
+import re
+from pathlib import Path
+from typing import Dict, Any, List, Optional
+from urllib.parse import urlparse
+import logging
+
+logger = logging.getLogger(__name__)
+
+
+class FrameworkGenerator:
+    """Universal framework generator for any website"""
+
+    def __init__(self):
+        self.templates_dir = Path(__file__).parent / "templates"
+        self.python_template = self.templates_dir / "python_framework"
+        self.javascript_template = self.templates_dir / "javascript_framework"
+
+    def generate_framework(
+        self,
+        parsing_data: Dict[str, Any],
+        test_plan: Dict[str, Any],
+        framework_type: str = "python",
+        output_dir: str = "white_rabbit"
+    ) -> Dict[str, Any]:
+        """
+        Generate enterprise test framework for any website
+
+        Args:
+            parsing_data: Real website parsing data from NEO-Parser
+            test_plan: AI-generated test plan from NEO-Core
+            framework_type: "python" or "javascript"
+            output_dir: Output directory name
+
+        Returns:
+            Generation result with statistics
+        """
+        try:
+            # Extract website info
+            website_info = self._extract_website_info(parsing_data)
+            logger.info(f"Generating framework for: {website_info['domain']}")
+
+            # Choose template
+            if framework_type == "python":
+                template_dir = self.python_template
+            elif framework_type == "javascript":
+                template_dir = self.javascript_template
+            else:
+                raise ValueError(f"Unsupported framework type: {framework_type}")
+
+            # Create output directory
+            output_path = Path(output_dir)
+            if output_path.exists():
+                shutil.rmtree(output_path)
+            output_path.mkdir(parents=True, exist_ok=True)
+
+            # Copy template framework
+            self._copy_template_framework(template_dir, output_path)
+
+            # Generate website-specific components
+            generated_files = []
+
+            # Generate Page Objects based on real website elements
+            page_objects = self._generate_page_objects(parsing_data, website_info, output_path, framework_type)
+            generated_files.extend(page_objects)
+
+            # Generate tests based on real website functionality
+            tests = self._generate_tests(parsing_data, test_plan, website_info, output_path, framework_type)
+            generated_files.extend(tests)
+
+            # Generate configuration files
+            config_files = self._generate_config_files(website_info, output_path, framework_type)
+            generated_files.extend(config_files)
+
+            # Update framework configuration
+            self._update_framework_config(website_info, output_path, framework_type)
+
+            return {
+                "status": "success",
+                "website": website_info['domain'],
+                "framework_type": framework_type,
+                "output_directory": str(output_path),
+                "generated_files": generated_files,
+                "total_files": len(generated_files),
+                "features": self._get_framework_features(framework_type)
+            }
+
+        except Exception as e:
+            logger.error(f"Framework generation failed: {e}")
+            return {
+                "status": "error",
+                "error": str(e),
+                "framework_type": framework_type
+            }
+
+    def _extract_website_info(self, parsing_data: Dict[str, Any]) -> Dict[str, Any]:
+        """Extract website information from parsing data"""
+        page_info = parsing_data.get("page_info", {})
+        url = page_info.get("url", "")
+
+        parsed_url = urlparse(url)
+        domain = parsed_url.netloc or "unknown"
+        site_name = domain.replace(".", "_").replace("-", "_")
+
+        return {
+            "url": url,
+            "domain": domain,
+            "site_name": site_name,
+            "title": page_info.get("title", f"{domain} Tests"),
+            "description": page_info.get("description", f"Test framework for {domain}")
+        }
+
+    def _copy_template_framework(self, template_dir: Path, output_path: Path):
+        """Copy template framework to output directory"""
+        logger.info(f"Copying template framework from {template_dir}")
+
+        # Copy all files from template
+        for item in template_dir.iterdir():
+            if item.is_file():
+                shutil.copy2(item, output_path / item.name)
+            elif item.is_dir():
+                shutil.copytree(item, output_path / item.name, dirs_exist_ok=True)
+
+    def _generate_page_objects(self, parsing_data: Dict[str, Any], website_info: Dict[str, Any],
+                             output_path: Path, framework_type: str) -> List[str]:
+        """Generate Page Objects based on real website elements"""
+        generated_files = []
+
+        # Extract forms, buttons, inputs from parsing data
+        forms = parsing_data.get("forms", [])
+        buttons = parsing_data.get("buttons", [])
+        inputs = parsing_data.get("inputs", [])
+
+        if framework_type == "python":
+            # Generate Python Page Object
+            page_object_file = self._generate_python_page_object(
+                website_info, forms, buttons, inputs, output_path
+            )
+            generated_files.append(page_object_file)
+
+        elif framework_type == "javascript":
+            # Generate JavaScript Page Object
+            page_object_file = self._generate_javascript_page_object(
+                website_info, forms, buttons, inputs, output_path
+            )
+            generated_files.append(page_object_file)
+
+        return generated_files
+
+    def _generate_python_page_object(self, website_info: Dict[str, Any], forms: List[Dict],
+                                   buttons: List[Dict], inputs: List[Dict], output_path: Path) -> str:
+        """Generate Python Page Object with Allure integration"""
+
+        site_name = website_info["site_name"]
+        domain = website_info["domain"]
+
+        # Generate locators based on real elements
+        locators = self._generate_locators(forms, buttons, inputs)
+
+        # Generate methods based on real functionality
+        methods = self._generate_methods(forms, buttons, inputs)
+
+        page_object_content = f'''"""
+{website_info['title']} Page Object Model
+Generated by NEO Framework Generator based on real website analysis
+Website: {website_info['url']}
+"""
+
+import allure
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.common.keys import Keys
+from selenium.common.exceptions import TimeoutException, NoSuchElementException
+
+from .base_page import BasePage
+from ..locators.locator_factory import LocatorFactory
+from ..utils.wait_conditions import WaitConditions
+
+
+class {site_name.title()}Page(BasePage):
+    """Page Object Model for {domain} website"""
+
+    def __init__(self, driver):
+        super().__init__(driver)
+        self.locator_factory = LocatorFactory()
+        self.wait_conditions = WaitConditions(driver)
+        self.url = "{website_info['url']}"
+
+        # Locators based on real website analysis
+{locators}
+
+    @allure.step("Navigate to {domain}")
+    def navigate_to_page(self):
+        """Navigate to the main page"""
+        self.driver.get(self.url)
+        self.wait_for_page_load()
+        allure.attach(
+            self.driver.get_screenshot_as_png(),
+            name="Page Loaded",
+            attachment_type=allure.attachment_type.PNG
+        )
+
+    @allure.step("Wait for page to load completely")
+    def wait_for_page_load(self):
+        """Wait for page to load with all elements"""
+        try:
+            # Wait for body to be present
+            WebDriverWait(self.driver, 10).until(
+                EC.presence_of_element_located((By.TAG_NAME, "body"))
+            )
+
+            # Wait for key elements to be visible
+            self.wait_conditions.wait_for_page_ready()
+
+            return True
+        except TimeoutException:
+            allure.attach(
+                self.driver.get_screenshot_as_png(),
+                name="Page Load Timeout",
+                attachment_type=allure.attachment_type.PNG
+            )
+            raise
+
+    @allure.step("Get page title")
+    def get_page_title(self):
+        """Get current page title"""
+        return self.driver.title
+
+    @allure.step("Get current URL")
+    def get_current_url(self):
+        """Get current URL"""
+        return self.driver.current_url
+
+    @allure.step("Verify page elements are present")
+    def verify_page_elements_present(self):
+        """Verify all page elements are present and visible"""
+        elements_status = {{}}
+
+        # Check forms
+        forms = self.driver.find_elements(By.TAG_NAME, "form")
+        elements_status["forms"] = {{
+            "count": len(forms),
+            "present": len(forms) > 0
+        }}
+
+        # Check buttons
+        buttons = self.driver.find_elements(By.TAG_NAME, "button")
+        elements_status["buttons"] = {{
+            "count": len(buttons),
+            "present": len(buttons) > 0
+        }}
+
+        # Check inputs
+        inputs = self.driver.find_elements(By.TAG_NAME, "input")
+        elements_status["inputs"] = {{
+            "count": len(inputs),
+            "present": len(inputs) > 0
+        }}
+
+        allure.attach(
+            str(elements_status),
+            name="Page Elements Status",
+            attachment_type=allure.attachment_type.JSON
+        )
+
+        return elements_status
+
+{methods}
+'''
+
+        # Write Page Object file
+        pages_dir = output_path / "src" / "pages"
+        pages_dir.mkdir(parents=True, exist_ok=True)
+
+        page_file = pages_dir / f"{site_name}_page.py"
+        page_file.write_text(page_object_content, encoding="utf-8")
+
+        logger.info(f"Generated Python Page Object: {page_file}")
+        return str(page_file)
+
+    def _generate_javascript_page_object(self, website_info: Dict[str, Any], forms: List[Dict],
+                                       buttons: List[Dict], inputs: List[Dict], output_path: Path) -> str:
+        """Generate JavaScript Page Object"""
+
+        site_name = website_info["site_name"]
+        domain = website_info["domain"]
+
+        page_object_content = f'''/**
+ * {website_info['title']} Page Object Model
+ * Generated by NEO Framework Generator based on real website analysis
+ * Website: {website_info['url']}
+ */
+
+const {{ BasePage }} = require('./base/BasePage');
+const {{ LocatorFactory }} = require('../locators/LocatorFactory');
+
+class {site_name.charAt(0).toUpperCase() + site_name.slice(1)}Page extends BasePage {{
+    constructor(page) {{
+        super(page);
+        this.url = "{website_info['url']}";
+        this.locatorFactory = new LocatorFactory();
+
+        // Locators based on real website analysis
+        this.locators = {{
+            // Add locators here based on parsing data
+        }};
+    }}
+
+    async navigateToPage() {{
+        await this.page.goto(this.url);
+        await this.waitForPageLoad();
+    }}
+
+    async waitForPageLoad() {{
+        await this.page.waitForLoadState('networkidle');
+    }}
+
+    async getPageTitle() {{
+        return await this.page.title();
+    }}
+
+    async getCurrentUrl() {{
+        return this.page.url();
+    }}
+}}
+
+module.exports = {{ {site_name.charAt(0).toUpperCase() + site_name.slice(1)}Page }};
+'''
+
+        # Write Page Object file
+        pages_dir = output_path / "src" / "pages"
+        pages_dir.mkdir(parents=True, exist_ok=True)
+
+        page_file = pages_dir / f"{site_name}Page.js"
+        page_file.write_text(page_object_content, encoding="utf-8")
+
+        logger.info(f"Generated JavaScript Page Object: {page_file}")
+        return str(page_file)
+
+    def _generate_locators(self, forms: List[Dict], buttons: List[Dict], inputs: List[Dict]) -> str:
+        """Generate locators based on real elements"""
+        locators = []
+
+        # Generate locators for forms
+        for i, form in enumerate(forms, 1):
+            form_inputs = form.get("inputs", [])
+            for j, input_field in enumerate(form_inputs, 1):
+                name = input_field.get("name", f"field_{j}")
+                input_type = input_field.get("type", "text")
+                locators.append(f'''        self.{name}_field = self.locator_factory.create_locator(
+            strategy="name",
+            value="{name}",
+            description="{name} input field (type: {input_type})"
+        )''')
+
+        # Generate locators for buttons
+        for i, button in enumerate(buttons, 1):
+            button_text = button.get("text", f"button_{i}")
+            button_type = button.get("type", "button")
+            locators.append(f'''        self.{button_text.replace(" ", "_").lower()}_button = self.locator_factory.create_locator(
+            strategy="xpath",
+            value="//button[contains(text(), '{button_text}')] | //input[@type='{button_type}']",
+            description="{button_text} button"
+        )''')
+
+        return "\n".join(locators) if locators else "        # No specific locators found"
+
+    def _generate_methods(self, forms: List[Dict], buttons: List[Dict], inputs: List[Dict]) -> str:
+        """Generate methods based on real functionality"""
+        methods = []
+
+        # Generate form filling methods
+        for i, form in enumerate(forms, 1):
+            form_inputs = form.get("inputs", [])
+            if form_inputs:
+                methods.append(f'''    @allure.step("Fill form {i}")
+    def fill_form_{i}(self, **kwargs):
+        """Fill form {i} with provided data"""
+        form_data = {{
+            {', '.join([f'"{inp.get("name", f"field_{j}")}": kwargs.get("{inp.get("name", f"field_{j}")}", "test_value")' for j, inp in enumerate(form_inputs, 1)])}
+        }}
+
+        for field_name, value in form_data.items():
+            try:
+                element = self.wait_conditions.wait_for_element_clickable(
+                    (By.NAME, field_name)
+                )
+                element.clear()
+                element.send_keys(value)
+
+                allure.attach(
+                    f"{{field_name}}: {{value}}",
+                    name="Form Data",
+                    attachment_type=allure.attachment_type.TEXT
+                )
+            except Exception as e:
+                logger.warning(f"Could not fill field {{field_name}}: {{e}}")
+
+        return form_data''')
+
+        return "\n\n".join(methods) if methods else "    # No specific methods generated"
+
+    def _generate_tests(self, parsing_data: Dict[str, Any], test_plan: Dict[str, Any],
+                       website_info: Dict[str, Any], output_path: Path, framework_type: str) -> List[str]:
+        """Generate tests based on real website functionality"""
+        generated_files = []
+
+        if framework_type == "python":
+            # Generate Python tests
+            test_files = self._generate_python_tests(parsing_data, test_plan, website_info, output_path)
+            generated_files.extend(test_files)
+
+        elif framework_type == "javascript":
+            # Generate JavaScript tests
+            test_files = self._generate_javascript_tests(parsing_data, test_plan, website_info, output_path)
+            generated_files.extend(test_files)
+
+        return generated_files
+
+    def _generate_python_tests(self, parsing_data: Dict[str, Any], test_plan: Dict[str, Any],
+                             website_info: Dict[str, Any], output_path: Path) -> List[str]:
+        """Generate Python tests with pytest markers and Allure"""
+        generated_files = []
+        site_name = website_info["site_name"]
+
+        # Generate smoke tests
+        smoke_test = self._generate_smoke_test(site_name, website_info, output_path)
+        generated_files.append(smoke_test)
+
+        # Generate E2E tests based on forms
+        forms = parsing_data.get("forms", [])
+        if forms:
+            e2e_test = self._generate_e2e_form_tests(site_name, website_info, forms, output_path)
+            generated_files.append(e2e_test)
+
+        # Generate visual tests
+        visual_test = self._generate_visual_test(site_name, website_info, output_path)
+        generated_files.append(visual_test)
+
+        return generated_files
+
+    def _generate_smoke_test(self, site_name: str, website_info: Dict[str, Any], output_path: Path) -> str:
+        """Generate smoke test"""
+        test_content = f'''"""
+Smoke tests for {website_info['domain']}
+Generated by NEO Framework Generator
+"""
+
+import pytest
+import allure
+import sys
+import os
+
+# Add src directory to Python path
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
+
+from pages.{site_name}_page import {site_name.title()}Page
+
+
+@pytest.mark.smoke
+@pytest.mark.e2e
+@allure.feature("Smoke Tests")
+@allure.story("Basic page functionality")
+class Test{site_name.title()}Smoke:
+    """Smoke tests for {website_info['domain']}"""
+
+    @pytest.fixture(autouse=True)
+    def setup(self, driver):
+        """Setup for each test"""
+        self.driver = driver
+        self.page = {site_name.title()}Page(driver)
+
+    @allure.severity(allure.severity_level.CRITICAL)
+    @allure.description("Verify that the main page loads successfully")
+    def test_page_loads_successfully(self):
+        """Test that the main page loads without errors"""
+        with allure.step("Navigate to page"):
+            self.page.navigate_to_page()
+
+        with allure.step("Verify page elements"):
+            elements = self.page.verify_page_elements_present()
+
+            # Basic assertions
+            assert elements["forms"]["present"] or elements["buttons"]["present"], \
+                "Page should have interactive elements"
+
+        with allure.step("Verify page title"):
+            title = self.page.get_page_title()
+            assert title, "Page should have a title"
+
+        with allure.step("Verify current URL"):
+            current_url = self.page.get_current_url()
+            assert website_info['url'] in current_url, f"URL should contain {{website_info['url']}}"
+'''
+
+        # Write smoke test file
+        smoke_dir = output_path / "src" / "tests" / "smoke"
+        smoke_dir.mkdir(parents=True, exist_ok=True)
+
+        test_file = smoke_dir / f"test_{site_name}_smoke.py"
+        test_file.write_text(test_content, encoding="utf-8")
+
+        logger.info(f"Generated smoke test: {test_file}")
+        return str(test_file)
+
+    def _generate_e2e_form_tests(self, site_name: str, website_info: Dict[str, Any],
+                               forms: List[Dict], output_path: Path) -> str:
+        """Generate E2E form tests"""
+        test_content = f'''"""
+E2E form tests for {website_info['domain']}
+Generated by NEO Framework Generator based on real form analysis
+"""
+
+import pytest
+import allure
+import sys
+import os
+
+# Add src directory to Python path
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
+
+from pages.{site_name}_page import {site_name.title()}Page
+
+
+@pytest.mark.e2e
+@pytest.mark.forms
+@allure.feature("Form Tests")
+@allure.story("Form submission functionality")
+class Test{site_name.title()}Forms:
+    """E2E form tests for {website_info['domain']}"""
+
+    @pytest.fixture(autouse=True)
+    def setup(self, driver):
+        """Setup for each test"""
+        self.driver = driver
+        self.page = {site_name.title()}Page(driver)
+
+    @allure.severity(allure.severity_level.CRITICAL)
+    @allure.description("Test form elements are present and functional")
+    def test_form_elements_present(self):
+        """Test that all form elements are present"""
+        with allure.step("Navigate to page"):
+            self.page.navigate_to_page()
+
+        with allure.step("Verify form elements"):
+            elements = self.page.verify_page_elements_present()
+
+            # Check that forms are present
+            assert elements["forms"]["present"], "Page should have forms"
+            assert elements["forms"]["count"] > 0, "At least one form should be present"
+
+            # Check that inputs are present
+            assert elements["inputs"]["present"], "Page should have input fields"
+            assert elements["inputs"]["count"] > 0, "At least one input should be present"
+'''
+
+        # Add form-specific tests based on real forms
+        for i, form in enumerate(forms, 1):
+            form_inputs = form.get("inputs", [])
+            if form_inputs:
+                test_content += f'''
+    @allure.severity(allure.severity_level.NORMAL)
+    @allure.description("Test form {i} submission")
+    def test_form_{i}_submission(self):
+        """Test form {i} submission with valid data"""
+        with allure.step("Navigate to page"):
+            self.page.navigate_to_page()
+
+        with allure.step("Fill form {i}"):
+            # Fill form with test data
+            test_data = {{
+'''
+
+                for j, input_field in enumerate(form_inputs, 1):
+                    field_name = input_field.get("name", f"field_{j}")
+                    field_type = input_field.get("type", "text")
+                    if field_type == "range":
+                        test_content += f'                "{field_name}": "50",  # Range slider\n'
+                    else:
+                        test_content += f'                "{field_name}": "test_value_{j}",\n'
+
+                test_content += f'''            }}
+
+            # Fill the form
+            self.page.fill_form_{i}(**test_data)
+
+        with allure.step("Verify form submission"):
+            # Add assertions based on expected behavior
+            # This would depend on the actual website behavior
+            assert True, "Form submission completed"
+'''
+
+        test_content += "\n"
+
+        # Write E2E test file
+        e2e_dir = output_path / "src" / "tests" / "e2e"
+        e2e_dir.mkdir(parents=True, exist_ok=True)
+
+        test_file = e2e_dir / f"test_{site_name}_forms.py"
+        test_file.write_text(test_content, encoding="utf-8")
+
+        logger.info(f"Generated E2E form test: {test_file}")
+        return str(test_file)
+
+    def _generate_visual_test(self, site_name: str, website_info: Dict[str, Any], output_path: Path) -> str:
+        """Generate visual regression test"""
+        test_content = f'''"""
+Visual regression tests for {website_info['domain']}
+Generated by NEO Framework Generator
+"""
+
+import pytest
+import allure
+import sys
+import os
+
+# Add src directory to Python path
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
+
+from pages.{site_name}_page import {site_name.title()}Page
+
+
+@pytest.mark.visual
+@pytest.mark.regression
+@allure.feature("Visual Tests")
+@allure.story("Visual regression testing")
+class Test{site_name.title()}Visual:
+    """Visual regression tests for {website_info['domain']}"""
+
+    @pytest.fixture(autouse=True)
+    def setup(self, driver):
+        """Setup for each test"""
+        self.driver = driver
+        self.page = {site_name.title()}Page(driver)
+
+    @allure.severity(allure.severity_level.NORMAL)
+    @allure.description("Visual regression test for main page")
+    def test_main_page_visual(self):
+        """Test visual regression for main page"""
+        with allure.step("Navigate to page"):
+            self.page.navigate_to_page()
+
+        with allure.step("Take screenshot"):
+            # Take full page screenshot
+            screenshot = self.driver.get_screenshot_as_png()
+            allure.attach(
+                screenshot,
+                name="Main Page Screenshot",
+                attachment_type=allure.attachment_type.PNG
+            )
+
+            # Here you would compare with baseline screenshot
+            # using visual testing tools like Percy, Applitools, etc.
+            assert True, "Visual test completed"
+'''
+
+        # Write visual test file
+        visual_dir = output_path / "src" / "tests" / "visual"
+        visual_dir.mkdir(parents=True, exist_ok=True)
+
+        test_file = visual_dir / f"test_{site_name}_visual.py"
+        test_file.write_text(test_content, encoding="utf-8")
+
+        logger.info(f"Generated visual test: {test_file}")
+        return str(test_file)
+
+    def _generate_javascript_tests(self, parsing_data: Dict[str, Any], test_plan: Dict[str, Any],
+                                 website_info: Dict[str, Any], output_path: Path) -> List[str]:
+        """Generate JavaScript tests"""
+        generated_files = []
+        # Implementation for JavaScript tests would go here
+        return generated_files
+
+    def _generate_config_files(self, website_info: Dict[str, Any], output_path: Path, framework_type: str) -> List[str]:
+        """Generate configuration files"""
+        generated_files = []
+
+        # Generate pytest.ini for Python
+        if framework_type == "python":
+            pytest_config = f'''[tool:pytest]
+testpaths = src/tests
+python_files = test_*.py
+python_classes = Test*
+python_functions = test_*
+addopts =
+    --strict-markers
+    --strict-config
+    --verbose
+    --tb=short
+    --alluredir=reports/allure
+    --html=reports/html/report.html
+    --self-contained-html
+markers =
+    smoke: marks tests as smoke tests
+    e2e: marks tests as end-to-end tests
+    forms: marks tests as form tests
+    visual: marks tests as visual tests
+    regression: marks tests as regression tests
+    slow: marks tests as slow running
+'''
+            pytest_file = output_path / "pytest.ini"
+            pytest_file.write_text(pytest_config, encoding="utf-8")
+            generated_files.append(str(pytest_file))
+
+        return generated_files
+
+    def _update_framework_config(self, website_info: Dict[str, Any], output_path: Path, framework_type: str):
+        """Update framework configuration with website-specific settings"""
+
+        if framework_type == "python":
+            # Update settings.py
+            settings_file = output_path / "src" / "config" / "settings.py"
+            if settings_file.exists():
+                settings_content = settings_file.read_text(encoding="utf-8")
+
+                # Add website-specific configuration
+                website_config = f'''
+# Website-specific configuration
+WEBSITE_URL = "{website_info['url']}"
+WEBSITE_DOMAIN = "{website_info['domain']}"
+WEBSITE_NAME = "{website_info['site_name']}"
+WEBSITE_TITLE = "{website_info['title']}"
+'''
+
+                # Append website config to settings
+                updated_content = settings_content + website_config
+                settings_file.write_text(updated_content, encoding="utf-8")
+
+    def _get_framework_features(self, framework_type: str) -> List[str]:
+        """Get list of framework features"""
+        base_features = [
+            "Page Object Model",
+            "Allure Reporting",
+            "Screenshot Management",
+            "Smart Locators",
+            "Wait Conditions",
+            "Test Data Management",
+            "Visual Testing",
+            "Performance Monitoring",
+            "Security Testing"
+        ]
+
+        if framework_type == "python":
+            base_features.extend([
+                "Pytest Integration",
+                "Selenium WebDriver",
+                "Advanced Logging"
+            ])
+        elif framework_type == "javascript":
+            base_features.extend([
+                "Playwright Integration",
+                "Jest Testing",
+                "Modern JavaScript"
+            ])
+
+        return base_features

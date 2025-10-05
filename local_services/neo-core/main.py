@@ -14,6 +14,7 @@ from pydantic import BaseModel
 
 from ai_analyzer import AIAnalyzer
 from security_middleware import security_middleware
+from framework_generator import FrameworkGenerator
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -95,6 +96,10 @@ try:
 except Exception as e:
     print(f"Warning: Enhanced AI Analyzer not initialized: {e}")
 
+# Initialize framework generator
+framework_generator = FrameworkGenerator()
+print("Framework Generator initialized successfully")
+
 
 class ProjectConfig(BaseModel):
     """Project configuration model"""
@@ -104,6 +109,15 @@ class ProjectConfig(BaseModel):
     credentials: Optional[Dict[str, str]] = None
     documentation: Optional[Dict[str, str]] = None
     settings: Optional[Dict[str, Any]] = None
+
+
+class FrameworkGenerationRequest(BaseModel):
+    """Framework generation request model"""
+
+    parsing_data: Dict[str, Any]
+    test_plan: Dict[str, Any]
+    framework_type: str = "python"
+    output_dir: str = "white_rabbit"
 
 
 class TestPlan(BaseModel):
@@ -1145,6 +1159,30 @@ async def get_analysis_types():
             },
         }
     except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post("/generate-framework")
+async def generate_framework(request: FrameworkGenerationRequest):
+    """
+    Generate enterprise test framework based on parsing data and test plan
+    """
+    try:
+        logger.info(f"Generating {request.framework_type} framework for {request.output_dir}")
+
+        # Generate framework using the new generator
+        result = framework_generator.generate_framework(
+            parsing_data=request.parsing_data,
+            test_plan=request.test_plan,
+            framework_type=request.framework_type,
+            output_dir=request.output_dir
+        )
+
+        logger.info(f"Framework generation completed: {result['status']}")
+        return JSONResponse(content=result)
+
+    except Exception as e:
+        logger.error(f"Framework generation failed: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
 

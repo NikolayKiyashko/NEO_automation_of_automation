@@ -161,43 +161,44 @@ def test_core_analysis(parsing_data: Dict[str, Any]):
         return None
 
 
-def test_generator(analysis_data: Dict[str, Any]):
-    """Test NEO-Generator"""
-    print("\n[BUILD] Testing NEO-Generator...")
+def test_framework_generation(analysis_data: Dict[str, Any]):
+    """Test NEO-Core framework generation"""
+    print("\n[BUILD] Testing NEO-Core Framework Generation...")
 
-    generate_data = {
-        "project_name": "nkiyashko.ru",
-        "framework_type": "enterprise",
-        "testing_frameworks": ["selenium", "playwright"],
-        "include_email_integration": True,
-        "include_api_testing": True,
-        "include_docker": True,
-        "include_ci_cd": True,
-        "project_data": analysis_data,  # This contains parsing_data from Core response
-        "url": "https://nkiyashko.ru",
-        "output_dir": "white_rabbit",
+    # Extract parsing data from analysis_data
+    parsing_data = analysis_data.get('parsing_data', {})
+    test_plan = analysis_data.get('test_plan', {})
+
+    framework_data = {
+        "parsing_data": parsing_data,
+        "test_plan": test_plan,
+        "framework_type": "python",
+        "output_dir": "white_rabbit"
     }
 
     try:
         response = requests.post(
-            f"{SERVICES['neo-generator']}/generate-enterprise-framework",
-            json=generate_data,
+            f"{SERVICES['neo-core']}/generate-framework",
+            json=framework_data,
             timeout=60,
         )
 
         if response.status_code == 200:
             data = response.json()
-            print("[OK] Generator: Framework generated")
-            print(f"   Generated files: {data.get('generated_files', 0)}")
-            print(f"   Components: {data.get('components_generated', 0)}")
+            print("[OK] Framework: Generation completed")
+            print(f"   Website: {data.get('website', 'Unknown')}")
+            print(f"   Framework type: {data.get('framework_type', 'Unknown')}")
+            print(f"   Output directory: {data.get('output_directory', 'Unknown')}")
+            print(f"   Generated files: {len(data.get('generated_files', []))}")
+            print(f"   Features: {', '.join(data.get('features', [])[:5])}...")
             return data
         else:
-            print(f"[FAIL] Generator: Failed with status {response.status_code}")
+            print(f"[FAIL] Framework: Failed with status {response.status_code}")
             print(f"   Response: {response.text}")
             return None
 
     except Exception as e:
-        print(f"[FAIL] Generator: Error - {e}")
+        print(f"[FAIL] Framework: Error - {e}")
         return None
 
 
@@ -223,10 +224,10 @@ def main():
         print("\n[FAIL] Core analysis test failed!")
         return False
 
-    # Test 4: Generator
-    generator_data = test_generator(analysis_data)
-    if not generator_data:
-        print("\n[FAIL] Generator test failed!")
+    # Test 4: Framework Generation
+    framework_data = test_framework_generation(analysis_data)
+    if not framework_data:
+        print("\n[FAIL] Framework generation test failed!")
         return False
 
     print("\n[SUCCESS] All tests passed!")
