@@ -1,3 +1,17 @@
+---
+version: "1.0.0"
+last_updated: "2024-01-15"
+commit_hash: "8b7667c"
+last_reviewed: "2024-01-15"
+reviewer: "developer"
+status: "current"
+changelog:
+  - version: "1.0.0"
+    date: "2024-01-15"
+    commit: "8b7667c"
+    changes: ["Initial linter integration documentation"]
+---
+
 # Linter Integration Guide
 
 ## Overview

@@ -53,6 +53,25 @@ feature_flags:
         enabled: true
         description: "IDE real-time linting integration"
 
+  # Documentation Management
+  documentation_version_control:
+    enabled: true
+    description: "Automated documentation version control and tracking"
+    target_users: ["developers", "technical_writers"]
+    sub_features:
+      version_checker:
+        enabled: true
+        description: "Automated documentation version validation"
+      header_management:
+        enabled: true
+        description: "Automated version header management"
+      pre_commit_validation:
+        enabled: true
+        description: "Pre-commit documentation validation"
+      automated_reporting:
+        enabled: true
+        description: "Automated documentation quality reporting"
+
   # AI & Analysis Features
   enhanced_ai_analyzer:
     enabled: true

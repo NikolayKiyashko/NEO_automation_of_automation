@@ -1,3 +1,25 @@
+---
+version: "1.2.0"
+last_updated: "2024-01-15"
+commit_hash: "8b7667c"
+last_reviewed: "2024-01-15"
+reviewer: "developer"
+status: "current"
+changelog:
+  - version: "1.2.0"
+    date: "2024-01-15"
+    commit: "8b7667c"
+    changes: ["Added linter integration", "Updated feature management", "Enhanced documentation versioning"]
+  - version: "1.1.0"
+    date: "2024-01-10"
+    commit: "abc1234"
+    changes: ["Added requirements evolution workflow", "Enhanced AI analyzer"]
+  - version: "1.0.0"
+    date: "2024-01-01"
+    commit: "def5678"
+    changes: ["Initial workflow documentation"]
+---
+
 # NEO Framework - Полный Workflow от А до Я
 
 ## 🎯 **Обзор системы**

@@ -25,3 +25,13 @@ repos:
     hooks:
       - id: semgrep
         args: ['--config=auto', '--error']
+
+  - repo: local
+    hooks:
+      - id: doc-version-check
+        name: Documentation Version Check
+        entry: python scripts/doc_version_checker.py
+        language: system
+        files: ^docs/.*\.md$
+        pass_filenames: false
+        always_run: false
