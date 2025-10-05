@@ -23,6 +23,37 @@ feature_flags:
     description: "NEO-Runner service functionality"
     target_users: ["developers", "testers", "devops"]
 
+  # Code Quality & Security
+  code_quality_linters:
+    enabled: true
+    description: "Code quality and security linting system"
+    target_users: ["developers", "devops", "security"]
+    sub_features:
+      bandit_security:
+        enabled: true
+        description: "Python security vulnerability scanner"
+      pylint_analysis:
+        enabled: true
+        description: "Python code quality analysis"
+      yamllint_validation:
+        enabled: true
+        description: "YAML file validation"
+      eslint_javascript:
+        enabled: false
+        description: "JavaScript/TypeScript code analysis"
+      hadolint_docker:
+        enabled: true
+        description: "Dockerfile security and best practices"
+      semgrep_security:
+        enabled: true
+        description: "Multi-language security scanning"
+      pre_commit_hooks:
+        enabled: true
+        description: "Pre-commit validation hooks"
+      ide_integration:
+        enabled: false
+        description: "IDE real-time linting integration"
+
   # AI & Analysis Features - Stable features only
   enhanced_ai_analyzer:
     enabled: true
