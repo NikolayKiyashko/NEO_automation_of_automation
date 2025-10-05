@@ -81,7 +81,7 @@ This index provides a comprehensive overview of all NEO Framework documentation 
 |---------|---------------|---------|
 | **NEO-Core** | `/comprehensive-analysis`<br>`/requirements-evolution-workflow`<br>`/process-requirements-changes`<br>`/generate-framework` | AI analysis, requirements evolution, **framework generation** |
 | **NEO-Parser** | `/parse-stealth`<br>`/parse-advanced` | Website parsing and analysis |
-| **NEO-Generator** | `/generate-enterprise-framework` | **DEPRECATED** - Use Core `/generate-framework` instead |
+| **NEO-Generator** | `/generate-enterprise-framework` | **REMOVED** - Use Core `/generate-framework` instead |
 
 ### **Workflow Types**
 

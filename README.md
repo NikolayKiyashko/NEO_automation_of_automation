@@ -20,7 +20,7 @@ NEO Framework v2.0 introduces a **revolutionary unified architecture** where the
 - 🔧 **Real Data-Driven** - Generates tests based on actual website elements
 
 ### **Migration from v1.0**
-- **Breaking Change**: Generator service is now deprecated
+- **Breaking Change**: Generator service has been removed
 - **New Endpoint**: Use Core's `/generate-framework` instead of Generator's `/generate-enterprise-framework`
 - **Migration Guide**: [MIGRATION_V2_GUIDE.md](docs/MIGRATION_V2_GUIDE.md)
 

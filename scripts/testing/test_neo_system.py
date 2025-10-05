@@ -19,7 +19,7 @@ def test_neo_system():
 
     services = {
         "NEO-Core": "http://localhost:8000/health",
-        "NEO-Generator": "http://localhost:8002/health",
+        # "NEO-Generator": "http://localhost:8002/health",  # DEPRECATED in v2.0
         "NEO-Parser": "http://localhost:8001/health",
         "Allure": "http://localhost:5050/",
         "Selenium Hub": "http://localhost:4444/wd/hub/status",
@@ -95,7 +95,7 @@ def test_neo_system():
         }
 
         response = requests.post(
-            "http://localhost:8002/generate-tests", json=generation_data, timeout=30
+            "http://localhost:8000/generate-framework", json=generation_data, timeout=30  # Updated to Core endpoint
         )
 
         if response.status_code == 200:

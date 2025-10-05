@@ -39,7 +39,6 @@ def main():
 
     services = [
         ("NEO-Core", 8000, "neo-core"),
-        ("NEO-Generator", 8002, "neo-generator"),
     ]
 
     processes = []
@@ -53,7 +52,6 @@ def main():
         print("\n All services started!")
         print("\n Service URLs:")
         print("  - NEO-Core: http://localhost:8000")
-        print("  - NEO-Generator: http://localhost:8002")
         print("\nPress Ctrl+C to stop all services")
 
         # Wait for all processes

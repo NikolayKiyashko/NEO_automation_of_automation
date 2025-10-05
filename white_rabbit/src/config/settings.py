@@ -503,4 +503,4 @@ def reload_settings(config_file: Optional[str] = None) -> Settings:
 WEBSITE_URL = "https://nkiyashko.ru"
 WEBSITE_DOMAIN = "nkiyashko.ru"
 WEBSITE_NAME = "nkiyashko_ru"
-WEBSITE_TITLE = "Николай Кияшко - Senior QA Engineer"
+WEBSITE_TITLE = "ÐÐ¸ÑÑÐºÐ¾ ÐÐ¸ÐºÐ¾Ð»Ð°Ð¹ - Senior QA Engineer"

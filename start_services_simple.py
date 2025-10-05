@@ -48,7 +48,6 @@ def main():
     # Service paths
     services = [
         ("NEO-Core", 8000, current_dir / "local_services" / "neo-core"),
-        ("NEO-Generator", 8002, current_dir / "local_services" / "neo-generator"),
     ]
 
     processes = []

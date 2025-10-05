@@ -9,12 +9,12 @@ features:
     status: "stable"
     priority: "critical"
     implementation:
-      files: ["local_services/neo-core/main.py", "local_services/neo-core/enhanced_ai_analyzer.py"]
+      files: ["local_services/neo-core/main.py", "local_services/neo-core/enhanced_ai_analyzer.py", "local_services/neo-core/framework_generator.py"]
       dependencies: ["fastapi", "uvicorn", "openai"]
-      api_endpoints: ["/analyze", "/comprehensive-analysis", "/requirements-evolution-workflow"]
+      api_endpoints: ["/analyze", "/comprehensive-analysis", "/requirements-evolution-workflow", "/generate-framework"]
       configuration: ["OPENAI_API_KEY", "NEO_CORE_PORT"]
     target_users: ["developers", "testers", "devops"]
-    use_cases: ["AI analysis", "Test planning", "Requirements processing"]
+    use_cases: ["AI analysis", "Test planning", "Requirements processing", "Framework generation"]
     documentation: "local_services/neo-core/README.md"
     created_date: "2024-01-01"
     last_updated: "2024-01-01"
@@ -135,27 +135,7 @@ features:
     performance_impact: "low"
     security_impact: "medium"
 
-  neo_generator_service:
-    id: "neo_generator_service"
-    name: "NEO-Generator Service"
-    description: "Test framework generation service"
-    category: "core"
-    status: "stable"
-    priority: "high"
-    implementation:
-      files: ["local_services/neo-generator/main.py", "local_services/neo-generator/enterprise_framework_generator.py"]
-      dependencies: ["jinja2", "pyyaml"]
-      api_endpoints: ["/generate", "/generate-framework"]
-      configuration: ["TEMPLATE_PATH", "OUTPUT_PATH"]
-    target_users: ["developers", "testers"]
-    use_cases: ["Framework generation", "Test scaffolding", "Code templates"]
-    documentation: "local_services/neo-generator/README.md"
-    created_date: "2024-01-01"
-    last_updated: "2024-01-01"
-    version: "1.0.0"
-    test_coverage: 88
-    performance_impact: "medium"
-    security_impact: "low"
+  # neo_generator_service: REMOVED in v2.0 - functionality moved to neo_core_service
 
   neo_runner_service:
     id: "neo_runner_service"
