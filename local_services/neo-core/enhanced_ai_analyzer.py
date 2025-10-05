@@ -192,6 +192,9 @@ class EnhancedAIAnalyzer:
             if test_data:
                 self._integrate_test_data(test_scenarios, test_data)
 
+            # Подсчитываем статистику дедупликации
+            deduplication_stats = self._calculate_deduplication_stats(test_scenarios)
+
             result = {
                 "status": "success",
                 "analysis_timestamp": datetime.now().isoformat(),
@@ -210,6 +213,7 @@ class EnhancedAIAnalyzer:
                     "coverage_analysis": self._calculate_coverage_metrics(
                         site_structure, test_scenarios
                     ),
+                    "deduplication_stats": deduplication_stats,
                 },
             }
 
@@ -893,8 +897,10 @@ class EnhancedAIAnalyzer:
         validation_rules: Dict[str, Any],
         user_documentation: Dict[str, Any],
     ):
-        """Интегрирует пользовательскую документацию"""
-        logger.info("Интегрируем пользовательскую документацию")
+        """Интегрирует пользовательскую документацию с сохранением всех требований"""
+        logger.info(
+            "Интегрируем пользовательскую документацию с сохранением требований"
+        )
 
         # Добавляем требования из документации
         if user_documentation.get("requirements"):
@@ -905,18 +911,291 @@ class EnhancedAIAnalyzer:
         # Обновляем тестовые сценарии на основе документации
         if user_documentation.get("test_scenarios"):
             for doc_scenario in user_documentation["test_scenarios"]:
-                # Добавляем сценарии из документации
-                test_scenarios.append(
+                # Проверяем на точное дублирование (100% совпадение шагов)
+                exact_duplicate_info = self._check_exact_scenario_duplicate(
+                    doc_scenario, test_scenarios
+                )
+
+                if exact_duplicate_info["is_exact_duplicate"]:
+                    # Обогащаем AI-сценарий дополнительными проверками от пользователя
+                    self._enrich_ai_scenario_with_user_requirements(
+                        test_scenarios[exact_duplicate_info["index"]], doc_scenario
+                    )
+                    logger.info(
+                        f"Обогащен AI-сценарий пользовательскими требованиями: {doc_scenario.get('name', 'Unknown')}"
+                    )
+                else:
+                    # Проверяем на совпадение нейминга
+                    naming_conflict_info = self._check_naming_conflict(
+                        doc_scenario, test_scenarios
+                    )
+
+                    if naming_conflict_info["has_naming_conflict"]:
+                        # Переименовываем AI-сценарии с конфликтующими именами
+                        self._rename_ai_scenarios_with_conflicts(
+                            test_scenarios, doc_scenario.get("name", "")
+                        )
+                        logger.info(
+                            f"Переименованы AI-сценарии из-за конфликта с: {doc_scenario.get('name', 'Unknown')}"
+                        )
+
+                    # Добавляем пользовательский сценарий БЕЗ ИЗМЕНЕНИЙ (с оригинальным именем)
+                    test_scenarios.append(
+                        {
+                            "name": doc_scenario.get(
+                                "name", "Unknown"
+                            ),  # Оригинальное имя пользователя
+                            "description": doc_scenario.get("description", ""),
+                            "type": doc_scenario.get("type", "e2e"),
+                            "steps": doc_scenario.get(
+                                "steps", []
+                            ),  # 100% сохранение шагов
+                            "validation_points": doc_scenario.get(
+                                "validation_points", []
+                            ),  # 100% сохранение валидаций
+                            "test_data": doc_scenario.get(
+                                "test_data", {}
+                            ),  # 100% сохранение данных
+                            "priority": doc_scenario.get(
+                                "priority", "medium"
+                            ),  # 100% сохранение приоритета
+                            "source": "user_documentation",
+                            "user_requirements_preserved": True,
+                            "original_user_name": True,  # Флаг оригинального пользовательского имени
+                        }
+                    )
+                    logger.info(
+                        f"Добавлен пользовательский сценарий (100% сохранение): {doc_scenario.get('name', 'Unknown')}"
+                    )
+
+    def _check_exact_scenario_duplicate(
+        self, doc_scenario: Dict[str, Any], existing_scenarios: List[Dict[str, Any]]
+    ) -> Dict[str, Any]:
+        """Проверяет точное дублирование сценария (100% совпадение шагов)"""
+        doc_steps = doc_scenario.get("steps", [])
+
+        for i, existing_scenario in enumerate(existing_scenarios):
+            existing_steps = existing_scenario.get("steps", [])
+
+            # Проверяем точное совпадение шагов (100% идентичность)
+            if self._are_steps_identical(doc_steps, existing_steps):
+                return {
+                    "is_exact_duplicate": True,
+                    "index": i,
+                    "match_type": "identical_steps",
+                }
+
+        return {"is_exact_duplicate": False, "index": -1, "match_type": "no_match"}
+
+    def _are_steps_identical(
+        self, steps1: List[Dict[str, Any]], steps2: List[Dict[str, Any]]
+    ) -> bool:
+        """Проверяет точную идентичность шагов"""
+        if len(steps1) != len(steps2):
+            return False
+
+        for step1, step2 in zip(steps1, steps2):
+            # Сравниваем действия (без учета регистра и пробелов)
+            action1 = step1.get("action", "").lower().strip()
+            action2 = step2.get("action", "").lower().strip()
+
+            # Сравниваем валидации (без учета регистра и пробелов)
+            validation1 = step1.get("validation", "").lower().strip()
+            validation2 = step2.get("validation", "").lower().strip()
+
+            if action1 != action2 or validation1 != validation2:
+                return False
+
+        return True
+
+    def _check_naming_conflict(
+        self, doc_scenario: Dict[str, Any], existing_scenarios: List[Dict[str, Any]]
+    ) -> Dict[str, Any]:
+        """Проверяет конфликт нейминга с существующими сценариями"""
+        doc_name = doc_scenario.get("name", "").lower().strip()
+
+        conflicting_indices = []
+        for i, existing_scenario in enumerate(existing_scenarios):
+            existing_name = existing_scenario.get("name", "").lower().strip()
+
+            # Проверяем точное совпадение имен
+            if doc_name == existing_name:
+                conflicting_indices.append(i)
+
+        return {
+            "has_naming_conflict": len(conflicting_indices) > 0,
+            "conflicting_indices": conflicting_indices,
+            "user_name": doc_scenario.get("name", ""),
+            "conflict_count": len(conflicting_indices),
+        }
+
+    def _rename_ai_scenarios_with_conflicts(
+        self, test_scenarios: List[Dict[str, Any]], user_name: str
+    ):
+        """Переименовывает AI-сценарии с конфликтующими именами"""
+        user_name_lower = user_name.lower().strip()
+
+        for scenario in test_scenarios:
+            existing_name = scenario.get("name", "").lower().strip()
+
+            # Если имя совпадает и это AI-сценарий (не пользовательский)
+            if (
+                existing_name == user_name_lower
+                and scenario.get("source") != "user_documentation"
+                and not scenario.get("original_user_name", False)
+            ):
+
+                # Сохраняем оригинальное имя
+                original_name = scenario.get("name", "Unknown")
+                scenario["original_ai_name"] = original_name
+
+                # Переименовываем с приставкой AI
+                new_name = f"AI Generated: {original_name}"
+
+                # Проверяем, что новое имя уникально
+                counter = 1
+                while self._name_exists_in_scenarios(new_name, test_scenarios):
+                    new_name = f"AI Generated ({counter}): {original_name}"
+                    counter += 1
+
+                scenario["name"] = new_name
+                scenario["ai_generated_name"] = True
+                scenario["renamed_due_to_conflict"] = True
+                scenario["conflict_with_user_name"] = user_name
+                scenario["rename_timestamp"] = datetime.now().isoformat()
+
+                logger.info(
+                    f"AI-сценарий переименован: '{original_name}' -> '{new_name}'"
+                )
+
+    def _name_exists_in_scenarios(
+        self, name: str, scenarios: List[Dict[str, Any]]
+    ) -> bool:
+        """Проверяет, существует ли имя в списке сценариев"""
+        name_lower = name.lower().strip()
+        for scenario in scenarios:
+            existing_name = scenario.get("name", "").lower().strip()
+            if existing_name == name_lower:
+                return True
+        return False
+
+    def _calculate_scenario_similarity(
+        self, steps1: List[Dict[str, Any]], steps2: List[Dict[str, Any]]
+    ) -> float:
+        """Вычисляет семантическое сходство между сценариями"""
+        if not steps1 or not steps2:
+            return 0.0
+
+        # Извлекаем ключевые слова из действий
+        actions1 = [step.get("action", "").lower() for step in steps1]
+        actions2 = [step.get("action", "").lower() for step in steps2]
+
+        # Извлекаем ключевые слова из валидаций
+        validations1 = [step.get("validation", "").lower() for step in steps1]
+        validations2 = [step.get("validation", "").lower() for step in steps2]
+
+        # Подсчитываем совпадения
+        action_matches = len(set(actions1) & set(actions2))
+        validation_matches = len(set(validations1) & set(validations2))
+
+        # Вычисляем коэффициент схожести
+        total_actions = max(len(set(actions1)), len(set(actions2)), 1)
+        total_validations = max(len(set(validations1)), len(set(validations2)), 1)
+
+        similarity = (action_matches / total_actions) * 0.7 + (
+            validation_matches / total_validations
+        ) * 0.3
+
+        return similarity
+
+    def _enrich_ai_scenario_with_user_requirements(
+        self, ai_scenario: Dict[str, Any], user_scenario: Dict[str, Any]
+    ):
+        """Обогащает AI-сценарий дополнительными проверками от пользователя"""
+        # Добавляем описание пользователя как дополнительную информацию
+        ai_desc = ai_scenario.get("description", "")
+        user_desc = user_scenario.get("description", "")
+        if user_desc and user_desc not in ai_desc:
+            ai_scenario["description"] = f"{ai_desc}\n\nUser Requirements: {user_desc}"
+
+        # Добавляем дополнительные валидационные точки от пользователя
+        ai_validation = ai_scenario.get("validation_points", [])
+        user_validation = user_scenario.get("validation_points", [])
+
+        # Добавляем только новые валидации
+        for validation in user_validation:
+            if validation not in ai_validation:
+                ai_validation.append(
                     {
-                        "name": f"From Documentation: {doc_scenario.get('name', 'Unknown')}",
-                        "description": doc_scenario.get("description", ""),
-                        "type": doc_scenario.get("type", "e2e"),
-                        "steps": doc_scenario.get("steps", []),
-                        "validation_points": doc_scenario.get("validation_points", []),
-                        "test_data": doc_scenario.get("test_data", {}),
-                        "priority": doc_scenario.get("priority", "medium"),
+                        "validation": validation,
+                        "source": "user_requirement",
+                        "added_timestamp": datetime.now().isoformat(),
                     }
                 )
+
+        # Добавляем дополнительные тестовые данные от пользователя
+        ai_test_data = ai_scenario.get("test_data", {})
+        user_test_data = user_scenario.get("test_data", {})
+
+        # Добавляем только новые тестовые данные (не перезаписываем существующие)
+        for key, value in user_test_data.items():
+            if key not in ai_test_data:
+                ai_test_data[f"user_{key}"] = value
+
+        # Повышаем приоритет если пользовательский сценарий имеет более высокий приоритет
+        ai_priority = ai_scenario.get("priority", "medium")
+        user_priority = user_scenario.get("priority", "medium")
+
+        priority_order = {"low": 1, "medium": 2, "high": 3, "critical": 4}
+        if priority_order.get(user_priority, 2) > priority_order.get(ai_priority, 2):
+            ai_scenario["priority"] = user_priority
+            ai_scenario["priority_upgraded_by_user"] = True
+
+        # Добавляем метку об обогащении
+        ai_scenario["enriched_with_user_requirements"] = True
+        ai_scenario["enrichment_timestamp"] = datetime.now().isoformat()
+        ai_scenario["user_scenario_name"] = user_scenario.get("name", "Unknown")
+
+    def _calculate_deduplication_stats(
+        self, test_scenarios: List[Dict[str, Any]]
+    ) -> Dict[str, Any]:
+        """Подсчитывает статистику обработки пользовательских требований"""
+        total_scenarios = len(test_scenarios)
+        ai_generated = len(
+            [s for s in test_scenarios if s.get("source") != "user_documentation"]
+        )
+        user_documentation = len(
+            [s for s in test_scenarios if s.get("source") == "user_documentation"]
+        )
+        enriched_scenarios = len(
+            [
+                s
+                for s in test_scenarios
+                if s.get("enriched_with_user_requirements", False)
+            ]
+        )
+        preserved_user_scenarios = len(
+            [s for s in test_scenarios if s.get("user_requirements_preserved", False)]
+        )
+        renamed_ai_scenarios = len(
+            [s for s in test_scenarios if s.get("renamed_due_to_conflict", False)]
+        )
+        original_user_names = len(
+            [s for s in test_scenarios if s.get("original_user_name", False)]
+        )
+
+        return {
+            "total_scenarios": total_scenarios,
+            "ai_generated_scenarios": ai_generated,
+            "user_documentation_scenarios": user_documentation,
+            "enriched_ai_scenarios": enriched_scenarios,
+            "preserved_user_scenarios": preserved_user_scenarios,
+            "renamed_ai_scenarios": renamed_ai_scenarios,
+            "original_user_names": original_user_names,
+            "user_requirements_coverage": f"{(user_documentation / max(total_scenarios, 1)) * 100:.1f}%",
+            "ai_enrichment_rate": f"{(enriched_scenarios / max(ai_generated, 1)) * 100:.1f}%",
+            "naming_conflicts_resolved": renamed_ai_scenarios,
+        }
 
     def _integrate_test_data(
         self, test_scenarios: List[Dict[str, Any]], test_data: Dict[str, Any]
