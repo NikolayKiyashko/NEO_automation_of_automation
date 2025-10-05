@@ -17,7 +17,10 @@ class TestGenerator:
         """Initialize test generator"""
         self.templates_dir = templates_dir
         self.env = Environment(
-            loader=FileSystemLoader(templates_dir), trim_blocks=True, lstrip_blocks=True
+            loader=FileSystemLoader(templates_dir), 
+            trim_blocks=True, 
+            lstrip_blocks=True,
+            autoescape=True
         )
 
         # Test frameworks supported

@@ -139,7 +139,7 @@ class RequirementsVersionManager:
 
         # Создаем чексумму для отслеживания изменений
         docs_json = json.dumps(documentation, sort_keys=True)
-        checksum = hashlib.md5(docs_json.encode()).hexdigest()
+        checksum = hashlib.sha256(docs_json.encode()).hexdigest()
 
         return DocumentationVersion(
             version_id=version_id,

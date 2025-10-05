@@ -100,7 +100,10 @@ app.add_middleware(
 #         )
 
 # Jinja2 environment
-env = Environment(loader=FileSystemLoader("templates"))
+env = Environment(
+    loader=FileSystemLoader("templates"),
+    autoescape=True
+)
 
 # Initialize generators
 test_generator = TestGenerator()
