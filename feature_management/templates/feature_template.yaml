@@ -1,3 +1,4 @@
+---
 # Feature Template for NEO Framework
 # Copy this template and modify it for new features
 
@@ -8,7 +9,7 @@ feature:
   category: "core|ai_analysis|workflows|enterprise_frameworks|testing|data_config|security|monitoring|integrations"
   status: "planned|development|testing|beta|stable|deprecated"  # Current lifecycle status
   priority: "critical|high|medium|low|experimental"  # Business priority
-  
+
   # Technical Implementation Details
   implementation:
     files:  # List of files implementing this feature
@@ -23,7 +24,7 @@ feature:
     configuration:  # Configuration options needed
       - "CONFIG_OPTION1"
       - "CONFIG_OPTION2"
-  
+
   # User Information
   target_users:  # Who uses this feature
     - "developers"
@@ -36,18 +37,18 @@ feature:
     - "Secondary use case 2"
     - "Additional use case 3"
   documentation: "path/to/documentation.md"  # Link to detailed documentation
-  
+
   # Lifecycle Information
   created_date: "2024-01-01"  # When feature was first created
   last_updated: "2024-01-01"  # When feature was last modified
   version: "1.0.0"  # Current version
   planned_deprecation: "2025-01-01"  # Optional: when feature will be deprecated
-  
+
   # Quality Metrics
   test_coverage: 95  # Percentage of code covered by tests
   performance_impact: "low|medium|high"  # Performance impact on system
   security_impact: "low|medium|high"  # Security implications
-  
+
   # Additional Information (Optional)
   tags:  # Tags for categorization and search
     - "tag1"
@@ -58,7 +59,7 @@ feature:
   breaking_changes:  # List of breaking changes in this version
     - "Breaking change description"
   migration_notes: "Notes for migrating from previous versions"
-  
+
   # Feature Flag Configuration (Optional)
   feature_flag:
     default_enabled: true  # Default state when feature is first introduced
@@ -70,21 +71,21 @@ feature:
       production:
         enabled: false
     rollout_strategy: "gradual|immediate|disabled"  # How to roll out this feature
-  
+
   # Metrics and Analytics (Optional)
   metrics:
     usage_tracking: true  # Whether to track usage of this feature
     performance_monitoring: true  # Whether to monitor performance impact
     error_tracking: true  # Whether to track errors related to this feature
     user_feedback: true  # Whether to collect user feedback
-  
+
   # Support Information (Optional)
   support:
     contact: "team@example.com"  # Contact for support questions
     documentation_url: "https://docs.example.com/feature"
     issue_tracker: "https://github.com/example/repo/issues"
     slack_channel: "#feature-support"
-  
+
   # Development Information (Optional)
   development:
     estimated_effort: "2 weeks"  # Estimated development effort

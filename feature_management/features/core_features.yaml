@@ -1,3 +1,4 @@
+---
 # Core Infrastructure Features
 features:
   neo_core_service:
@@ -30,7 +31,11 @@ features:
     status: "stable"
     priority: "high"
     implementation:
-      files: ["neo-parser/main.py", "neo-parser/main_unified.py", "neo-parser/web_parser.py", "neo-parser/enhanced_parser.py"]
+      files:
+        - "neo-parser/main.py"
+        - "neo-parser/main_unified.py"
+        - "neo-parser/web_parser.py"
+        - "neo-parser/enhanced_parser.py"
       dependencies: ["requests", "beautifulsoup4", "selenium"]
       api_endpoints: ["/parse", "/crawl"]
       configuration: ["PARSER_TIMEOUT", "MAX_PAGES"]
@@ -96,7 +101,10 @@ features:
     status: "stable"
     priority: "critical"
     implementation:
-      files: ["docker-compose.yml", "enterprise_framework_python/docker/Dockerfile", "enterprise_framework_javascript/docker/Dockerfile"]
+      files:
+        - "docker-compose.yml"
+        - "enterprise_framework_python/docker/Dockerfile"
+        - "enterprise_framework_javascript/docker/Dockerfile"
       dependencies: ["docker", "docker-compose"]
       api_endpoints: []
       configuration: ["DOCKER_REGISTRY", "CONTAINER_MEMORY_LIMIT"]

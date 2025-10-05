@@ -1,3 +1,4 @@
+---
 # Workflow & Automation Features
 features:
   requirements_evolution_workflow:
@@ -8,7 +9,10 @@ features:
     status: "stable"
     priority: "critical"
     implementation:
-      files: ["local_services/neo-core/main.py", "local_services/neo-core/enhanced_ai_analyzer.py", "local_services/neo-core/requirements_version_manager.py"]
+      files:
+        - "local_services/neo-core/main.py"
+        - "local_services/neo-core/enhanced_ai_analyzer.py"
+        - "local_services/neo-core/requirements_version_manager.py"
       dependencies: ["fastapi", "uvicorn", "sqlite3"]
       api_endpoints: ["/requirements-evolution-workflow"]
       configuration: ["BACKUP_ENABLED", "PARSER_AUTO_ENABLE", "ENRICHMENT_STRATEGY"]
@@ -30,7 +34,9 @@ features:
     status: "stable"
     priority: "high"
     implementation:
-      files: ["local_services/neo-core/existing_framework_analyzer.py", "local_services/neo-core/enhanced_ai_analyzer.py"]
+      files:
+        - "local_services/neo-core/existing_framework_analyzer.py"
+        - "local_services/neo-core/enhanced_ai_analyzer.py"
       dependencies: ["ast", "pathlib", "yaml"]
       api_endpoints: ["/comprehensive-analysis"]
       configuration: ["MIGRATION_STRATEGY", "BACKUP_ENABLED", "WHITE_RABBIT_PATH"]
@@ -140,7 +146,9 @@ features:
     status: "stable"
     priority: "high"
     implementation:
-      files: ["local_services/neo-core/enhanced_ai_analyzer.py", "local_services/neo-core/requirements_version_manager.py"]
+      files:
+        - "local_services/neo-core/enhanced_ai_analyzer.py"
+        - "local_services/neo-core/requirements_version_manager.py"
       dependencies: ["difflib", "json", "hashlib"]
       api_endpoints: ["/requirements-evolution-workflow"]
       configuration: ["CHANGE_THRESHOLD", "ANALYSIS_DEPTH", "COMPARISON_STRATEGY"]

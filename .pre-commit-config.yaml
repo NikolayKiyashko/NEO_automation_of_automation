@@ -5,3 +5,9 @@ repos:
       - id: bandit
         args: ['-r', '.', '-f', 'json', '-o', 'bandit-report.json']
         exclude: '^(venv/|__pycache__/)'
+
+  - repo: https://github.com/adrienverge/yamllint
+    rev: v1.37.1
+    hooks:
+      - id: yamllint
+        args: ['-d', 'relaxed']
