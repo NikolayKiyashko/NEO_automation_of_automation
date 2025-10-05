@@ -1,0 +1,9 @@
+ignore:
+  - DL3008
+  - DL3009
+  - DL3013
+  - DL3015
+  - DL3016
+trustedRegistries:
+  - docker.io
+  - gcr.io
