@@ -17,8 +17,8 @@ features:
     use_cases: ["AI analysis", "Test planning", "Requirements processing", "Framework generation"]
     documentation: "local_services/neo-core/README.md"
     created_date: "2024-01-01"
-    last_updated: "2024-01-01"
-    version: "1.0.0"
+    last_updated: "2024-12-05"
+    version: "2.1.0"
     test_coverage: 95
     performance_impact: "medium"
     security_impact: "high"

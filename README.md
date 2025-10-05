@@ -1,6 +1,6 @@
 # NEO Framework
 
-[![Version](https://img.shields.io/badge/version-2.0.0-blue.svg)](https://github.com/your-org/neo-framework)
+[![Version](https://img.shields.io/badge/version-2.1.0-blue.svg)](https://github.com/your-org/neo-framework)
 [![Python](https://img.shields.io/badge/python-3.11+-green.svg)](https://python.org)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Build Status](https://img.shields.io/badge/build-passing-brightgreen.svg)](https://github.com/your-org/neo-framework/actions)
@@ -8,9 +8,9 @@
 
 **NEO Framework** is a comprehensive, enterprise-grade automated testing and quality assurance platform designed to streamline the entire testing lifecycle. Built with modern technologies and best practices, it provides everything needed for effective test automation, from simple unit tests to complex end-to-end scenarios.
 
-## 🚀 **NEW: Architecture v2.0 - Unified Framework Generation**
+## 🚀 **NEW: Architecture v2.1 - Unified Framework Generation**
 
-NEO Framework v2.0 introduces a **revolutionary unified architecture** where the Core service directly generates enterprise test frameworks:
+NEO Framework v2.1 introduces a **revolutionary unified architecture** where the Core service directly generates enterprise test frameworks:
 
 - 🎯 **Universal Website Support** - Works with any website automatically
 - 🏗️ **Direct Framework Generation** - Core service generates frameworks directly (no separate Generator)
@@ -717,7 +717,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - [ ] Custom reporting
 - [ ] Enterprise SSO
 
-### **Version 2.0** (Q4 2024)
+### **Version 2.1** (Q4 2024)
 - [ ] Microservices architecture
 - [ ] Advanced orchestration
 - [ ] Multi-tenant support

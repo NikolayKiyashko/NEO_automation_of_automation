@@ -1,8 +1,8 @@
-# Migration Guide: v1.0 → v2.0
+# Migration Guide: v1.0 → v2.1
 
 ## Overview
 
-NEO Framework v2.0 introduces a **unified architecture** where Core service directly generates frameworks, eliminating the Generator service. This guide helps you migrate from v1.0 to v2.0.
+NEO Framework v2.1 introduces a **unified architecture** where Core service directly generates frameworks, eliminating the Generator service. This guide helps you migrate from v1.0 to v2.1.
 
 ## Breaking Changes
 
@@ -40,7 +40,7 @@ response = requests.post(
 )
 ```
 
-#### After (v2.0)
+#### After (v2.1)
 ```python
 # Core service call
 response = requests.post(
@@ -73,7 +73,7 @@ def test_generator(analysis_data):
     )
 ```
 
-#### After (v2.0)
+#### After (v2.1)
 ```python
 def test_framework_generation(analysis_data):
     """Test NEO-Core Framework Generation"""
@@ -104,7 +104,7 @@ def test_framework_generation(analysis_data):
 
 #### Framework Output Location
 - **v1.0**: Generated in `local_services/neo-generator/` subdirectories
-- **v2.0**: Generated in `white_rabbit/` (project root)
+- **v2.1**: Generated in `white_rabbit/` (project root)
 - **Action**: Update any scripts that expect frameworks in Generator directory
 
 #### Update Service URLs
@@ -138,7 +138,7 @@ services:
     # Generator service config (REMOVE)
 ```
 
-#### After (v2.0)
+#### After (v2.1)
 ```yaml
 # docker-compose.yml
 services:
@@ -211,7 +211,7 @@ pytest src/tests/smoke/ -v
 
 ### Issue 2: Request Format Mismatch
 **Error**: `400 Bad Request` or missing fields
-**Solution**: Update request format to v2.0 structure
+**Solution**: Update request format to v2.1 structure
 
 ### Issue 3: Template Not Found
 **Error**: Template files not found
@@ -220,15 +220,15 @@ pytest src/tests/smoke/ -v
 ## Support
 
 ### Documentation
-- [ARCHITECTURE_V2.md](ARCHITECTURE_V2.md) - Complete v2.0 documentation
+- [ARCHITECTURE_V2.md](ARCHITECTURE_V2.md) - Complete v2.1 documentation
 - [API_REFERENCE.md](API_REFERENCE.md) - Updated API documentation
 
 ### Examples
 - See `white_rabbit/` for generated framework example
-- Check `scripts/testing/test_neo_workflow.py` for v2.0 usage
+- Check `scripts/testing/test_neo_workflow.py` for v2.1 usage
 
 ---
 
 **Migration Status**: ✅ Complete  
-**Version**: 2.0  
+**Version**: 2.1  
 **Last Updated**: December 2024

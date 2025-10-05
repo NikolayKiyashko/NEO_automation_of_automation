@@ -1,8 +1,8 @@
-# NEO Framework Architecture v2.0
+# NEO Framework Architecture v2.1
 
 ## Overview
 
-NEO Framework v2.0 introduces a **unified architecture** where the Core service directly generates enterprise test frameworks, eliminating the need for a separate Generator service. This architecture provides universal website support, intelligent test generation, and enterprise-grade framework templates.
+NEO Framework v2.1 introduces a **unified architecture** where the Core service directly generates enterprise test frameworks, eliminating the need for a separate Generator service. This architecture provides universal website support, intelligent test generation, and enterprise-grade framework templates.
 
 ## Architecture Changes
 

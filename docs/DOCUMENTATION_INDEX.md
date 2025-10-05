@@ -22,16 +22,16 @@ This index provides a comprehensive overview of all NEO Framework documentation 
   - Authentication and error handling
 
 ### **Architecture & Technical**
-- **[ARCHITECTURE_V2.md](ARCHITECTURE_V2.md)** - **NEW** Unified Architecture v2.0 (Core generates frameworks directly)
+- **[ARCHITECTURE_V2.md](ARCHITECTURE_V2.md)** - **NEW** Unified Architecture v2.1 (Core generates frameworks directly)
 - **[TECHNICAL_DOCUMENTATION.md](TECHNICAL_DOCUMENTATION.md)** - Technical architecture details
 - **[WORKFLOW_GUIDE.md](WORKFLOW_GUIDE.md)** - Detailed workflow documentation
 - **[universal-testing-framework-concept.md](universal-testing-framework-concept.md)** - Framework concept overview
 
 ## 🆕 **New Features (Latest)**
 
-### **🚀 Architecture v2.0 (NEW)**
+### **🚀 Architecture v2.1 (NEW)**
 - **[ARCHITECTURE_V2.md](ARCHITECTURE_V2.md)** - **BREAKING CHANGE** Unified Architecture where Core generates frameworks directly
-- **Migration Guide** - Complete migration from v1.0 to v2.0
+- **Migration Guide** - Complete migration from v1.0 to v2.1
 - **FrameworkGenerator** - Universal framework generation for any website
 - **Enterprise Templates** - Built-in Python/JavaScript framework templates
 
@@ -114,7 +114,7 @@ This index provides a comprehensive overview of all NEO Framework documentation 
 
 ## 🎯 **Common Use Cases**
 
-### **1. New Project Setup (v2.0)**
+### **1. New Project Setup (v2.1)**
 ```bash
 # Read these docs:
 1. ARCHITECTURE_V2.md (NEW - Read first!)
