@@ -12,16 +12,17 @@ from typing import Dict, Any
 # Service URLs
 SERVICES = {
     "neo-core": "http://localhost:8000",
-    "neo-parser": "http://localhost:8001", 
+    "neo-parser": "http://localhost:8001",
     "neo-generator": "http://localhost:8002",
     "allure": "http://localhost:5050",
     "selenium-hub": "http://localhost:4444",
 }
 
+
 def test_service_health():
     """Test all services health"""
     print("[CHECK] Testing service health...")
-    
+
     for service_name, service_url in SERVICES.items():
         try:
             if service_name == "allure":
@@ -30,7 +31,7 @@ def test_service_health():
                 response = requests.get(f"{service_url}/wd/hub/status", timeout=5)
             else:
                 response = requests.get(f"{service_url}/health", timeout=5)
-            
+
             if response.status_code == 200:
                 print(f"[OK] {service_name}: Healthy")
             else:
@@ -39,98 +40,151 @@ def test_service_health():
         except Exception as e:
             print(f"[FAIL] {service_name}: Error - {e}")
             return False
-    
+
     print("[SUCCESS] All services are healthy!")
     return True
+
 
 def test_parser():
     """Test NEO-Parser"""
     print("\n[PARSE] Testing NEO-Parser...")
-    
-    test_url = "https://example.com"
-    
+
+    test_url = "https://nkiyashko.ru"
+
     try:
         response = requests.post(
-            f"{SERVICES['neo-parser']}/parse",
+            f"{SERVICES['neo-parser']}/parse-stealth",
             json={
                 "url": test_url,
-                "parse_level": "medium"
+                "parse_level": "deep",
+                "headless": True,
+                "use_proxy": False
             },
-            timeout=30
+            timeout=120,
         )
-        
+
         if response.status_code == 200:
             data = response.json()
             print(f"[OK] Parser: Successfully parsed {test_url}")
-            print(f"   Found {len(data.get('data', {}).get('forms', []))} forms")
-            print(f"   Found {len(data.get('data', {}).get('buttons', []))} buttons")
+
+            # Handle stealth parser response structure
+            if 'data' in data and 'data' in data['data']:
+                # Stealth parser structure: data.data.data
+                forms = data['data']['data'].get('forms', [])
+                buttons = data['data']['data'].get('buttons', [])
+            else:
+                # Regular parser structure: data.data
+                forms = data.get('data', {}).get('forms', [])
+                buttons = data.get('data', {}).get('buttons', [])
+
+            print(f"   Found {len(forms)} forms")
+            print(f"   Found {len(buttons)} buttons")
+
+            # Show form details if found
+            if forms:
+                print("   Form details:")
+                for i, form in enumerate(forms[:2]):  # Show first 2 forms
+                    inputs = form.get('inputs', [])
+                    print(f"     Form {i+1}: {len(inputs)} inputs")
+                    for inp in inputs[:3]:  # Show first 3 inputs
+                        name = inp.get('name', 'No name')
+                        inp_type = inp.get('type', 'No type')
+                        placeholder = inp.get('placeholder', 'No placeholder')
+                        # Handle encoding issues
+                        try:
+                            print(f"       - {name} ({inp_type}): {placeholder}")
+                        except UnicodeEncodeError:
+                            print(f"       - {name} ({inp_type}): [placeholder with special chars]")
+
             return data
         else:
             print(f"[FAIL] Parser: Failed with status {response.status_code}")
             return None
-            
+
     except Exception as e:
         print(f"[FAIL] Parser: Error - {e}")
         return None
 
+
 def test_core_analysis(parsing_data: Dict[str, Any]):
     """Test NEO-Core analysis"""
     print("\n[AI] Testing NEO-Core analysis...")
-    
+
+    # Handle stealth parser data structure
+    if parsing_data and 'data' in parsing_data and 'data' in parsing_data['data']:
+        # Extract actual parsing data from stealth parser response
+        actual_parsing_data = parsing_data['data']['data']
+    else:
+        # Regular parser data
+        actual_parsing_data = parsing_data.get('data', {}) if parsing_data else {}
+
     analysis_data = {
-        "url": "https://example.com",
-        "name": "example.com",
+        "url": "https://nkiyashko.ru",
+        "name": "nkiyashko.ru",
         "credentials": None,
         "documentation": None,
         "settings": {
-            "parsing_data": parsing_data,
+            "parsing_data": actual_parsing_data,
             "test_data": "",
-        }
+        },
     }
-    
+
     try:
         response = requests.post(
-            f"{SERVICES['neo-core']}/analyze-project",
-            json=analysis_data,
-            timeout=30
+            f"{SERVICES['neo-core']}/analyze-project", json=analysis_data, timeout=30
         )
-        
+
         if response.status_code == 200:
             data = response.json()
             print("[OK] Core: Analysis completed")
-            print(f"   Test scenarios: {len(data.get('test_plan', {}).get('test_scenarios', []))}")
+
+            # Check both test_scenarios and test_plan.test_scenarios
+            test_scenarios = data.get('test_scenarios', [])
+            if not test_scenarios:
+                test_scenarios = data.get('test_plan', {}).get('test_scenarios', [])
+
+            print(f"   Test scenarios: {len(test_scenarios)}")
+
+            if test_scenarios:
+                print("   Test scenario details:")
+                for i, scenario in enumerate(test_scenarios[:3]):
+                    name = scenario.get('name', 'No name')
+                    print(f"     {i+1}. {name}")
+
             return data
         else:
             print(f"[FAIL] Core: Failed with status {response.status_code}")
             return None
-            
+
     except Exception as e:
         print(f"[FAIL] Core: Error - {e}")
         return None
 
+
 def test_generator(analysis_data: Dict[str, Any]):
     """Test NEO-Generator"""
     print("\n[BUILD] Testing NEO-Generator...")
-    
+
     generate_data = {
-        "project_name": "example.com",
+        "project_name": "nkiyashko.ru",
         "framework_type": "enterprise",
         "testing_frameworks": ["selenium", "playwright"],
         "include_email_integration": True,
         "include_api_testing": True,
         "include_docker": True,
         "include_ci_cd": True,
-        "project_data": analysis_data,
-        "url": "https://example.com",
+        "project_data": analysis_data,  # This contains parsing_data from Core response
+        "url": "https://nkiyashko.ru",
+        "output_dir": "white_rabbit",
     }
-    
+
     try:
         response = requests.post(
             f"{SERVICES['neo-generator']}/generate-enterprise-framework",
             json=generate_data,
-            timeout=60
+            timeout=60,
         )
-        
+
         if response.status_code == 200:
             data = response.json()
             print("[OK] Generator: Framework generated")
@@ -141,43 +195,45 @@ def test_generator(analysis_data: Dict[str, Any]):
             print(f"[FAIL] Generator: Failed with status {response.status_code}")
             print(f"   Response: {response.text}")
             return None
-            
+
     except Exception as e:
         print(f"[FAIL] Generator: Error - {e}")
         return None
+
 
 def main():
     """Main test function"""
     print("[TARGET] NEO Framework Automated Test")
     print("=" * 50)
-    
+
     # Test 1: Service Health
     if not test_service_health():
         print("\n[FAIL] Service health check failed!")
         return False
-    
+
     # Test 2: Parser
     parsing_data = test_parser()
     if not parsing_data:
         print("\n[FAIL] Parser test failed!")
         return False
-    
+
     # Test 3: Core Analysis
     analysis_data = test_core_analysis(parsing_data)
     if not analysis_data:
         print("\n[FAIL] Core analysis test failed!")
         return False
-    
+
     # Test 4: Generator
     generator_data = test_generator(analysis_data)
     if not generator_data:
         print("\n[FAIL] Generator test failed!")
         return False
-    
+
     print("\n[SUCCESS] All tests passed!")
     print("[OK] NEO Framework is working correctly!")
-    
+
     return True
+
 
 if __name__ == "__main__":
     try:
@@ -189,6 +245,3 @@ if __name__ == "__main__":
     except Exception as e:
         print(f"\n[FAIL] Test failed with error: {e}")
         exit(1)
-
-
-

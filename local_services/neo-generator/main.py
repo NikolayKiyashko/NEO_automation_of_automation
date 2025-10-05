@@ -56,7 +56,12 @@ app = FastAPI(
 # CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://localhost:8000", "http://127.0.0.1:3000", "http://127.0.0.1:8000"],
+    allow_origins=[
+        "http://localhost:3000",
+        "http://localhost:8000",
+        "http://127.0.0.1:3000",
+        "http://127.0.0.1:8000",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -100,10 +105,7 @@ app.add_middleware(
 #         )
 
 # Jinja2 environment
-env = Environment(
-    loader=FileSystemLoader("templates"),
-    autoescape=True
-)
+env = Environment(loader=FileSystemLoader("templates"), autoescape=True)
 
 # Initialize generators
 test_generator = TestGenerator()
@@ -164,6 +166,25 @@ class EnterpriseFrameworkRequest(BaseModel):
     include_allure: bool = True
     include_html_reports: bool = True
     include_slack_notifications: bool = False
+    include_email_notifications: bool = False
+
+    # Database
+    include_database_testing: bool = False
+    database_type: str = "postgresql"
+
+    # Environment configuration
+    environments: List[str] = ["local", "dev", "staging", "prod"]
+    browsers: List[str] = ["chrome", "firefox", "edge"]
+
+    # Test execution settings
+    parallel_execution: bool = True
+    max_workers: int = 4
+
+    # Project data
+    project_data: Optional[Dict[str, Any]] = None
+    url: Optional[str] = None
+    output_dir: Optional[str] = None
+    test_plan: Optional[Dict[str, Any]] = None
 
 
 class EnhancedCoreServiceRequest(BaseModel):
@@ -453,12 +474,6 @@ async def generate_enterprise_framework(request: EnterpriseFrameworkRequest):
             max_workers=request.max_workers,
         )
 
-        # Debug: Print what we receive
-        print(f"[CHECK] Received project_data: {request.project_data}")
-        print(
-            f"[CHECK] Received parsing_data: {request.project_data.get('parsing_data') if request.project_data else 'None'}"
-        )
-
         # Generate enterprise framework
         result = enterprise_generator.generate_enterprise_framework(
             config=config,
@@ -466,6 +481,9 @@ async def generate_enterprise_framework(request: EnterpriseFrameworkRequest):
             project_data=request.project_data,
             test_plan=request.test_plan,
         )
+
+        # Debug: Generator completed
+        # print(f"[DEBUG] Generator result keys: {list(result.keys()) if isinstance(result, dict) else 'Not a dict'}")
 
         # Update generation status
         generation_status[request.project_name] = {

@@ -1,0 +1,138 @@
+{
+    "project_info": {
+        "name": "nkiyashko.ru",
+        "type": "single_page_application",
+        "url": "https://nkiyashko.ru",
+        "purpose": "personal_resume_with_contact_form"
+    },
+    "pages": [
+        {
+            "url": "https://nkiyashko.ru",
+            "title": "Николай Кияшко - Frontend разработчик",
+            "type": "main_page",
+            "sections": [
+                "header",
+                "about",
+                "experience",
+                "skills",
+                "education",
+                "contact_form",
+                "footer"
+            ]
+        }
+    ],
+    "forms": [
+        {
+            "id": "contact_form",
+            "action": "send_to_telegram",
+            "method": "POST",
+            "fields": [
+                {
+                    "name": "name",
+                    "type": "text",
+                    "required": true,
+                    "validation": "not_empty",
+                    "placeholder": "Ваше имя"
+                },
+                {
+                    "name": "email",
+                    "type": "email",
+                    "required": true,
+                    "validation": "email_format",
+                    "placeholder": "your@email.com"
+                },
+                {
+                    "name": "message",
+                    "type": "textarea",
+                    "required": true,
+                    "validation": "not_empty",
+                    "placeholder": "Ваше сообщение"
+                }
+            ],
+            "submit_button": {
+                "text": "Отправить",
+                "type": "submit"
+            }
+        }
+    ],
+    "navigation": {
+        "menu_items": [
+            {
+                "text": "О себе",
+                "target": "#about",
+                "type": "anchor_link"
+            },
+            {
+                "text": "Опыт работы",
+                "target": "#experience",
+                "type": "anchor_link"
+            },
+            {
+                "text": "Навыки",
+                "target": "#skills",
+                "type": "anchor_link"
+            },
+            {
+                "text": "Образование",
+                "target": "#education",
+                "type": "anchor_link"
+            },
+            {
+                "text": "Контакты",
+                "target": "#contact",
+                "type": "anchor_link"
+            }
+        ]
+    },
+    "responsive_breakpoints": {
+        "mobile": "320px",
+        "tablet": "768px",
+        "desktop": "1024px"
+    },
+    "performance_requirements": {
+        "page_load_time": "< 3 seconds",
+        "mobile_load_time": "< 5 seconds",
+        "lighthouse_score": "> 90"
+    },
+    "browser_support": [
+        "Chrome (last 2 versions)",
+        "Firefox (last 2 versions)",
+        "Safari (last 2 versions)",
+        "Edge (last 2 versions)"
+    ],
+    "api_endpoints": [
+        {
+            "name": "telegram_send_message",
+            "url": "https://api.telegram.org/bot{TOKEN}/sendMessage",
+            "method": "POST",
+            "headers": {
+                "Content-Type": "application/json"
+            },
+            "body": {
+                "chat_id": "string",
+                "text": "string",
+                "parse_mode": "HTML"
+            }
+        }
+    ],
+    "test_scenarios": {
+        "positive": [
+            "view_main_information",
+            "navigate_sections",
+            "submit_valid_form",
+            "responsive_display"
+        ],
+        "negative": [
+            "submit_empty_form",
+            "submit_invalid_email",
+            "submit_no_network",
+            "submit_very_long_message"
+        ]
+    },
+    "security_requirements": [
+        "input_validation",
+        "xss_protection",
+        "csrf_protection",
+        "secure_telegram_api"
+    ]
+}

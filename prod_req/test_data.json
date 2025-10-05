@@ -1,0 +1,116 @@
+{
+    "valid_test_data": {
+        "names": [
+            "Иван Петров",
+            "Анна Смирнова",
+            "Тест Тестов",
+            "Мария Иванова",
+            "Александр Козлов"
+        ],
+        "emails": [
+            "ivan@example.com",
+            "anna@test.ru",
+            "test@domain.com",
+            "maria@company.org",
+            "alex@startup.io"
+        ],
+        "messages": [
+            "Интересуюсь вакансией Frontend разработчика",
+            "Хочу обсудить проект по автоматизации тестирования",
+            "Тестовое сообщение для проверки формы",
+            "Готов рассмотреть предложение о сотрудничестве",
+            "Есть вопросы по вашему опыту работы"
+        ]
+    },
+    "invalid_test_data": {
+        "names": [
+            "",
+            "   ",
+            "123",
+            "!@#$%^&*()",
+            "VeryLongNameThatExceedsMaximumAllowedLengthForTestingPurposesAndShouldBeRejected"
+        ],
+        "emails": [
+            "",
+            "invalid-email",
+            "@domain.com",
+            "user@",
+            "user@domain",
+            "user.domain.com",
+            "user@domain.",
+            "user@.domain.com"
+        ],
+        "messages": [
+            "",
+            "   ",
+            "a",
+            "Very long message that exceeds maximum allowed length for testing purposes and should be rejected because it contains too many characters and might cause issues with the system or user interface when displayed or processed by the backend services and APIs that handle the message content and validation rules that are implemented to ensure proper data handling and security measures are in place to protect against various types of attacks or misuse of the system functionality that could potentially compromise the integrity or availability of the service or user data that is being transmitted through the contact form interface which is designed to allow users to communicate with the website owner or administrator in a secure and efficient manner while maintaining proper validation and error handling procedures that ensure a good user experience and system reliability across different devices and browsers that may be used to access the website and submit the contact form with various types of content that need to be properly validated and processed according to the established business rules and technical requirements that have been defined for this particular web application and its associated backend services and infrastructure components that support the overall functionality and user experience of the website"
+        ]
+    },
+    "boundary_test_data": {
+        "names": {
+            "min_length": "А",
+            "max_length": "Александр Максимилианович ОченьДлиннаяФамилия",
+            "edge_case": "Иван-Петр"
+        },
+        "emails": {
+            "min_length": "a@b.c",
+            "max_length": "verylongemailaddressthatmighttestboundaries@verylongdomainnamethatmighttestboundaries.com",
+            "edge_case": "user+tag@domain.co.uk"
+        },
+        "messages": {
+            "min_length": "Hi",
+            "max_length": "This is a very long message that approaches the maximum allowed length for testing boundary conditions and ensuring proper validation of input data to prevent potential security issues or user experience problems that might arise from improper handling of edge cases in the contact form submission process which is critical for maintaining system integrity and user satisfaction",
+            "edge_case": "Message with special chars: !@#$%^&*()_+-=[]{}|;':\",./<>?"
+        }
+    },
+    "security_test_data": {
+        "xss_attempts": [
+            "<script>alert('XSS')</script>",
+            "<img src=x onerror=alert('XSS')>",
+            "javascript:alert('XSS')",
+            "<svg onload=alert('XSS')>",
+            "<iframe src=javascript:alert('XSS')></iframe>"
+        ],
+        "sql_injection": [
+            "'; DROP TABLE users; --",
+            "' OR '1'='1",
+            "'; INSERT INTO users VALUES ('hacker', 'password'); --",
+            "' UNION SELECT * FROM users --"
+        ],
+        "html_injection": [
+            "<h1>Hacked</h1>",
+            "<style>body{background:red}</style>",
+            "<marquee>Hacked</marquee>",
+            "<blink>Hacked</blink>"
+        ]
+    },
+    "performance_test_data": {
+        "large_messages": [
+            "Large message for performance testing with repeated content: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. ",
+            "Message with unicode characters: 🚀🌟💻🎯🔥⚡💡🎨🚀🌟💻🎯🔥⚡💡🎨🚀🌟💻🎯🔥⚡💡🎨",
+            "Message with mixed content: Text123!@#SpecialChars🚀Unicode🌟Mixed💻Content🎯"
+        ]
+    },
+    "localization_test_data": {
+        "russian_names": [
+            "Владимир Владимирович Путин",
+            "Дмитрий Анатольевич Медведев",
+            "Сергей Викторович Лавров"
+        ],
+        "international_names": [
+            "José María García",
+            "François Dubois",
+            "李小明",
+            "محمد أحمد",
+            "Юрий Шевченко"
+        ],
+        "special_characters": [
+            "O'Connor",
+            "José-García",
+            "Van Der Berg",
+            "D'Angelo",
+            "O'Brien-Smith"
+        ]
+    }
+}

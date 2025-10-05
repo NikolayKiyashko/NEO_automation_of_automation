@@ -56,7 +56,7 @@ class AllureIntegration:
         with open(metadata_file, 'w', encoding='utf-8') as f:
             json.dump(self.execution_metadata, f, indent=2, ensure_ascii=False)
         
-        logger.info(f"🚀 Started test execution for types: {', '.join(test_types)}")
+        logger.info(f" Started test execution for types: {', '.join(test_types)}")
 
     def end_test_execution(self):
         """Mark the end of test execution"""
@@ -87,7 +87,7 @@ class AllureIntegration:
         with open(results_file, 'w', encoding='utf-8') as f:
             json.dump(results, f, indent=2, ensure_ascii=False)
         
-        logger.info(f"📊 Updated results for {test_type}: {results.get('tests_passed', 0)}/{results.get('tests_run', 0)} passed")
+        logger.info(f" Updated results for {test_type}: {results.get('tests_passed', 0)}/{results.get('tests_run', 0)} passed")
 
     def send_results_to_allure_server(self) -> bool:
         """
@@ -108,14 +108,14 @@ class AllureIntegration:
             )
             
             if response.status_code == 200:
-                logger.info("✅ Results successfully sent to Allure server")
+                logger.info(" Results successfully sent to Allure server")
                 return True
             else:
-                logger.error(f"❌ Failed to send results to Allure server: {response.status_code}")
+                logger.error(f" Failed to send results to Allure server: {response.status_code}")
                 return False
                 
         except Exception as e:
-            logger.error(f"❌ Error sending results to Allure server: {e}")
+            logger.error(f" Error sending results to Allure server: {e}")
             return False
 
     def _prepare_allure_results(self) -> Dict[str, Any]:
@@ -176,11 +176,11 @@ class AllureIntegration:
             with open(summary_file, 'w', encoding='utf-8') as f:
                 json.dump(summary_report, f, indent=2, ensure_ascii=False)
             
-            logger.info("📋 Generated Allure summary report")
+            logger.info(" Generated Allure summary report")
             return True
             
         except Exception as e:
-            logger.error(f"❌ Failed to generate Allure report: {e}")
+            logger.error(f" Failed to generate Allure report: {e}")
             return False
 
     def _create_summary_report(self) -> Dict[str, Any]:

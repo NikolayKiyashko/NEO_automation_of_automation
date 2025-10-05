@@ -20,7 +20,7 @@ class WebParserBase:
     def _extract_basic_info(self, soup: BeautifulSoup, url: str) -> Dict[str, Any]:
         """Извлечение базовой информации о странице"""
         return {
-            "title": soup.title.string if soup.title else "No title",
+            "title": soup.title.get_text() if soup.title else "No title",
             "description": self._get_meta_content(soup, "description"),
             "keywords": self._get_meta_content(soup, "keywords"),
             "viewport": self._get_meta_content(soup, "viewport"),
@@ -332,7 +332,8 @@ class WebParserBase:
     ) -> Dict[str, Any]:
         """Общий метод parsingа HTML контента"""
         try:
-            soup = BeautifulSoup(html_content, "html.parser")
+            # Fix encoding for Russian text
+            soup = BeautifulSoup(html_content, "html.parser", from_encoding="utf-8")
 
             # Базовая информация
             basic_info = self._extract_basic_info(soup, url)

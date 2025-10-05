@@ -688,10 +688,10 @@ stages:
         steps:
           - script: |
               if [ "$(Agent.JobStatus)" = "Succeeded" ]; then
-                STATUS="✅ SUCCESS"
+                STATUS=" SUCCESS"
                 COLOR="good"
               else
-                STATUS="❌ FAILED"
+                STATUS=" FAILED"
                 COLOR="danger"
               fi
               

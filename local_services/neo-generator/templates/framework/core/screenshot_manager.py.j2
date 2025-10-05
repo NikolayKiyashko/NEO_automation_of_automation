@@ -67,7 +67,7 @@ class ScreenshotManager:
             self.driver.save_screenshot(str(screenshot_path))
             
             # Log screenshot capture
-            self.logger.info(f"📸 Screenshot captured: {filename}")
+            self.logger.info(f" Screenshot captured: {filename}")
             
             # Attach to Allure if requested
             if attach_to_allure:
@@ -76,7 +76,7 @@ class ScreenshotManager:
             return str(screenshot_path)
             
         except Exception as e:
-            self.logger.error(f"❌ Failed to capture screenshot: {e}")
+            self.logger.error(f" Failed to capture screenshot: {e}")
             raise
 
     def capture_element_screenshot(self, 
@@ -114,7 +114,7 @@ class ScreenshotManager:
             element.screenshot(str(screenshot_path))
             
             # Log screenshot capture
-            self.logger.info(f"📸 Element screenshot captured: {filename}")
+            self.logger.info(f" Element screenshot captured: {filename}")
             
             # Attach to Allure if requested
             if attach_to_allure:
@@ -123,7 +123,7 @@ class ScreenshotManager:
             return str(screenshot_path)
             
         except Exception as e:
-            self.logger.error(f"❌ Failed to capture element screenshot: {e}")
+            self.logger.error(f" Failed to capture element screenshot: {e}")
             raise
 
     def capture_full_page_screenshot(self, 
@@ -170,7 +170,7 @@ class ScreenshotManager:
             self.driver.set_window_size(original_size['width'], original_size['height'])
             
             # Log screenshot capture
-            self.logger.info(f"📸 Full page screenshot captured: {filename}")
+            self.logger.info(f" Full page screenshot captured: {filename}")
             
             # Attach to Allure if requested
             if attach_to_allure:
@@ -179,7 +179,7 @@ class ScreenshotManager:
             return str(screenshot_path)
             
         except Exception as e:
-            self.logger.error(f"❌ Failed to capture full page screenshot: {e}")
+            self.logger.error(f" Failed to capture full page screenshot: {e}")
             raise
 
     def capture_on_failure(self, test_name: str, error: Exception, attach_to_allure: bool = True) -> str:
@@ -204,7 +204,7 @@ class ScreenshotManager:
             self.driver.save_screenshot(str(screenshot_path))
             
             # Log failure screenshot
-            self.logger.error(f"📸 Failure screenshot captured: {filename}")
+            self.logger.error(f" Failure screenshot captured: {filename}")
             
             # Attach to Allure if requested
             if attach_to_allure:
@@ -214,7 +214,7 @@ class ScreenshotManager:
             return str(screenshot_path)
             
         except Exception as e:
-            self.logger.error(f"❌ Failed to capture failure screenshot: {e}")
+            self.logger.error(f" Failed to capture failure screenshot: {e}")
             # Return empty string instead of raising to avoid masking original error
             return ""
 
@@ -237,7 +237,7 @@ class ScreenshotManager:
             self.logger.debug(f"📎 Screenshot attached to Allure: {description}")
             
         except Exception as e:
-            self.logger.warning(f"⚠️ Failed to attach screenshot to Allure: {e}")
+            self.logger.warning(f" Failed to attach screenshot to Allure: {e}")
 
     def get_screenshot_count(self) -> int:
         """
@@ -270,7 +270,7 @@ class ScreenshotManager:
                 self.logger.info(f"🧹 Cleaned up {deleted_count} old screenshots")
                 
         except Exception as e:
-            self.logger.warning(f"⚠️ Failed to cleanup old screenshots: {e}")
+            self.logger.warning(f" Failed to cleanup old screenshots: {e}")
 
 
 class ScreenshotIntegration:
@@ -317,7 +317,7 @@ class ScreenshotContext:
             # Log summary
             count = self.screenshot_manager.get_screenshot_count()
             if count > 0:
-                logger.info(f"📊 Screenshot summary for {self.test_name}: {count} screenshots captured")
+                logger.info(f" Screenshot summary for {self.test_name}: {count} screenshots captured")
 
 
 # Pytest fixture for automatic screenshot on failure

@@ -64,11 +64,31 @@ class WebParser(WebParserBase):
             }
 
     def _fetch_page(self, url: str) -> requests.Response:
-        """Fetch webpage with retries"""
+        """Fetch webpage with retries and proper encoding"""
         for attempt in range(self.max_retries):
             try:
                 response = self.session.get(url, timeout=self.timeout)
                 response.raise_for_status()
+
+                # Fix encoding for Russian text
+                if response.encoding.lower() in [
+                    "iso-8859-1",
+                    "windows-1251",
+                    "cp1251",
+                ]:
+                    response.encoding = "utf-8"
+                elif response.encoding.lower() == "utf-8":
+                    pass  # Already correct
+                else:
+                    # Try to detect encoding from content
+                    import chardet
+
+                    detected = chardet.detect(response.content)
+                    if detected["encoding"] and detected["confidence"] > 0.7:
+                        response.encoding = detected["encoding"]
+                    else:
+                        response.encoding = "utf-8"
+
                 return response
             except requests.RequestException as e:
                 if attempt == self.max_retries - 1:

@@ -486,10 +486,10 @@ notify-slack:
     - |
       if [ "$CI_PIPELINE_STATUS" = "success" ]; then
         COLOR="good"
-        EMOJI="✅"
+        EMOJI=""
       else
         COLOR="danger"
-        EMOJI="❌"
+        EMOJI=""
       fi
       
       curl -X POST -H 'Content-type: application/json' \

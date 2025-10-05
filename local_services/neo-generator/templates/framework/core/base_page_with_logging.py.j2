@@ -63,10 +63,10 @@ class BasePageWithLogging:
                         description=f"Page loaded: {url}"
                     )
                 
-                self.logger.info(f"✅ Successfully navigated to: {url}")
+                self.logger.info(f" Successfully navigated to: {url}")
                 
             except Exception as e:
-                self.logger.error(f"❌ Failed to navigate to {url}: {e}")
+                self.logger.error(f" Failed to navigate to {url}: {e}")
                 self.screenshot_manager.capture_on_failure("navigation", e)
                 raise
         
@@ -92,11 +92,11 @@ class BasePageWithLogging:
                 lambda driver: driver.execute_script("return document.readyState") == "complete"
             )
             
-            self.logger.debug("✅ Page load completed")
+            self.logger.debug(" Page load completed")
             return True
             
         except TimeoutException:
-            self.logger.warning(f"⚠️ Page load timeout after {timeout}s")
+            self.logger.warning(f" Page load timeout after {timeout}s")
             return False
 
     def find_element(self, locator: tuple, timeout: Optional[int] = None, take_screenshot: bool = False) -> Any:
@@ -115,18 +115,18 @@ class BasePageWithLogging:
         by, value = locator
         
         try:
-            self.logger.debug(f"🔍 Looking for element: {by} = '{value}'")
+            self.logger.debug(f" Looking for element: {by} = '{value}'")
             
             element = WebDriverWait(self.driver, timeout, poll_frequency=self.poll_frequency).until(
                 EC.presence_of_element_located(locator)
             )
             
-            self.logger.debug(f"✅ Element found: {by} = '{value}'")
+            self.logger.debug(f" Element found: {by} = '{value}'")
             return element
             
         except TimeoutException:
             error_msg = f"Element not found: {by} = '{value}' (timeout: {timeout}s)"
-            self.logger.error(f"❌ {error_msg}")
+            self.logger.error(f" {error_msg}")
             
             if take_screenshot:
                 self.screenshot_manager.capture_screenshot(
@@ -152,7 +152,7 @@ class BasePageWithLogging:
         try:
             element = self.find_element(locator, timeout)
             
-            self.logger.info(f"🖱️ Clicking element: {locator[0]} = '{locator[1]}'")
+            self.logger.info(f" Clicking element: {locator[0]} = '{locator[1]}'")
             
             # Scroll element into view
             self.driver.execute_script("arguments[0].scrollIntoView(true);", element)
@@ -173,10 +173,10 @@ class BasePageWithLogging:
                     description=f"Clicked element: {locator[0]} = '{locator[1]}'"
                 )
             
-            self.logger.info(f"✅ Successfully clicked element: {locator[0]} = '{locator[1]}'")
+            self.logger.info(f" Successfully clicked element: {locator[0]} = '{locator[1]}'")
             
         except Exception as e:
-            self.logger.error(f"❌ Failed to click element {locator}: {e}")
+            self.logger.error(f" Failed to click element {locator}: {e}")
             self.screenshot_manager.capture_on_failure("element_click", e)
             raise
         
@@ -198,7 +198,7 @@ class BasePageWithLogging:
         try:
             element = self.find_element(locator, timeout)
             
-            self.logger.info(f"⌨️ Filling input: {locator[0]} = '{locator[1]}' with text: '{text}'")
+            self.logger.info(f" Filling input: {locator[0]} = '{locator[1]}' with text: '{text}'")
             
             if clear_first:
                 element.clear()
@@ -208,12 +208,12 @@ class BasePageWithLogging:
             # Verify text was entered
             actual_text = element.get_attribute('value')
             if actual_text == text:
-                self.logger.info(f"✅ Successfully filled input: {locator[0]} = '{locator[1]}'")
+                self.logger.info(f" Successfully filled input: {locator[0]} = '{locator[1]}'")
             else:
-                self.logger.warning(f"⚠️ Input text mismatch. Expected: '{text}', Actual: '{actual_text}'")
+                self.logger.warning(f" Input text mismatch. Expected: '{text}', Actual: '{actual_text}'")
             
         except Exception as e:
-            self.logger.error(f"❌ Failed to fill input {locator}: {e}")
+            self.logger.error(f" Failed to fill input {locator}: {e}")
             self.screenshot_manager.capture_on_failure("fill_input", e)
             raise
         
@@ -234,11 +234,11 @@ class BasePageWithLogging:
             element = self.find_element(locator, timeout)
             text = element.text
             
-            self.logger.debug(f"📝 Got text from element {locator[0]} = '{locator[1]}': '{text}'")
+            self.logger.debug(f" Got text from element {locator[0]} = '{locator[1]}': '{text}'")
             return text
             
         except Exception as e:
-            self.logger.error(f"❌ Failed to get text from element {locator}: {e}")
+            self.logger.error(f" Failed to get text from element {locator}: {e}")
             self.screenshot_manager.capture_on_failure("get_text", e)
             raise
 
@@ -258,11 +258,11 @@ class BasePageWithLogging:
                 EC.presence_of_element_located(locator)
             )
             
-            self.logger.debug(f"✅ Element present: {locator[0]} = '{locator[1]}'")
+            self.logger.debug(f" Element present: {locator[0]} = '{locator[1]}'")
             return True
             
         except TimeoutException:
-            self.logger.debug(f"❌ Element not present: {locator[0]} = '{locator[1]}'")
+            self.logger.debug(f" Element not present: {locator[0]} = '{locator[1]}'")
             return False
 
     def wait_for_element_visible(self, locator: tuple, timeout: Optional[int] = None) -> bool:
@@ -281,11 +281,11 @@ class BasePageWithLogging:
                 EC.visibility_of_element_located(locator)
             )
             
-            self.logger.debug(f"👁️ Element visible: {locator[0]} = '{locator[1]}'")
+            self.logger.debug(f" Element visible: {locator[0]} = '{locator[1]}'")
             return True
             
         except TimeoutException:
-            self.logger.warning(f"⚠️ Element not visible within timeout: {locator[0]} = '{locator[1]}'")
+            self.logger.warning(f" Element not visible within timeout: {locator[0]} = '{locator[1]}'")
             return False
 
     def capture_page_screenshot(self, test_name: str, step_name: str = "", description: str = "") -> str:
@@ -385,10 +385,10 @@ class BasePageWithLogging:
                     description="Page refreshed"
                 )
             
-            self.logger.info("✅ Page refreshed successfully")
+            self.logger.info(" Page refreshed successfully")
             
         except Exception as e:
-            self.logger.error(f"❌ Failed to refresh page: {e}")
+            self.logger.error(f" Failed to refresh page: {e}")
             self.screenshot_manager.capture_on_failure("page_refresh", e)
             raise
         
@@ -406,13 +406,13 @@ class BasePageWithLogging:
             Script execution result
         """
         try:
-            self.logger.debug(f"⚡ Executing JavaScript: {script[:50]}...")
+            self.logger.debug(f" Executing JavaScript: {script[:50]}...")
             result = self.driver.execute_script(script, *args)
-            self.logger.debug("✅ JavaScript executed successfully")
+            self.logger.debug(" JavaScript executed successfully")
             return result
             
         except Exception as e:
-            self.logger.error(f"❌ JavaScript execution failed: {e}")
+            self.logger.error(f" JavaScript execution failed: {e}")
             raise
 
 

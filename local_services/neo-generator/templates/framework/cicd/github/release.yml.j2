@@ -450,7 +450,7 @@ jobs:
         status: custom
         custom_payload: |
           {
-            "text": "🚀 New Release: {{ project_name }} ${{ needs.validate-release.outputs.version }}",
+            "text": " New Release: {{ project_name }} ${{ needs.validate-release.outputs.version }}",
             "attachments": [
               {
                 "color": "${{ job.status == 'success' && 'good' || 'danger' }}",
@@ -483,7 +483,7 @@ jobs:
         server_port: 587
         username: ${{ secrets.EMAIL_USERNAME }}
         password: ${{ secrets.EMAIL_PASSWORD }}
-        subject: "🚀 {{ project_name }} ${{ needs.validate-release.outputs.version }} Released"
+        subject: " {{ project_name }} ${{ needs.validate-release.outputs.version }} Released"
         to: ${{ secrets.RELEASE_NOTIFICATION_EMAIL }}
         from: GitHub Actions
         body: |

@@ -525,7 +525,7 @@ class EnterpriseFrameworkGenerator(TestGenerator):
         # Create tests directory
         tests_dir = output_path / "tests"
         tests_dir.mkdir(parents=True, exist_ok=True)
-        print(f"📁 Created tests directory: {tests_dir}")
+        print(f"[OK] Created tests directory: {tests_dir}")
 
         try:
             # Conftest.py
@@ -666,12 +666,12 @@ class TestPageLoad:
     def test_page_loads_successfully(self):
         """Test that the page loads without errors"""
         self.base_page.open("{url}")
-        
+
         # Verify page title
         assert self.driver.title is not None, "Page title should not be empty"
         if "{title}":
             assert "{title}" in self.driver.title, f"Page title should contain '{title}'"
-        
+
         # Verify page loads without errors
         assert "error" not in self.driver.page_source.lower(), "Page should not contain error messages"
         assert "404" not in self.driver.page_source, "Page should not be 404"
@@ -679,11 +679,11 @@ class TestPageLoad:
     def test_page_has_required_elements(self):
         """Test that page has basic required elements"""
         self.base_page.open("{url}")
-        
+
         # Check for basic HTML structure
         assert self.driver.find_element("tag name", "html"), "Page should have HTML element"
         assert self.driver.find_element("tag name", "body"), "Page should have body element"
-        
+
         # Check for title tag
         title_elements = self.driver.find_elements("tag name", "title")
         assert len(title_elements) > 0, "Page should have title tag"
@@ -691,10 +691,10 @@ class TestPageLoad:
     def test_page_responsive_design(self):
         """Test that page is responsive"""
         self.base_page.open("{url}")
-        
+
         # Test different viewport sizes
         viewports = [(1920, 1080), (1366, 768), (768, 1024), (375, 667)]
-        
+
         for width, height in viewports:
             self.driver.set_window_size(width, height)
             # Verify page still loads correctly
@@ -737,11 +737,11 @@ class TestForms:
     def test_form_elements_present(self):
         """Test that form elements are present on the page"""
         self.base_page.open("{url}")
-        
+
         # Check for form elements
         forms = self.driver.find_elements("tag name", "form")
         assert len(forms) > 0, "Page should have at least one form"
-        
+
         # Check for input elements
         inputs = self.driver.find_elements("tag name", "input")
         assert len(inputs) > 0, "Page should have input elements"
@@ -749,7 +749,7 @@ class TestForms:
     def test_form_validation(self):
         """Test form validation"""
         self.base_page.open("{url}")
-        
+
         forms = self.driver.find_elements("tag name", "form")
         for i, form in enumerate(forms):
             # Find required fields
@@ -765,7 +765,7 @@ class TestForms:
     def test_form_submission(self):
         """Test form submission with valid data"""
         self.base_page.open("{url}")
-        
+
         forms = self.driver.find_elements("tag name", "form")
         for i, form in enumerate(forms):
             # Fill form with test data
@@ -773,7 +773,7 @@ class TestForms:
             for input_field in text_inputs:
                 input_field.clear()
                 input_field.send_keys("test@example.com")
-            
+
             # Submit form
             submit_button = form.find_element("css selector", "input[type='submit'], button[type='submit']")
             if submit_button:
@@ -818,11 +818,11 @@ class TestNavigation:
     def test_navigation_links_present(self):
         """Test that navigation links are present"""
         self.base_page.open("{url}")
-        
+
         # Check for navigation links
         nav_links = self.driver.find_elements("css selector", "nav a, .nav a, .menu a")
         assert len(nav_links) > 0, "Page should have navigation links"
-        
+
         # Check that links have href attributes
         for link in nav_links:
             href = link.get_attribute("href")
@@ -831,7 +831,7 @@ class TestNavigation:
     def test_navigation_links_clickable(self):
         """Test that navigation links are clickable"""
         self.base_page.open("{url}")
-        
+
         nav_links = self.driver.find_elements("css selector", "nav a, .nav a, .menu a")
         for link in nav_links:
             # Check that link is visible and clickable
@@ -841,11 +841,11 @@ class TestNavigation:
     def test_navigation_consistency(self):
         """Test navigation consistency across pages"""
         self.base_page.open("{url}")
-        
+
         # Get initial navigation
         initial_nav = self.driver.find_elements("css selector", "nav a, .nav a, .menu a")
         initial_count = len(initial_nav)
-        
+
         # Navigate to different pages and check navigation
         nav_links = self.driver.find_elements("css selector", "nav a, .nav a, .menu a")
         for link in nav_links[:3]:  # Test first 3 links
@@ -893,17 +893,17 @@ class TestFormValidation:
         """Test form validation functionality"""
         # Navigate to the page
         self.driver.get("{url}")
-        
+
         # Wait for page to load
         self.base_page.wait_for_page_load()
-        
+
         # Find and test forms
         forms = self.driver.find_elements("tag name", "form")
         assert len(forms) > 0, "No forms found on the page"
-        
+
         for i, form in enumerate(forms):
             print(f"Testing form {{i+1}}")
-            
+
             # Test form elements
             inputs = form.find_elements("tag name", "input")
             for input_elem in inputs:
@@ -913,7 +913,7 @@ class TestFormValidation:
                     input_elem.clear()
                     input_elem.send_keys("test")
                     assert input_elem.get_attribute("value") == "test"
-            
+
             # Test form submission
             submit_buttons = form.find_elements("css selector", "input[type='submit'], button[type='submit']")
             if submit_buttons:
@@ -923,12 +923,12 @@ class TestFormValidation:
         """Test required field validation"""
         self.driver.get("{url}")
         self.base_page.wait_for_page_load()
-        
+
         forms = self.driver.find_elements("tag name", "form")
         for form in forms:
             required_inputs = form.find_elements("css selector", "input[required]")
             print(f"Found {{len(required_inputs)}} required fields")
-            
+
             for input_elem in required_inputs:
                 # Test that required fields are marked
                 assert input_elem.get_attribute("required") is not None
@@ -970,21 +970,21 @@ class TestButtonInteraction:
         """Test that buttons are clickable"""
         self.driver.get("{url}")
         self.base_page.wait_for_page_load()
-        
+
         # Find all buttons
         buttons = self.driver.find_elements("tag name", "button")
         buttons.extend(self.driver.find_elements("css selector", "input[type='button']"))
         buttons.extend(self.driver.find_elements("css selector", "input[type='submit']"))
-        
+
         assert len(buttons) > 0, "No buttons found on the page"
-        
+
         for i, button in enumerate(buttons):
             print(f"Testing button {{i+1}}: {{button.text or button.get_attribute('value')}}")
-            
+
             # Check if button is enabled and visible
             assert button.is_enabled(), f"Button {{i+1}} is not enabled"
             assert button.is_displayed(), f"Button {{i+1}} is not displayed"
-            
+
             # Test button click (if safe to do so)
             try:
                 button.click()
@@ -1029,26 +1029,26 @@ class TestNavigation:
         """Test navigation links functionality"""
         self.driver.get("{url}")
         self.base_page.wait_for_page_load()
-        
+
         # Find navigation elements
         nav_links = self.driver.find_elements("css selector", "nav a")
-        
+
         if not nav_links:
             # Try alternative selectors
             nav_links = self.driver.find_elements("css selector", ".nav a, .navigation a, .menu a")
-        
+
         assert len(nav_links) > 0, "No navigation links found"
-        
+
         for i, link in enumerate(nav_links):
             print(f"Testing navigation link {{i+1}}: {{link.text}}")
-            
+
             # Check link properties
             href = link.get_attribute("href")
             text = link.text.strip()
-            
+
             assert href, f"Navigation link {{i+1}} has no href"
             assert text, f"Navigation link {{i+1}} has no text"
-            
+
             # Test link clickability
             assert link.is_enabled(), f"Navigation link {{i+1}} is not enabled"
             assert link.is_displayed(), f"Navigation link {{i+1}} is not displayed"
@@ -1090,18 +1090,18 @@ class TestContentVerification:
         """Test that page has essential content"""
         self.driver.get("{url}")
         self.base_page.wait_for_page_load()
-        
+
         # Check for essential content elements
         title = self.driver.title
         assert title, "Page has no title"
         print(f"Page title: {{title}}")
-        
+
         # Check for main content areas
         main_content = self.driver.find_elements("css selector", "main, .main, .content, .container")
         if not main_content:
             # Try alternative selectors
             main_content = self.driver.find_elements("css selector", "body > div, .wrapper")
-        
+
         assert len(main_content) > 0, "No main content areas found"
         print(f"Found {{len(main_content)}} content areas")
 '''
@@ -1142,17 +1142,17 @@ class TestPagePerformance:
     def test_page_load_time(self):
         """Test page load performance"""
         start_time = time.time()
-        
+
         self.driver.get("{url}")
         self.base_page.wait_for_page_load()
-        
+
         load_time = time.time() - start_time
-        
+
         print(f"Page load time: {{load_time:.2f}} seconds")
-        
+
         # Assert reasonable load time (adjust threshold as needed)
         assert load_time < 10, f"Page load time too slow: {{load_time:.2f}}s"
-        
+
         # Check if page is fully loaded
         ready_state = self.driver.execute_script("return document.readyState")
         assert ready_state == "complete", f"Page not fully loaded, state: {{ready_state}}"
@@ -1194,16 +1194,16 @@ class TestPageLoad:
     def test_page_loads_successfully(self):
         """Test that the page loads without errors"""
         start_time = time.time()
-        
+
         self.driver.get("{url}")
         self.base_page.wait_for_page_load()
-        
+
         load_time = time.time() - start_time
-        
+
         # Verify page loaded
         assert self.driver.title, "Page has no title"
         assert self.driver.current_url.startswith("http"), "Invalid URL after load"
-        
+
         print(f"Page loaded successfully in {{load_time:.2f}} seconds")
         print(f"Page title: {{self.driver.title}}")
         print(f"Current URL: {{self.driver.current_url}}")
@@ -1245,11 +1245,11 @@ class TestContent:
     def test_content_areas_present(self):
         """Test that content areas are present"""
         self.base_page.open("{url}")
-        
+
         # Check for main content areas
         main_content = self.driver.find_elements("css selector", "main, .main, .content, .container")
         assert len(main_content) > 0, "Page should have main content areas"
-        
+
         # Check for sections
         sections = self.driver.find_elements("css selector", "section, .section")
         assert len(sections) > 0, "Page should have sections"
@@ -1257,11 +1257,11 @@ class TestContent:
     def test_content_readability(self):
         """Test that content is readable"""
         self.base_page.open("{url}")
-        
+
         # Check for text content
         body_text = self.driver.find_element("tag name", "body").text
         assert len(body_text.strip()) > 0, "Page should have readable text content"
-        
+
         # Check for headings
         headings = self.driver.find_elements("css selector", "h1, h2, h3, h4, h5, h6")
         assert len(headings) > 0, "Page should have headings"
@@ -1269,12 +1269,12 @@ class TestContent:
     def test_content_structure(self):
         """Test content structure"""
         self.base_page.open("{url}")
-        
+
         # Check for proper HTML structure
         assert self.driver.find_element("tag name", "html"), "Page should have HTML element"
         assert self.driver.find_element("tag name", "head"), "Page should have head element"
         assert self.driver.find_element("tag name", "body"), "Page should have body element"
-        
+
         # Check for meta tags
         meta_tags = self.driver.find_elements("tag name", "meta")
         assert len(meta_tags) > 0, "Page should have meta tags"

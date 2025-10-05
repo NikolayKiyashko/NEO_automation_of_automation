@@ -274,12 +274,18 @@ async def analyze_project(config: ProjectConfig, request: Request):
         analysis_result = ai_analyzer.analyze_project(project_data)
 
         if analysis_result["status"] == "success":
+            # Get parsing_data from config
+            parsing_data = (
+                config.settings.get("parsing_data", {}) if config.settings else {}
+            )
+
             return {
                 "status": "success",
                 "test_plan": analysis_result["test_plan"],
                 "business_rules": analysis_result["business_rules"],
                 "test_scenarios": analysis_result["test_scenarios"],
                 "recommendations": analysis_result["recommendations"],
+                "parsing_data": parsing_data,  # Include parsed data for generator
                 "next_steps": [
                     "Parse web application",
                     "Extract UI elements",
@@ -289,11 +295,17 @@ async def analyze_project(config: ProjectConfig, request: Request):
             }
         else:
             # Use fallback plan
+            # Get parsing_data from config
+            parsing_data = (
+                config.settings.get("parsing_data", {}) if config.settings else {}
+            )
+
             return {
                 "status": "success",
                 "test_plan": analysis_result["fallback"]["test_plan"],
                 "business_rules": analysis_result["fallback"]["business_rules"],
                 "test_scenarios": analysis_result["fallback"]["test_scenarios"],
+                "parsing_data": parsing_data,  # Include parsed data for generator
                 "next_steps": [
                     "Parse web application",
                     "Extract UI elements",

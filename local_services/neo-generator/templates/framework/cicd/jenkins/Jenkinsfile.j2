@@ -685,7 +685,7 @@ def deployToEnvironment(environment) {
 // Helper function to send notifications
 def sendNotification(status) {
     def color = status == 'success' ? 'good' : (status == 'unstable' ? 'warning' : 'danger')
-    def emoji = status == 'success' ? '✅' : (status == 'unstable' ? '⚠️' : '❌')
+    def emoji = status == 'success' ? '' : (status == 'unstable' ? '' : '')
     
     // Slack notification
     slackSend(
