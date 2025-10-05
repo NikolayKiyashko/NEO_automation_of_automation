@@ -11,7 +11,7 @@ from typing import Dict, Any
 SERVICES = {
     "neo-core": "http://localhost:8000",
     "neo-parser": "http://localhost:8001",
-    "neo-generator": "http://localhost:8002",
+    # "neo-generator": "http://localhost:8002",  # DEPRECATED in v2.0
     "allure": "http://localhost:5050",
     "selenium-hub": "http://localhost:4444",
 }
