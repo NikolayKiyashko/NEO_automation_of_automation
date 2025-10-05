@@ -1,0 +1,306 @@
+# Development Environment Feature Flags
+feature_flags:
+  # Core Features
+  neo_core_service:
+    enabled: true
+    description: "NEO-Core service functionality"
+    target_users: ["developers", "testers"]
+    
+  neo_parser_service:
+    enabled: true
+    description: "NEO-Parser service functionality"
+    target_users: ["developers", "testers"]
+    
+  neo_generator_service:
+    enabled: true
+    description: "NEO-Generator service functionality"
+    target_users: ["developers", "testers"]
+    
+  neo_runner_service:
+    enabled: true
+    description: "NEO-Runner service functionality"
+    target_users: ["developers", "testers", "devops"]
+
+  # AI & Analysis Features
+  enhanced_ai_analyzer:
+    enabled: true
+    description: "Enhanced AI analyzer with intelligent scenario generation"
+    target_users: ["developers", "testers"]
+    
+  requirements_version_manager:
+    enabled: true
+    description: "Requirements versioning and change tracking"
+    target_users: ["developers", "testers", "managers"]
+    
+  existing_framework_analyzer:
+    enabled: true
+    description: "Existing framework analysis and migration"
+    target_users: ["developers", "testers"]
+    
+  scenario_deduplication:
+    enabled: true
+    description: "Automatic scenario deduplication"
+    target_users: ["developers", "testers"]
+    
+  naming_conflict_resolution:
+    enabled: true
+    description: "Intelligent naming conflict resolution"
+    target_users: ["developers", "testers"]
+    
+  requirements_processing:
+    enabled: true
+    description: "Multi-type requirements processing"
+    target_users: ["developers", "testers", "analysts"]
+    
+  change_impact_analysis:
+    enabled: true
+    description: "Change impact analysis capabilities"
+    target_users: ["developers", "testers", "managers"]
+
+  # Workflow Features
+  requirements_evolution_workflow:
+    enabled: true
+    description: "Complete requirements evolution workflow"
+    target_users: ["developers", "testers", "managers"]
+    
+  framework_migration_workflow:
+    enabled: true
+    description: "Framework migration workflow"
+    target_users: ["developers", "testers"]
+    
+  comprehensive_analysis_workflow:
+    enabled: true
+    description: "Comprehensive analysis workflow"
+    target_users: ["developers", "testers"]
+    
+  automatic_backup_system:
+    enabled: true
+    description: "Automatic framework backup system"
+    target_users: ["developers", "testers", "devops"]
+    
+  framework_enrichment:
+    enabled: true
+    description: "Automatic framework enrichment with new tests"
+    target_users: ["developers", "testers"]
+    
+  parser_necessity_detection:
+    enabled: true
+    description: "Smart parser necessity detection"
+    target_users: ["developers", "testers"]
+    
+  data_change_analysis:
+    enabled: true
+    description: "Data change analysis capabilities"
+    target_users: ["developers", "testers"]
+
+  # Enterprise Framework Features
+  python_selenium_enterprise_framework:
+    enabled: true
+    description: "Python Selenium Enterprise Framework"
+    target_users: ["developers", "testers"]
+    
+  javascript_playwright_enterprise_framework:
+    enabled: true
+    description: "JavaScript Playwright Enterprise Framework"
+    target_users: ["developers", "testers"]
+    
+  test_execution_mechanism:
+    enabled: true
+    description: "Sequential test execution mechanism"
+    target_users: ["developers", "testers", "devops"]
+    
+  allure_integration:
+    enabled: true
+    description: "Allure reporting integration"
+    target_users: ["developers", "testers"]
+    
+  docker_test_runners:
+    enabled: true
+    description: "Docker-based test runners"
+    target_users: ["developers", "testers", "devops"]
+    
+  cicd_pipeline_integration:
+    enabled: true
+    description: "CI/CD pipeline integration"
+    target_users: ["devops", "developers"]
+
+  # Testing Features
+  multi_type_test_support:
+    enabled: true
+    description: "Multi-type test support (Unit, Integration, E2E, etc.)"
+    target_users: ["testers", "developers"]
+    
+  ai_powered_testing:
+    enabled: true
+    description: "AI-powered test generation and optimization"
+    target_users: ["testers", "developers"]
+    
+  visual_regression_testing:
+    enabled: true
+    description: "Visual regression testing with AI analysis"
+    target_users: ["testers", "developers"]
+    
+  performance_monitoring:
+    enabled: true
+    description: "Real-time performance monitoring"
+    target_users: ["testers", "developers", "devops"]
+    
+  smart_test_data_management:
+    enabled: true
+    description: "AI-driven test data generation and management"
+    target_users: ["testers", "developers"]
+    
+  cross_browser_testing:
+    enabled: true
+    description: "Cross-browser testing capabilities"
+    target_users: ["testers", "developers"]
+    
+  responsive_design_testing:
+    enabled: true
+    description: "Responsive design testing"
+    target_users: ["testers", "developers"]
+    
+  usability_testing:
+    enabled: true
+    description: "Usability testing capabilities"
+    target_users: ["testers", "developers"]
+    
+  compatibility_testing:
+    enabled: true
+    description: "Browser and device compatibility testing"
+    target_users: ["testers", "developers"]
+    
+  smoke_testing:
+    enabled: true
+    description: "Smoke testing for critical paths"
+    target_users: ["testers", "developers"]
+    
+  regression_testing:
+    enabled: true
+    description: "Automated regression testing"
+    target_users: ["testers", "developers"]
+
+  # Data & Configuration Features
+  multi_format_input_support:
+    enabled: true
+    description: "Multi-format input support (JSON, PDF, Excel, etc.)"
+    target_users: ["developers", "testers"]
+    
+  test_data_management:
+    enabled: true
+    description: "Structured test data handling"
+    target_users: ["testers", "developers"]
+    
+  environment_configuration:
+    enabled: true
+    description: "Multi-environment configuration support"
+    target_users: ["developers", "testers", "devops"]
+    
+  settings_management:
+    enabled: true
+    description: "Centralized configuration management"
+    target_users: ["developers", "testers", "devops"]
+    
+  logging_system:
+    enabled: true
+    description: "Comprehensive logging and monitoring"
+    target_users: ["developers", "testers", "devops"]
+    
+  screenshot_management:
+    enabled: true
+    description: "Automated screenshot capture and management"
+    target_users: ["testers", "developers"]
+    
+  report_aggregation:
+    enabled: true
+    description: "Combined reporting system"
+    target_users: ["testers", "developers", "managers"]
+
+  # Security & Compliance Features
+  security_testing:
+    enabled: true
+    description: "Automated security vulnerability detection"
+    target_users: ["testers", "developers", "security"]
+    
+  compliance_testing:
+    enabled: true
+    description: "Regulatory compliance validation"
+    target_users: ["testers", "developers", "compliance"]
+    
+  data_privacy_testing:
+    enabled: true
+    description: "GDPR and privacy compliance testing"
+    target_users: ["testers", "developers", "privacy"]
+    
+  authentication_testing:
+    enabled: true
+    description: "Multi-factor authentication testing"
+    target_users: ["testers", "developers"]
+
+  # Monitoring & Observability Features
+  health_check_system:
+    enabled: true
+    description: "Service health monitoring"
+    target_users: ["devops", "developers"]
+    
+  performance_metrics:
+    enabled: true
+    description: "Real-time performance tracking"
+    target_users: ["devops", "developers", "testers"]
+    
+  error_tracking:
+    enabled: true
+    description: "Comprehensive error logging and analysis"
+    target_users: ["developers", "testers", "devops"]
+    
+  audit_trail:
+    enabled: true
+    description: "Complete operation history tracking"
+    target_users: ["developers", "testers", "compliance"]
+    
+  metrics_dashboard:
+    enabled: true
+    description: "Performance and usage metrics dashboard"
+    target_users: ["devops", "managers", "developers"]
+
+  # Integration Features
+  rest_api:
+    enabled: true
+    description: "RESTful API interface"
+    target_users: ["developers", "testers", "devops"]
+    
+  webhook_support:
+    enabled: true
+    description: "Event-driven integrations"
+    target_users: ["developers", "testers"]
+    
+  third_party_integrations:
+    enabled: true
+    description: "External tool integrations"
+    target_users: ["developers", "testers"]
+    
+  database_integration:
+    enabled: true
+    description: "Multiple database support"
+    target_users: ["developers", "testers"]
+    
+  file_system_integration:
+    enabled: true
+    description: "Local and remote file handling"
+    target_users: ["developers", "testers"]
+
+  # Experimental Features (Development Only)
+  experimental_ai_features:
+    enabled: false
+    description: "Experimental AI features and capabilities"
+    target_users: ["developers"]
+    
+  beta_testing_features:
+    enabled: false
+    description: "Beta testing features and capabilities"
+    target_users: ["developers", "testers"]
+    
+  advanced_analytics:
+    enabled: false
+    description: "Advanced analytics and reporting features"
+    target_users: ["developers", "managers"]

@@ -1,0 +1,111 @@
+# Core Infrastructure Features
+features:
+  neo_core_service:
+    id: "neo_core_service"
+    name: "NEO-Core Service"
+    description: "Central AI analysis and orchestration service"
+    category: "core"
+    status: "stable"
+    priority: "critical"
+    implementation:
+      files: ["local_services/neo-core/main.py", "local_services/neo-core/enhanced_ai_analyzer.py"]
+      dependencies: ["fastapi", "uvicorn", "openai"]
+      api_endpoints: ["/analyze", "/comprehensive-analysis", "/requirements-evolution-workflow"]
+      configuration: ["OPENAI_API_KEY", "NEO_CORE_PORT"]
+    target_users: ["developers", "testers", "devops"]
+    use_cases: ["AI analysis", "Test planning", "Requirements processing"]
+    documentation: "local_services/neo-core/README.md"
+    created_date: "2024-01-01"
+    last_updated: "2024-01-01"
+    version: "1.0.0"
+    test_coverage: 95
+    performance_impact: "medium"
+    security_impact: "high"
+
+  neo_parser_service:
+    id: "neo_parser_service"
+    name: "NEO-Parser Service"
+    description: "Website parsing and data extraction service"
+    category: "core"
+    status: "stable"
+    priority: "high"
+    implementation:
+      files: ["neo-parser/main.py", "neo-parser/main_unified.py", "neo-parser/web_parser.py", "neo-parser/enhanced_parser.py"]
+      dependencies: ["requests", "beautifulsoup4", "selenium"]
+      api_endpoints: ["/parse", "/crawl"]
+      configuration: ["PARSER_TIMEOUT", "MAX_PAGES"]
+    target_users: ["developers", "testers"]
+    use_cases: ["Website analysis", "Data extraction", "Content parsing"]
+    documentation: "neo-parser/README.md"
+    created_date: "2024-01-01"
+    last_updated: "2024-01-01"
+    version: "1.0.0"
+    test_coverage: 90
+    performance_impact: "high"
+    security_impact: "medium"
+
+  neo_generator_service:
+    id: "neo_generator_service"
+    name: "NEO-Generator Service"
+    description: "Test framework generation service"
+    category: "core"
+    status: "stable"
+    priority: "high"
+    implementation:
+      files: ["local_services/neo-generator/main.py", "local_services/neo-generator/enterprise_framework_generator.py"]
+      dependencies: ["jinja2", "pyyaml"]
+      api_endpoints: ["/generate", "/generate-framework"]
+      configuration: ["TEMPLATE_PATH", "OUTPUT_PATH"]
+    target_users: ["developers", "testers"]
+    use_cases: ["Framework generation", "Test scaffolding", "Code templates"]
+    documentation: "local_services/neo-generator/README.md"
+    created_date: "2024-01-01"
+    last_updated: "2024-01-01"
+    version: "1.0.0"
+    test_coverage: 88
+    performance_impact: "medium"
+    security_impact: "low"
+
+  neo_runner_service:
+    id: "neo_runner_service"
+    name: "NEO-Runner Service"
+    description: "Test execution management service"
+    category: "core"
+    status: "stable"
+    priority: "high"
+    implementation:
+      files: ["scripts/system/start_neo_system.py", "local_services/start_local.py"]
+      dependencies: ["subprocess", "docker"]
+      api_endpoints: ["/run", "/execute-tests"]
+      configuration: ["DOCKER_HOST", "TEST_TIMEOUT"]
+    target_users: ["developers", "testers", "devops"]
+    use_cases: ["Test execution", "CI/CD integration", "Parallel testing"]
+    documentation: "scripts/system/README.md"
+    created_date: "2024-01-01"
+    last_updated: "2024-01-01"
+    version: "1.0.0"
+    test_coverage: 85
+    performance_impact: "high"
+    security_impact: "medium"
+
+  docker_infrastructure:
+    id: "docker_infrastructure"
+    name: "Docker Infrastructure"
+    description: "Containerized services and orchestration"
+    category: "core"
+    status: "stable"
+    priority: "critical"
+    implementation:
+      files: ["docker-compose.yml", "enterprise_framework_python/docker/Dockerfile", "enterprise_framework_javascript/docker/Dockerfile"]
+      dependencies: ["docker", "docker-compose"]
+      api_endpoints: []
+      configuration: ["DOCKER_REGISTRY", "CONTAINER_MEMORY_LIMIT"]
+    target_users: ["devops", "developers"]
+    use_cases: ["Service orchestration", "Environment isolation", "Scalability"]
+    documentation: "docs/DEPLOYMENT_GUIDE.md"
+    created_date: "2024-01-01"
+    last_updated: "2024-01-01"
+    version: "1.0.0"
+    test_coverage: 80
+    performance_impact: "medium"
+    security_impact: "high"

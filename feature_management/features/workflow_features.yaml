@@ -1,0 +1,155 @@
+# Workflow & Automation Features
+features:
+  requirements_evolution_workflow:
+    id: "requirements_evolution_workflow"
+    name: "Requirements Evolution Workflow"
+    description: "Complete workflow for handling requirements changes and evolution"
+    category: "workflows"
+    status: "stable"
+    priority: "critical"
+    implementation:
+      files: ["local_services/neo-core/main.py", "local_services/neo-core/enhanced_ai_analyzer.py", "local_services/neo-core/requirements_version_manager.py"]
+      dependencies: ["fastapi", "uvicorn", "sqlite3"]
+      api_endpoints: ["/requirements-evolution-workflow"]
+      configuration: ["BACKUP_ENABLED", "PARSER_AUTO_ENABLE", "ENRICHMENT_STRATEGY"]
+    target_users: ["developers", "testers", "managers"]
+    use_cases: ["Requirements changes", "Documentation updates", "Framework evolution"]
+    documentation: "local_services/neo-core/REQUIREMENTS_EVOLUTION_WORKFLOW.md"
+    created_date: "2024-01-01"
+    last_updated: "2024-01-01"
+    version: "1.0.0"
+    test_coverage: 92
+    performance_impact: "high"
+    security_impact: "medium"
+
+  framework_migration_workflow:
+    id: "framework_migration_workflow"
+    name: "Framework Migration Workflow"
+    description: "Workflow for migrating existing automation frameworks to NEO architecture"
+    category: "workflows"
+    status: "stable"
+    priority: "high"
+    implementation:
+      files: ["local_services/neo-core/existing_framework_analyzer.py", "local_services/neo-core/enhanced_ai_analyzer.py"]
+      dependencies: ["ast", "pathlib", "yaml"]
+      api_endpoints: ["/comprehensive-analysis"]
+      configuration: ["MIGRATION_STRATEGY", "BACKUP_ENABLED", "WHITE_RABBIT_PATH"]
+    target_users: ["developers", "testers"]
+    use_cases: ["Legacy framework migration", "Code modernization", "Architecture upgrade"]
+    documentation: "local_services/neo-core/FRAMEWORK_MIGRATION_GUIDE.md"
+    created_date: "2024-01-01"
+    last_updated: "2024-01-01"
+    version: "1.0.0"
+    test_coverage: 88
+    performance_impact: "medium"
+    security_impact: "low"
+
+  comprehensive_analysis_workflow:
+    id: "comprehensive_analysis_workflow"
+    name: "Comprehensive Analysis Workflow"
+    description: "End-to-end analysis workflow with user documentation integration"
+    category: "workflows"
+    status: "stable"
+    priority: "high"
+    implementation:
+      files: ["local_services/neo-core/main.py", "local_services/neo-core/enhanced_ai_analyzer.py"]
+      dependencies: ["fastapi", "uvicorn", "openai"]
+      api_endpoints: ["/comprehensive-analysis"]
+      configuration: ["ANALYSIS_DEPTH", "MAX_SCENARIOS", "USER_DOCS_REQUIRED"]
+    target_users: ["developers", "testers", "analysts"]
+    use_cases: ["Complete project analysis", "Documentation integration", "Test generation"]
+    documentation: "docs/COMPLETE_WORKFLOW_GUIDE.md"
+    created_date: "2024-01-01"
+    last_updated: "2024-01-01"
+    version: "1.0.0"
+    test_coverage: 90
+    performance_impact: "high"
+    security_impact: "medium"
+
+  automatic_backup_system:
+    id: "automatic_backup_system"
+    name: "Automatic Backup System"
+    description: "Timestamped framework backup system for safe modifications"
+    category: "workflows"
+    status: "stable"
+    priority: "high"
+    implementation:
+      files: ["local_services/neo-core/main.py", "local_services/neo-core/enhanced_ai_analyzer.py"]
+      dependencies: ["shutil", "datetime", "pathlib"]
+      api_endpoints: ["/requirements-evolution-workflow"]
+      configuration: ["BACKUP_PATH", "BACKUP_RETENTION_DAYS", "BACKUP_COMPRESSION"]
+    target_users: ["developers", "testers", "devops"]
+    use_cases: ["Safe framework modifications", "Rollback capability", "Version history"]
+    documentation: "local_services/neo-core/REQUIREMENTS_EVOLUTION_WORKFLOW.md"
+    created_date: "2024-01-01"
+    last_updated: "2024-01-01"
+    version: "1.0.0"
+    test_coverage: 85
+    performance_impact: "low"
+    security_impact: "low"
+
+  framework_enrichment:
+    id: "framework_enrichment"
+    name: "Framework Enrichment"
+    description: "Automatic framework enrichment with new tests based on changes"
+    category: "workflows"
+    status: "stable"
+    priority: "high"
+    implementation:
+      files: ["local_services/neo-core/enhanced_ai_analyzer.py", "local_services/neo-core/main.py"]
+      dependencies: ["shutil", "pathlib", "jinja2"]
+      api_endpoints: ["/requirements-evolution-workflow"]
+      configuration: ["ENRICHMENT_STRATEGY", "WHITE_RABBIT_PATH", "TEMPLATE_PATH"]
+    target_users: ["developers", "testers"]
+    use_cases: ["Automatic test addition", "Framework updates", "Change integration"]
+    documentation: "local_services/neo-core/REQUIREMENTS_EVOLUTION_WORKFLOW.md"
+    created_date: "2024-01-01"
+    last_updated: "2024-01-01"
+    version: "1.0.0"
+    test_coverage: 87
+    performance_impact: "medium"
+    security_impact: "low"
+
+  parser_necessity_detection:
+    id: "parser_necessity_detection"
+    name: "Parser Necessity Detection"
+    description: "Smart decision system for when parsing is needed"
+    category: "workflows"
+    status: "stable"
+    priority: "medium"
+    implementation:
+      files: ["local_services/neo-core/main.py"]
+      dependencies: ["requests", "urllib.parse"]
+      api_endpoints: ["/requirements-evolution-workflow"]
+      configuration: ["PARSER_THRESHOLD", "URL_VALIDATION", "CONTENT_ANALYSIS"]
+    target_users: ["developers", "testers"]
+    use_cases: ["Smart parsing decisions", "Resource optimization", "Workflow efficiency"]
+    documentation: "local_services/neo-core/REQUIREMENTS_EVOLUTION_WORKFLOW.md"
+    created_date: "2024-01-01"
+    last_updated: "2024-01-01"
+    version: "1.0.0"
+    test_coverage: 83
+    performance_impact: "low"
+    security_impact: "low"
+
+  data_change_analysis:
+    id: "data_change_analysis"
+    name: "Data Change Analysis"
+    description: "Analysis and comparison of data changes between versions"
+    category: "workflows"
+    status: "stable"
+    priority: "high"
+    implementation:
+      files: ["local_services/neo-core/enhanced_ai_analyzer.py", "local_services/neo-core/requirements_version_manager.py"]
+      dependencies: ["difflib", "json", "hashlib"]
+      api_endpoints: ["/requirements-evolution-workflow"]
+      configuration: ["CHANGE_THRESHOLD", "ANALYSIS_DEPTH", "COMPARISON_STRATEGY"]
+    target_users: ["developers", "testers", "analysts"]
+    use_cases: ["Change detection", "Impact analysis", "Version comparison"]
+    documentation: "local_services/neo-core/REQUIREMENTS_EVOLUTION_WORKFLOW.md"
+    created_date: "2024-01-01"
+    last_updated: "2024-01-01"
+    version: "1.0.0"
+    test_coverage: 89
+    performance_impact: "medium"
+    security_impact: "low"

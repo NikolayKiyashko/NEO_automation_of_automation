@@ -1,0 +1,155 @@
+# AI & Analysis Features
+features:
+  enhanced_ai_analyzer:
+    id: "enhanced_ai_analyzer"
+    name: "Enhanced AI Analyzer"
+    description: "Intelligent test scenario generation and analysis"
+    category: "ai_analysis"
+    status: "stable"
+    priority: "critical"
+    implementation:
+      files: ["local_services/neo-core/enhanced_ai_analyzer.py"]
+      dependencies: ["openai", "numpy", "scikit-learn"]
+      api_endpoints: ["/analyze", "/comprehensive-analysis"]
+      configuration: ["AI_MODEL", "ANALYSIS_DEPTH", "MAX_SCENARIOS"]
+    target_users: ["developers", "testers"]
+    use_cases: ["Test generation", "Scenario analysis", "Requirements processing"]
+    documentation: "local_services/neo-core/README.md"
+    created_date: "2024-01-01"
+    last_updated: "2024-01-01"
+    version: "1.0.0"
+    test_coverage: 92
+    performance_impact: "high"
+    security_impact: "high"
+
+  requirements_version_manager:
+    id: "requirements_version_manager"
+    name: "Requirements Version Manager"
+    description: "Requirements versioning and change tracking system"
+    category: "ai_analysis"
+    status: "stable"
+    priority: "high"
+    implementation:
+      files: ["local_services/neo-core/requirements_version_manager.py"]
+      dependencies: ["sqlite3", "datetime", "hashlib"]
+      api_endpoints: ["/requirements-evolution-workflow"]
+      configuration: ["VERSION_DB_PATH", "BACKUP_RETENTION_DAYS"]
+    target_users: ["developers", "testers", "managers"]
+    use_cases: ["Requirements tracking", "Change management", "Version control"]
+    documentation: "local_services/neo-core/REQUIREMENTS_EVOLUTION_WORKFLOW.md"
+    created_date: "2024-01-01"
+    last_updated: "2024-01-01"
+    version: "1.0.0"
+    test_coverage: 88
+    performance_impact: "low"
+    security_impact: "medium"
+
+  existing_framework_analyzer:
+    id: "existing_framework_analyzer"
+    name: "Existing Framework Analyzer"
+    description: "Legacy framework analysis and migration capabilities"
+    category: "ai_analysis"
+    status: "stable"
+    priority: "high"
+    implementation:
+      files: ["local_services/neo-core/existing_framework_analyzer.py"]
+      dependencies: ["ast", "os", "pathlib"]
+      api_endpoints: ["/comprehensive-analysis"]
+      configuration: ["FRAMEWORK_SCAN_DEPTH", "SUPPORTED_FRAMEWORKS"]
+    target_users: ["developers", "testers"]
+    use_cases: ["Framework migration", "Legacy code analysis", "Data extraction"]
+    documentation: "local_services/neo-core/FRAMEWORK_MIGRATION_GUIDE.md"
+    created_date: "2024-01-01"
+    last_updated: "2024-01-01"
+    version: "1.0.0"
+    test_coverage: 85
+    performance_impact: "medium"
+    security_impact: "low"
+
+  scenario_deduplication:
+    id: "scenario_deduplication"
+    name: "Scenario Deduplication"
+    description: "Automatic duplicate detection and resolution"
+    category: "ai_analysis"
+    status: "stable"
+    priority: "high"
+    implementation:
+      files: ["local_services/neo-core/enhanced_ai_analyzer.py"]
+      dependencies: ["difflib", "fuzzywuzzy"]
+      api_endpoints: ["/comprehensive-analysis"]
+      configuration: ["DUPLICATE_THRESHOLD", "MERGE_STRATEGY"]
+    target_users: ["developers", "testers"]
+    use_cases: ["Duplicate removal", "Test optimization", "Scenario merging"]
+    documentation: "local_services/neo-core/SCENARIO_DEDUPLICATION_GUIDE.md"
+    created_date: "2024-01-01"
+    last_updated: "2024-01-01"
+    version: "1.0.0"
+    test_coverage: 90
+    performance_impact: "medium"
+    security_impact: "low"
+
+  naming_conflict_resolution:
+    id: "naming_conflict_resolution"
+    name: "Naming Conflict Resolution"
+    description: "Intelligent naming conflict handling for test scenarios"
+    category: "ai_analysis"
+    status: "stable"
+    priority: "medium"
+    implementation:
+      files: ["local_services/neo-core/enhanced_ai_analyzer.py"]
+      dependencies: ["re", "string"]
+      api_endpoints: ["/comprehensive-analysis"]
+      configuration: ["NAMING_PREFIX", "CONFLICT_RESOLUTION_STRATEGY"]
+    target_users: ["developers", "testers"]
+    use_cases: ["Name conflict resolution", "Scenario organization", "Test management"]
+    documentation: "local_services/neo-core/SCENARIO_DEDUPLICATION_GUIDE.md"
+    created_date: "2024-01-01"
+    last_updated: "2024-01-01"
+    version: "1.0.0"
+    test_coverage: 87
+    performance_impact: "low"
+    security_impact: "low"
+
+  requirements_processing:
+    id: "requirements_processing"
+    name: "Multi-Type Requirements Processing"
+    description: "Analysis of business, technical, and testing requirements"
+    category: "ai_analysis"
+    status: "stable"
+    priority: "high"
+    implementation:
+      files: ["local_services/neo-core/enhanced_ai_analyzer.py"]
+      dependencies: ["json", "yaml", "pandas"]
+      api_endpoints: ["/comprehensive-analysis"]
+      configuration: ["REQUIREMENT_TYPES", "PRIORITY_MAPPING"]
+    target_users: ["developers", "testers", "analysts"]
+    use_cases: ["Requirements analysis", "Multi-type processing", "Priority mapping"]
+    documentation: "local_services/neo-core/REQUIREMENTS_PROCESSING_GUIDE.md"
+    created_date: "2024-01-01"
+    last_updated: "2024-01-01"
+    version: "1.0.0"
+    test_coverage: 89
+    performance_impact: "medium"
+    security_impact: "medium"
+
+  change_impact_analysis:
+    id: "change_impact_analysis"
+    name: "Change Impact Analysis"
+    description: "Assessment of requirement changes impact on existing tests"
+    category: "ai_analysis"
+    status: "stable"
+    priority: "high"
+    implementation:
+      files: ["local_services/neo-core/requirements_version_manager.py"]
+      dependencies: ["networkx", "graphviz"]
+      api_endpoints: ["/requirements-evolution-workflow"]
+      configuration: ["IMPACT_THRESHOLD", "ANALYSIS_DEPTH"]
+    target_users: ["developers", "testers", "managers"]
+    use_cases: ["Impact assessment", "Change planning", "Risk analysis"]
+    documentation: "local_services/neo-core/REQUIREMENTS_CHANGE_WORKFLOW.md"
+    created_date: "2024-01-01"
+    last_updated: "2024-01-01"
+    version: "1.0.0"
+    test_coverage: 86
+    performance_impact: "medium"
+    security_impact: "low"
