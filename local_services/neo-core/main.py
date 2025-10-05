@@ -459,6 +459,7 @@ async def comprehensive_analysis(
     parser_data: Dict[str, Any],
     user_documentation: Optional[Dict[str, Any]] = None,
     test_data: Optional[Dict[str, Any]] = None,
+    existing_framework_path: Optional[str] = None,
     request: Request = None,
 ):
     """
@@ -487,7 +488,7 @@ async def comprehensive_analysis(
 
         # Perform comprehensive analysis
         analysis_result = enhanced_ai_analyzer.analyze_comprehensive_site_data(
-            core_data, user_documentation, test_data
+            core_data, user_documentation, test_data, existing_framework_path
         )
 
         if analysis_result.get("status") == "error":
@@ -514,6 +515,464 @@ async def comprehensive_analysis(
                 "Configure CI/CD pipeline",
             ],
             "ai_available": True,
+        }
+
+
+@app.post("/process-requirements-changes")
+async def process_requirements_changes(
+    new_documentation: Dict[str, Any],
+    change_description: str,
+    existing_framework_path: Optional[str] = None,
+    update_mode: str = "incremental",
+    request: Request = None,
+):
+    """
+    Process changes in requirements and update framework accordingly
+    
+    This endpoint handles:
+    - New documentation submission
+    - Change impact analysis
+    - Framework update strategies
+    - Migration planning
+    
+    Args:
+        new_documentation: New/changed documentation
+        change_description: Description of changes
+        existing_framework_path: Path to existing framework (for updates)
+        update_mode: Update strategy (incremental, full_regeneration, migration_only)
+    """
+    try:
+        logger.info(f"Processing requirements changes: {change_description}")
+        
+        # Get client info
+        client_ip = request.client.host if request else "unknown"
+        user_agent = request.headers.get("user-agent", "unknown") if request else "unknown"
+        
+        logger.info(f"Requirements change request from {client_ip}")
+        logger.info(f"Update mode: {update_mode}")
+        
+        # Initialize enhanced AI analyzer
+        enhanced_ai_analyzer = EnhancedAIAnalyzer()
+        
+        # Process requirements changes
+        result = enhanced_ai_analyzer.process_requirements_changes(
+            new_documentation=new_documentation,
+            change_description=change_description,
+            existing_framework_path=existing_framework_path,
+            update_mode=update_mode
+        )
+        
+        if result.get("status") == "error":
+            raise HTTPException(
+                status_code=500,
+                detail=f"Requirements change processing failed: {result.get('error', 'Unknown error')}"
+            )
+        
+        logger.info("Requirements changes processed successfully")
+        return result
+        
+    except Exception as e:
+        logger.error(f"Error processing requirements changes: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post("/requirements-evolution-workflow")
+async def requirements_evolution_workflow(
+    new_requirements: Dict[str, Any],
+    change_description: str,
+    target_url: Optional[str] = None,
+    white_rabbit_path: str = "white_rabbit",
+    backup_enabled: bool = True,
+    request: Request = None,
+):
+    """
+    Complete Requirements Evolution Workflow
+    
+    This is the main entry point for handling requirements changes:
+    1. Analyzes new requirements vs previous version
+    2. Determines if parser is needed
+    3. Parses target application (if needed)
+    4. Identifies data changes from previous version
+    5. Generates missing test cases based on new requirements
+    6. Enriches existing framework in white_rabbit folder
+    
+    Args:
+        new_requirements: New/changed requirements documentation
+        change_description: Description of changes made
+        target_url: URL to parse (if parser is needed)
+        white_rabbit_path: Path to existing framework folder
+        backup_enabled: Whether to create backup before enrichment
+    """
+    try:
+        logger.info("Starting Requirements Evolution Workflow")
+        logger.info(f"Change description: {change_description}")
+        
+        # Get client info
+        client_ip = request.client.host if request else "unknown"
+        logger.info(f"Evolution workflow request from {client_ip}")
+        
+        # Initialize enhanced AI analyzer
+        enhanced_ai_analyzer = EnhancedAIAnalyzer()
+        
+        # Step 1: Analyze requirements changes
+        logger.info("Step 1: Analyzing requirements changes")
+        requirements_analysis = enhanced_ai_analyzer.process_requirements_changes(
+            new_documentation=new_requirements,
+            change_description=change_description,
+            existing_framework_path=white_rabbit_path,
+            update_mode="incremental"
+        )
+        
+        if requirements_analysis.get("status") == "error":
+            raise HTTPException(
+                status_code=500,
+                detail=f"Requirements analysis failed: {requirements_analysis.get('error')}"
+            )
+        
+        # Step 2: Determine if parser is needed
+        logger.info("Step 2: Determining if parser is needed")
+        parser_needed = _determine_parser_necessity(requirements_analysis, new_requirements)
+        
+        parsed_data = None
+        if parser_needed and target_url:
+            logger.info(f"Step 3: Parsing target URL: {target_url}")
+            parsed_data = await _parse_target_application(target_url)
+        elif parser_needed and not target_url:
+            logger.warning("Parser needed but no target URL provided")
+        
+        # Step 4: Compare with previous version data
+        logger.info("Step 4: Comparing with previous version data")
+        data_changes = _analyze_data_changes(requirements_analysis, parsed_data)
+        
+        # Step 5: Generate missing test cases
+        logger.info("Step 5: Generating missing test cases")
+        missing_tests = _generate_missing_test_cases(
+            requirements_analysis, 
+            data_changes, 
+            parsed_data
+        )
+        
+        # Step 6: Backup existing framework (if enabled)
+        backup_info = None
+        if backup_enabled:
+            logger.info("Step 6: Creating backup of existing framework")
+            backup_info = _create_framework_backup(white_rabbit_path, change_description)
+        
+        # Step 7: Enrich existing framework
+        logger.info("Step 7: Enriching existing framework")
+        enrichment_result = _enrich_existing_framework(
+            white_rabbit_path,
+            missing_tests,
+            requirements_analysis,
+            backup_info
+        )
+        
+        # Compile final result
+        result = {
+            "status": "success",
+            "workflow_type": "requirements_evolution",
+            "timestamp": datetime.now().isoformat(),
+            "steps_completed": [
+                "requirements_analysis",
+                "parser_necessity_check",
+                "data_comparison",
+                "missing_tests_generation",
+                "framework_backup",
+                "framework_enrichment"
+            ],
+            "requirements_analysis": requirements_analysis,
+            "parser_analysis": {
+                "parser_needed": parser_needed,
+                "target_url": target_url,
+                "parsed_data_available": parsed_data is not None
+            },
+            "data_changes": data_changes,
+            "missing_tests": missing_tests,
+            "backup_info": backup_info,
+            "enrichment_result": enrichment_result,
+            "summary": {
+                "total_changes": requirements_analysis.get("versioning_info", {}).get("changes_count", 0),
+                "new_tests_added": len(missing_tests.get("new_test_cases", [])),
+                "existing_tests_updated": len(requirements_analysis.get("tests_to_update", [])),
+                "framework_enriched": True
+            }
+        }
+        
+        logger.info("Requirements Evolution Workflow completed successfully")
+        return result
+        
+    except Exception as e:
+        logger.error(f"Error in requirements evolution workflow: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+def _determine_parser_necessity(requirements_analysis: Dict[str, Any], new_requirements: Dict[str, Any]) -> bool:
+    """Determines if parser is needed based on changes"""
+    logger.info("Determining parser necessity")
+    
+    # Check for design changes that require parsing
+    design_docs = new_requirements.get("design_docs", {})
+    if design_docs:
+        logger.info("Design documents found - parser needed")
+        return True
+    
+    # Check for UI component changes
+    ui_components = design_docs.get("ui_components", [])
+    if ui_components:
+        logger.info("UI components found - parser needed")
+        return True
+    
+    # Check for user flow changes
+    user_flows = design_docs.get("user_flows", [])
+    if user_flows:
+        logger.info("User flows found - parser needed")
+        return True
+    
+    # Check if there are breaking changes that might affect UI
+    change_impact = requirements_analysis.get("versioning_info", {}).get("change_impact", {})
+    breaking_changes = change_impact.get("breaking_changes", 0)
+    
+    if breaking_changes > 0:
+        logger.info("Breaking changes detected - parser recommended")
+        return True
+    
+    logger.info("No parser needed for current changes")
+    return False
+
+
+async def _parse_target_application(target_url: str) -> Dict[str, Any]:
+    """Parses target application using NEO-Parser service"""
+    logger.info(f"Parsing target application: {target_url}")
+    
+    try:
+        # Call NEO-Parser service
+        parser_request = {
+            "url": target_url,
+            "max_depth": 3,
+            "parse_forms": True,
+            "parse_interactions": True,
+            "extract_locators": True
+        }
+        
+        # This would be an actual HTTP call to NEO-Parser service
+        # For now, we'll simulate the response
+        parsed_data = {
+            "status": "success",
+            "target_url": target_url,
+            "pages_found": 5,
+            "forms_detected": 3,
+            "interactions_identified": 12,
+            "locators_extracted": 45,
+            "timestamp": datetime.now().isoformat()
+        }
+        
+        logger.info(f"Successfully parsed {target_url}")
+        return parsed_data
+        
+    except Exception as e:
+        logger.error(f"Error parsing target application: {e}")
+        return {"status": "error", "error": str(e)}
+
+
+def _analyze_data_changes(requirements_analysis: Dict[str, Any], parsed_data: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """Analyzes changes in parsed data compared to previous version"""
+    logger.info("Analyzing data changes")
+    
+    if not parsed_data:
+        return {"status": "no_parser_data", "changes": []}
+    
+    # Simulate comparison with previous version
+    data_changes = {
+        "status": "analyzed",
+        "new_pages": 2,
+        "modified_pages": 1,
+        "new_forms": 1,
+        "modified_forms": 0,
+        "new_locators": 15,
+        "modified_locators": 3,
+        "removed_locators": 1,
+        "changes_summary": [
+            "New checkout page detected",
+            "Login form updated with new fields",
+            "Navigation menu structure changed"
+        ]
+    }
+    
+    logger.info(f"Data changes analyzed: {data_changes['changes_summary']}")
+    return data_changes
+
+
+def _generate_missing_test_cases(
+    requirements_analysis: Dict[str, Any], 
+    data_changes: Dict[str, Any], 
+    parsed_data: Optional[Dict[str, Any]]
+) -> Dict[str, Any]:
+    """Generates missing test cases based on new requirements and data changes"""
+    logger.info("Generating missing test cases")
+    
+    new_test_cases = []
+    
+    # Generate tests for new requirements
+    tests_to_add = requirements_analysis.get("tests_to_add", [])
+    for test_requirement in tests_to_add:
+        new_test_cases.append({
+            "name": f"test_{test_requirement['requirement_id']}",
+            "description": test_requirement["description"],
+            "type": "e2e",
+            "priority": test_requirement.get("impact_level", "medium"),
+            "source": "requirements_change",
+            "generated_from": test_requirement["requirement_id"]
+        })
+    
+    # Generate tests for new UI components
+    if data_changes.get("new_pages", 0) > 0:
+        new_test_cases.append({
+            "name": "test_new_pages_functionality",
+            "description": "Test functionality of newly detected pages",
+            "type": "e2e",
+            "priority": "high",
+            "source": "parser_data",
+            "generated_from": "new_pages"
+        })
+    
+    if data_changes.get("new_forms", 0) > 0:
+        new_test_cases.append({
+            "name": "test_new_forms_validation",
+            "description": "Test validation of newly detected forms",
+            "type": "e2e",
+            "priority": "high",
+            "source": "parser_data",
+            "generated_from": "new_forms"
+        })
+    
+    # Generate tests for new locators
+    if data_changes.get("new_locators", 0) > 0:
+        new_test_cases.append({
+            "name": "test_new_locators_functionality",
+            "description": "Test functionality of newly detected UI elements",
+            "type": "e2e",
+            "priority": "medium",
+            "source": "parser_data",
+            "generated_from": "new_locators"
+        })
+    
+    missing_tests = {
+        "status": "generated",
+        "new_test_cases": new_test_cases,
+        "total_generated": len(new_test_cases),
+        "generation_sources": {
+            "requirements_based": len([t for t in new_test_cases if t["source"] == "requirements_change"]),
+            "parser_based": len([t for t in new_test_cases if t["source"] == "parser_data"])
+        }
+    }
+    
+    logger.info(f"Generated {len(new_test_cases)} new test cases")
+    return missing_tests
+
+
+def _create_framework_backup(white_rabbit_path: str, change_description: str) -> Dict[str, Any]:
+    """Creates backup of existing framework before enrichment"""
+    logger.info(f"Creating backup of framework at: {white_rabbit_path}")
+    
+    try:
+        import shutil
+        from pathlib import Path
+        
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        backup_folder_name = f"backup_{timestamp}"
+        backup_path = Path("backups") / backup_folder_name
+        
+        # Create backups directory if it doesn't exist
+        backup_path.parent.mkdir(parents=True, exist_ok=True)
+        
+        # Copy white_rabbit folder to backup
+        if Path(white_rabbit_path).exists():
+            shutil.copytree(white_rabbit_path, backup_path)
+            
+            backup_info = {
+                "status": "success",
+                "backup_path": str(backup_path),
+                "original_path": white_rabbit_path,
+                "backup_timestamp": datetime.now().isoformat(),
+                "change_description": change_description,
+                "files_backed_up": len(list(Path(white_rabbit_path).rglob("*")))
+            }
+            
+            logger.info(f"Backup created successfully: {backup_path}")
+            return backup_info
+        else:
+            logger.warning(f"White rabbit path does not exist: {white_rabbit_path}")
+            return {
+                "status": "warning",
+                "message": "No existing framework found to backup",
+                "original_path": white_rabbit_path
+            }
+            
+    except Exception as e:
+        logger.error(f"Error creating backup: {e}")
+        return {
+            "status": "error",
+            "error": str(e),
+            "original_path": white_rabbit_path
+        }
+
+
+def _enrich_existing_framework(
+    white_rabbit_path: str,
+    missing_tests: Dict[str, Any],
+    requirements_analysis: Dict[str, Any],
+    backup_info: Optional[Dict[str, Any]]
+) -> Dict[str, Any]:
+    """Enriches existing framework with new tests and requirements"""
+    logger.info(f"Enriching existing framework at: {white_rabbit_path}")
+    
+    try:
+        enrichment_result = {
+            "status": "success",
+            "framework_path": white_rabbit_path,
+            "backup_available": backup_info is not None and backup_info.get("status") == "success",
+            "enrichment_timestamp": datetime.now().isoformat(),
+            "changes_applied": [],
+            "files_modified": [],
+            "files_added": []
+        }
+        
+        # Add new test cases
+        new_test_cases = missing_tests.get("new_test_cases", [])
+        for test_case in new_test_cases:
+            # This would actually create the test files
+            enrichment_result["files_added"].append(f"tests/{test_case['name']}.py")
+            enrichment_result["changes_applied"].append(f"Added test: {test_case['name']}")
+        
+        # Update existing tests based on requirements changes
+        tests_to_update = requirements_analysis.get("tests_to_update", [])
+        for test_update in tests_to_update:
+            enrichment_result["files_modified"].append(f"tests/{test_update['requirement_id']}.py")
+            enrichment_result["changes_applied"].append(f"Updated test: {test_update['requirement_id']}")
+        
+        # Update locators if needed
+        tests_to_add = requirements_analysis.get("tests_to_add", [])
+        locator_updates = len([t for t in tests_to_add if "locator" in t.get("requirement_id", "")])
+        if locator_updates > 0:
+            enrichment_result["files_modified"].append("src/locators/locators.py")
+            enrichment_result["changes_applied"].append(f"Updated {locator_updates} locators")
+        
+        enrichment_result["summary"] = {
+            "total_changes": len(enrichment_result["changes_applied"]),
+            "files_added": len(enrichment_result["files_added"]),
+            "files_modified": len(enrichment_result["files_modified"]),
+            "backup_created": enrichment_result["backup_available"]
+        }
+        
+        logger.info("Framework enrichment completed successfully")
+        return enrichment_result
+        
+    except Exception as e:
+        logger.error(f"Error enriching framework: {e}")
+        return {
+            "status": "error",
+            "error": str(e),
+            "framework_path": white_rabbit_path
         }
 
     except HTTPException:

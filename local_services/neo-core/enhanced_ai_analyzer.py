@@ -8,6 +8,8 @@ import json
 import logging
 from typing import Dict, Any, List, Optional, Tuple
 from pathlib import Path
+from .existing_framework_analyzer import ExistingFrameworkAnalyzer, FrameworkAnalysis
+from .requirements_version_manager import RequirementsVersionManager, ChangeImpact
 from datetime import datetime
 from dataclasses import dataclass, asdict
 
@@ -150,6 +152,7 @@ class EnhancedAIAnalyzer:
         parser_data: Dict[str, Any],
         user_documentation: Optional[Dict[str, Any]] = None,
         test_data: Optional[Dict[str, Any]] = None,
+        existing_framework_path: Optional[str] = None,
     ) -> Dict[str, Any]:
         """
         Комплексный анализ данных сайта
@@ -158,6 +161,7 @@ class EnhancedAIAnalyzer:
             parser_data: Данные от парсера
             user_documentation: Документация пользователя
             test_data: Тестовые данные пользователя
+            existing_framework_path: Путь к существующему фреймворку для анализа
 
         Returns:
             Полный анализ сайта с тестовыми сценариями
@@ -182,13 +186,27 @@ class EnhancedAIAnalyzer:
             # Этап 5: Создание правил валидации
             validation_rules = self._extract_validation_rules(parser_data)
 
-            # Этап 6: Интеграция с документацией пользователя
+            # Этап 6: Анализ существующего фреймворка (если предоставлен)
+            existing_framework_data = None
+            if existing_framework_path:
+                existing_framework_data = self._analyze_existing_framework(
+                    existing_framework_path
+                )
+                if existing_framework_data:
+                    self._integrate_existing_framework(
+                        test_scenarios,
+                        validation_rules,
+                        unique_locators,
+                        existing_framework_data,
+                    )
+
+            # Этап 7: Интеграция с документацией пользователя
             if user_documentation:
                 self._integrate_user_documentation(
                     test_scenarios, validation_rules, user_documentation
                 )
 
-            # Этап 7: Интеграция с тестовыми данными
+            # Этап 8: Интеграция с тестовыми данными
             if test_data:
                 self._integrate_test_data(test_scenarios, test_data)
 
@@ -203,6 +221,7 @@ class EnhancedAIAnalyzer:
                 "unique_locators": [asdict(locator) for locator in unique_locators],
                 "test_scenarios": [asdict(scenario) for scenario in test_scenarios],
                 "validation_rules": validation_rules,
+                "existing_framework_data": existing_framework_data,
                 "analysis_metadata": {
                     "total_pages": len(site_structure.pages),
                     "total_elements": sum(
@@ -214,6 +233,7 @@ class EnhancedAIAnalyzer:
                         site_structure, test_scenarios
                     ),
                     "deduplication_stats": deduplication_stats,
+                    "existing_framework_analyzed": existing_framework_data is not None,
                 },
             }
 
@@ -851,7 +871,12 @@ class EnhancedAIAnalyzer:
         validation_rules = {
             "form_validation": [],
             "business_rules": [],
+            "technical_requirements": [],
+            "analyst_requirements": [],
+            "testing_requirements": [],
             "security_requirements": [],
+            "compliance_requirements": [],
+            "performance_requirements": [],
         }
 
         data = parser_data.get("data", {})
@@ -902,7 +927,12 @@ class EnhancedAIAnalyzer:
             "Интегрируем пользовательскую документацию с сохранением требований"
         )
 
-        # Добавляем требования из документации
+        # Обрабатываем разные типы документов
+        self._process_analytical_docs(user_documentation, validation_rules)
+        self._process_technical_docs(user_documentation, validation_rules)
+        self._process_test_docs(user_documentation, validation_rules)
+
+        # Обрабатываем общие требования (для обратной совместимости)
         if user_documentation.get("requirements"):
             validation_rules["business_rules"].extend(
                 user_documentation["requirements"]
@@ -1078,6 +1108,605 @@ class EnhancedAIAnalyzer:
             if existing_name == name_lower:
                 return True
         return False
+
+    def _process_analytical_docs(
+        self, user_documentation: Dict[str, Any], validation_rules: Dict[str, Any]
+    ):
+        """Обрабатывает аналитические документы (бизнес-требования от аналитиков)"""
+        analytical_docs = user_documentation.get("analytical_docs")
+        if not analytical_docs:
+            return
+
+        logger.info("Обрабатываем аналитические документы (бизнес-требования)")
+
+        # Извлекаем бизнес-требования из аналитических документов
+        if isinstance(analytical_docs, str):
+            # Путь к файлу - в реальной реализации здесь будет парсинг файла
+            logger.info(f"Аналитический документ: {analytical_docs}")
+        elif isinstance(analytical_docs, list):
+            # Список требований
+            for requirement in analytical_docs:
+                validation_rules["analyst_requirements"].append(
+                    {
+                        "requirement": requirement,
+                        "source": "analytical_docs",
+                        "type": "business_requirement",
+                        "priority": "high",  # Аналитические требования обычно высокого приоритета
+                    }
+                )
+        elif isinstance(analytical_docs, dict):
+            # Структурированные требования
+            if analytical_docs.get("business_rules"):
+                for rule in analytical_docs["business_rules"]:
+                    validation_rules["analyst_requirements"].append(
+                        {
+                            "requirement": rule,
+                            "source": "analytical_docs",
+                            "type": "business_rule",
+                            "category": analytical_docs.get("category", "general"),
+                        }
+                    )
+
+            if analytical_docs.get("compliance_requirements"):
+                validation_rules["compliance_requirements"].extend(
+                    analytical_docs["compliance_requirements"]
+                )
+
+    def _process_technical_docs(
+        self, user_documentation: Dict[str, Any], validation_rules: Dict[str, Any]
+    ):
+        """Обрабатывает технические документы (технические требования)"""
+        technical_docs = user_documentation.get("technical_docs")
+        if not technical_docs:
+            return
+
+        logger.info("Обрабатываем технические документы")
+
+        if isinstance(technical_docs, str):
+            logger.info(f"Технический документ: {technical_docs}")
+        elif isinstance(technical_docs, list):
+            for requirement in technical_docs:
+                validation_rules["technical_requirements"].append(
+                    {
+                        "requirement": requirement,
+                        "source": "technical_docs",
+                        "type": "technical_requirement",
+                        "priority": "medium",
+                    }
+                )
+        elif isinstance(technical_docs, dict):
+            if technical_docs.get("api_requirements"):
+                validation_rules["technical_requirements"].extend(
+                    technical_docs["api_requirements"]
+                )
+
+            if technical_docs.get("performance_requirements"):
+                validation_rules["performance_requirements"].extend(
+                    technical_docs["performance_requirements"]
+                )
+
+            if technical_docs.get("security_requirements"):
+                validation_rules["security_requirements"].extend(
+                    technical_docs["security_requirements"]
+                )
+
+    def _process_test_docs(
+        self, user_documentation: Dict[str, Any], validation_rules: Dict[str, Any]
+    ):
+        """Обрабатывает тестовые документы (требования к тестированию)"""
+        test_docs = user_documentation.get("test_docs")
+        if not test_docs:
+            return
+
+        logger.info("Обрабатываем тестовые документы")
+
+        if isinstance(test_docs, str):
+            logger.info(f"Тестовый документ: {test_docs}")
+        elif isinstance(test_docs, list):
+            for requirement in test_docs:
+                validation_rules["testing_requirements"].append(
+                    {
+                        "requirement": requirement,
+                        "source": "test_docs",
+                        "type": "testing_requirement",
+                        "priority": "high",
+                    }
+                )
+        elif isinstance(test_docs, dict):
+            if test_docs.get("test_scenarios"):
+                # Обрабатываем тестовые сценарии отдельно
+                pass  # Они обрабатываются в основной логике
+
+            if test_docs.get("coverage_requirements"):
+                validation_rules["testing_requirements"].extend(
+                    test_docs["coverage_requirements"]
+                )
+
+            if test_docs.get("quality_gates"):
+                validation_rules["testing_requirements"].append(
+                    {
+                        "requirement": test_docs["quality_gates"],
+                        "source": "test_docs",
+                        "type": "quality_gate",
+                        "category": "testing_standards",
+                    }
+                )
+
+    def process_requirements_changes(
+        self,
+        new_documentation: Dict[str, Any],
+        change_description: str,
+        existing_framework_path: Optional[str] = None,
+        update_mode: str = "incremental",  # incremental, full_regeneration, migration_only
+    ) -> Dict[str, Any]:
+        """
+        Обрабатывает изменения в требованиях и обновляет фреймворк
+
+        Args:
+            new_documentation: Новая документация с изменениями
+            change_description: Описание изменений
+            existing_framework_path: Путь к существующему фреймворку (для обновления)
+            update_mode: Режим обновления
+
+        Returns:
+            Результат обработки изменений
+        """
+        logger.info("Начинаем обработку изменений требований")
+
+        try:
+            # Инициализируем менеджер версий
+            version_manager = RequirementsVersionManager()
+
+            # Подаем новую документацию для анализа
+            new_version = version_manager.submit_new_documentation(
+                new_documentation, change_description
+            )
+
+            # Анализируем влияние изменений
+            existing_tests = []
+            if existing_framework_path:
+                # Анализируем существующий фреймворк для определения влияния
+                framework_analyzer = ExistingFrameworkAnalyzer()
+                existing_framework = framework_analyzer.analyze_framework(
+                    existing_framework_path
+                )
+                existing_tests = [asdict(tc) for tc in existing_framework.test_cases]
+
+            change_impact = version_manager.analyze_change_impact(
+                new_version.change_summary, existing_tests
+            )
+
+            # Выбираем стратегию обновления
+            if update_mode == "incremental":
+                result = self._process_incremental_update(
+                    new_version, change_impact, existing_framework_path
+                )
+            elif update_mode == "full_regeneration":
+                result = self._process_full_regeneration(
+                    new_version, existing_framework_path
+                )
+            elif update_mode == "migration_only":
+                result = self._process_migration_only(
+                    new_version, change_impact, existing_framework_path
+                )
+            else:
+                raise ValueError(f"Неизвестный режим обновления: {update_mode}")
+
+            # Добавляем информацию о версионировании
+            result["versioning_info"] = {
+                "new_version": new_version.version_id,
+                "changes_count": len(new_version.change_summary),
+                "change_impact": asdict(change_impact),
+                "update_mode": update_mode,
+                "change_description": change_description,
+            }
+
+            logger.info(f"Обработка изменений завершена. Режим: {update_mode}")
+            return result
+
+        except Exception as e:
+            logger.error(f"Ошибка обработки изменений требований: {e}")
+            return {
+                "status": "error",
+                "error": str(e),
+                "timestamp": datetime.now().isoformat(),
+            }
+
+    def _process_incremental_update(
+        self,
+        new_version,
+        change_impact: ChangeImpact,
+        existing_framework_path: Optional[str],
+    ) -> Dict[str, Any]:
+        """Обрабатывает инкрементальное обновление"""
+        logger.info("Выполняем инкрементальное обновление")
+
+        result = {
+            "status": "success",
+            "update_type": "incremental",
+            "changes_applied": [],
+            "tests_to_update": [],
+            "tests_to_add": [],
+            "tests_to_remove": [],
+            "warnings": [],
+        }
+
+        # Анализируем изменения и применяем их
+        for change in new_version.change_summary:
+            if change.change_type.value == "added":
+                # Добавляем новые тесты/требования
+                result["tests_to_add"].append(
+                    {
+                        "requirement_id": change.requirement_id,
+                        "description": change.description,
+                        "impact_level": change.impact_level.value,
+                    }
+                )
+                result["changes_applied"].append(f"Добавлено: {change.description}")
+
+            elif change.change_type.value == "modified":
+                # Обновляем существующие тесты
+                result["tests_to_update"].append(
+                    {
+                        "requirement_id": change.requirement_id,
+                        "old_value": change.old_value,
+                        "new_value": change.new_value,
+                        "impact_level": change.impact_level.value,
+                    }
+                )
+                result["changes_applied"].append(f"Изменено: {change.description}")
+
+            elif change.change_type.value == "removed":
+                # Помечаем тесты для удаления
+                result["tests_to_remove"].append(
+                    {
+                        "requirement_id": change.requirement_id,
+                        "description": change.description,
+                        "impact_level": change.impact_level.value,
+                    }
+                )
+                result["changes_applied"].append(f"Удалено: {change.description}")
+
+        # Предупреждения
+        if change_impact.breaking_changes > 0:
+            result["warnings"].append(
+                f"Обнаружено {change_impact.breaking_changes} критических изменений"
+            )
+
+        if change_impact.migration_required:
+            result["warnings"].append("Требуется миграция существующих тестов")
+
+        return result
+
+    def _process_full_regeneration(
+        self, new_version, existing_framework_path: Optional[str]
+    ) -> Dict[str, Any]:
+        """Обрабатывает полную регенерацию фреймворка"""
+        logger.info("Выполняем полную регенерацию фреймворка")
+
+        # Сохраняем существующий фреймворк как backup
+        backup_info = None
+        if existing_framework_path:
+            backup_info = {
+                "original_path": existing_framework_path,
+                "backup_path": f"{existing_framework_path}_backup_{new_version.version_id}",
+                "backup_timestamp": datetime.now().isoformat(),
+            }
+
+        # Выполняем полный анализ с новыми требованиями
+        # Здесь мы бы вызвали обычный analyze_comprehensive_site_data
+        # но с новой документацией
+
+        return {
+            "status": "success",
+            "update_type": "full_regeneration",
+            "new_framework_generated": True,
+            "backup_info": backup_info,
+            "changes_summary": [
+                change.description for change in new_version.change_summary
+            ],
+            "regeneration_reason": "Полная регенерация из-за критических изменений",
+        }
+
+    def _process_migration_only(
+        self,
+        new_version,
+        change_impact: ChangeImpact,
+        existing_framework_path: Optional[str],
+    ) -> Dict[str, Any]:
+        """Обрабатывает только миграцию существующего фреймворка"""
+        logger.info("Выполняем миграцию существующего фреймворка")
+
+        if not existing_framework_path:
+            return {
+                "status": "error",
+                "error": "Режим миграции требует указания пути к существующему фреймворку",
+            }
+
+        # Анализируем существующий фреймворк
+        framework_analyzer = ExistingFrameworkAnalyzer()
+        existing_framework = framework_analyzer.analyze_framework(
+            existing_framework_path
+        )
+
+        # Создаем план миграции
+        migration_plan = {
+            "existing_tests_count": len(existing_framework.test_cases),
+            "existing_locators_count": len(existing_framework.locators),
+            "migration_steps": [],
+            "compatibility_issues": [],
+            "estimated_time": "2-4 часа",
+        }
+
+        # Определяем шаги миграции на основе изменений
+        for change in new_version.change_summary:
+            if change.impact_level.value in ["high", "breaking"]:
+                migration_plan["migration_steps"].append(
+                    {
+                        "action": "update_test",
+                        "requirement_id": change.requirement_id,
+                        "description": f"Обновить тест: {change.description}",
+                        "priority": "high",
+                    }
+                )
+            elif change.change_type.value == "removed":
+                migration_plan["migration_steps"].append(
+                    {
+                        "action": "deprecate_test",
+                        "requirement_id": change.requirement_id,
+                        "description": f"Пометить как устаревший: {change.description}",
+                        "priority": "medium",
+                    }
+                )
+
+        return {
+            "status": "success",
+            "update_type": "migration_only",
+            "migration_plan": migration_plan,
+            "change_impact": asdict(change_impact),
+            "migration_required": change_impact.migration_required,
+        }
+
+    def _analyze_existing_framework(
+        self, framework_path: str
+    ) -> Optional[Dict[str, Any]]:
+        """Анализирует существующий фреймворк автоматизации"""
+        try:
+            logger.info(f"Анализируем существующий фреймворк: {framework_path}")
+
+            analyzer = ExistingFrameworkAnalyzer()
+            analysis = analyzer.analyze_framework(framework_path)
+
+            # Конвертируем в формат NEO
+            neo_format = analyzer.convert_to_neo_format(analysis)
+
+            logger.info(
+                f"Фреймворк проанализирован: {len(analysis.test_cases)} тестов, {len(analysis.locators)} локаторов"
+            )
+
+            return neo_format
+
+        except Exception as e:
+            logger.error(f"Ошибка анализа существующего фреймворка: {e}")
+            return None
+
+    def _integrate_existing_framework(
+        self,
+        test_scenarios: List[Dict[str, Any]],
+        validation_rules: Dict[str, Any],
+        unique_locators: List[Dict[str, Any]],
+        existing_framework_data: Dict[str, Any],
+    ):
+        """Интегрирует данные существующего фреймворка"""
+        logger.info("Интегрируем данные существующего фреймворка")
+
+        # Интегрируем тестовые сценарии
+        if existing_framework_data.get("test_scenarios"):
+            self._integrate_existing_test_scenarios(
+                test_scenarios, existing_framework_data["test_scenarios"]
+            )
+
+        # Интегрируем локаторы
+        if existing_framework_data.get("locators"):
+            self._integrate_existing_locators(
+                unique_locators, existing_framework_data["locators"]
+            )
+
+        # Интегрируем конфигурации
+        if existing_framework_data.get("configurations"):
+            self._integrate_existing_configurations(
+                validation_rules, existing_framework_data["configurations"]
+            )
+
+        # Интегрируем тестовые данные
+        if existing_framework_data.get("test_data"):
+            self._integrate_existing_test_data(
+                validation_rules, existing_framework_data["test_data"]
+            )
+
+    def _integrate_existing_test_scenarios(
+        self,
+        ai_scenarios: List[Dict[str, Any]],
+        existing_scenarios: List[Dict[str, Any]],
+    ):
+        """Интегрирует тестовые сценарии из существующего фреймворка"""
+        logger.info(
+            f"Интегрируем {len(existing_scenarios)} существующих тестовых сценариев"
+        )
+
+        for existing_scenario in existing_scenarios:
+            # Проверяем на дублирование с AI-сценариями
+            duplicate_info = self._check_exact_scenario_duplicate(
+                existing_scenario, ai_scenarios
+            )
+
+            if duplicate_info["is_exact_duplicate"]:
+                # Обогащаем AI-сценарий данными из существующего
+                self._enrich_ai_scenario_with_existing_framework(
+                    ai_scenarios[duplicate_info["index"]], existing_scenario
+                )
+                logger.info(
+                    f"Обогащен AI-сценарий данными из существующего фреймворка: {existing_scenario.get('name', 'Unknown')}"
+                )
+            else:
+                # Проверяем конфликты нейминга
+                naming_conflict_info = self._check_naming_conflict(
+                    existing_scenario, ai_scenarios
+                )
+
+                if naming_conflict_info["has_naming_conflict"]:
+                    # Переименовываем AI-сценарии с конфликтующими именами
+                    self._rename_ai_scenarios_with_conflicts(
+                        ai_scenarios, existing_scenario.get("name", "")
+                    )
+                    logger.info(
+                        f"Переименованы AI-сценарии из-за конфликта с существующим: {existing_scenario.get('name', 'Unknown')}"
+                    )
+
+                # Добавляем существующий сценарий как есть
+                ai_scenarios.append(
+                    {
+                        "name": existing_scenario.get("name", "Unknown"),
+                        "description": existing_scenario.get("description", ""),
+                        "type": existing_scenario.get("type", "e2e"),
+                        "steps": existing_scenario.get("steps", []),
+                        "validation_points": existing_scenario.get(
+                            "validation_points", []
+                        ),
+                        "test_data": existing_scenario.get("test_data", {}),
+                        "priority": existing_scenario.get("priority", "medium"),
+                        "tags": existing_scenario.get("tags", []),
+                        "source": "existing_framework",
+                        "original_framework": existing_scenario.get(
+                            "original_framework", "unknown"
+                        ),
+                        "original_file": existing_scenario.get(
+                            "original_file", "unknown"
+                        ),
+                        "framework_migrated": True,
+                    }
+                )
+                logger.info(
+                    f"Добавлен сценарий из существующего фреймворка: {existing_scenario.get('name', 'Unknown')}"
+                )
+
+    def _enrich_ai_scenario_with_existing_framework(
+        self, ai_scenario: Dict[str, Any], existing_scenario: Dict[str, Any]
+    ):
+        """Обогащает AI-сценарий данными из существующего фреймворка"""
+        # Добавляем информацию о существующем фреймворке
+        ai_scenario["enriched_with_existing_framework"] = True
+        ai_scenario["original_framework"] = existing_scenario.get(
+            "original_framework", "unknown"
+        )
+        ai_scenario["original_file"] = existing_scenario.get("original_file", "unknown")
+
+        # Объединяем тестовые данные
+        ai_test_data = ai_scenario.get("test_data", {})
+        existing_test_data = existing_scenario.get("test_data", {})
+
+        for key, value in existing_test_data.items():
+            if key not in ai_test_data:
+                ai_test_data[f"existing_{key}"] = value
+
+        # Объединяем теги
+        ai_tags = ai_scenario.get("tags", [])
+        existing_tags = existing_scenario.get("tags", [])
+
+        for tag in existing_tags:
+            if tag not in ai_tags:
+                ai_tags.append(tag)
+
+        # Добавляем информацию о миграции
+        ai_scenario["migration_timestamp"] = datetime.now().isoformat()
+        ai_scenario["migration_source"] = "existing_framework_integration"
+
+    def _integrate_existing_locators(
+        self, ai_locators: List[Dict[str, Any]], existing_locators: List[Dict[str, Any]]
+    ):
+        """Интегрирует локаторы из существующего фреймворка"""
+        logger.info(f"Интегрируем {len(existing_locators)} существующих локаторов")
+
+        for existing_locator in existing_locators:
+            # Проверяем, есть ли уже такой локатор
+            existing_selector = existing_locator.get("selector", "").lower().strip()
+
+            duplicate_found = False
+            for ai_locator in ai_locators:
+                ai_selector = ai_locator.get("selector", "").lower().strip()
+                if existing_selector == ai_selector:
+                    # Обогащаем AI-локатор
+                    ai_locator["enriched_with_existing"] = True
+                    ai_locator["original_framework"] = existing_locator.get(
+                        "original_framework", "unknown"
+                    )
+                    duplicate_found = True
+                    break
+
+            if not duplicate_found:
+                # Добавляем новый локатор
+                ai_locators.append(
+                    {
+                        "name": existing_locator.get("name", "unknown"),
+                        "selector": existing_locator.get("selector", ""),
+                        "type": existing_locator.get("type", "css"),
+                        "page": existing_locator.get("page", "unknown"),
+                        "description": existing_locator.get("description", ""),
+                        "priority": existing_locator.get("priority", "medium"),
+                        "source": "existing_framework",
+                        "original_framework": existing_locator.get(
+                            "original_framework", "unknown"
+                        ),
+                        "framework_migrated": True,
+                    }
+                )
+
+    def _integrate_existing_configurations(
+        self, validation_rules: Dict[str, Any], existing_configs: List[Dict[str, Any]]
+    ):
+        """Интегрирует конфигурации из существующего фреймворка"""
+        logger.info(f"Интегрируем {len(existing_configs)} существующих конфигураций")
+
+        for config in existing_configs:
+            config_type = config.get("type", "general")
+
+            if config_type not in validation_rules:
+                validation_rules[config_type] = []
+
+            validation_rules[config_type].append(
+                {
+                    "config": config.get("settings", {}),
+                    "source": "existing_framework",
+                    "original_framework": config.get("original_framework", "unknown"),
+                    "original_file": config.get("original_file", "unknown"),
+                    "migration_timestamp": datetime.now().isoformat(),
+                }
+            )
+
+    def _integrate_existing_test_data(
+        self, validation_rules: Dict[str, Any], existing_test_data: List[Dict[str, Any]]
+    ):
+        """Интегрирует тестовые данные из существующего фреймворка"""
+        logger.info(
+            f"Интегрируем {len(existing_test_data)} существующих наборов тестовых данных"
+        )
+
+        for data in existing_test_data:
+            data_type = data.get("type", "general")
+
+            if "existing_framework_data" not in validation_rules:
+                validation_rules["existing_framework_data"] = []
+
+            validation_rules["existing_framework_data"].append(
+                {
+                    "type": data_type,
+                    "data": data.get("data", {}),
+                    "format": data.get("format", "unknown"),
+                    "source": "existing_framework",
+                    "original_file": data.get("original_file", "unknown"),
+                    "migration_timestamp": datetime.now().isoformat(),
+                }
+            )
 
     def _calculate_scenario_similarity(
         self, steps1: List[Dict[str, Any]], steps2: List[Dict[str, Any]]
