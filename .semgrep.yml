@@ -1,0 +1,7 @@
+rules:
+  - id: python-security
+    pattern: |
+      exec($X)
+    message: "Dangerous exec usage"
+    languages: [python]
+    severity: ERROR

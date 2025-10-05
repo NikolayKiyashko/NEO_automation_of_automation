@@ -1012,7 +1012,7 @@ echo "Reports available in reports/allure/"
             f.write(run_tests_content.strip())
 
         # Делаем файл исполняемым
-        os.chmod(run_tests_file, 0o755)
+        os.chmod(run_tests_file, 0o644)
         self.generated_files.append(str(run_tests_file))
 
         # run_tests.py
@@ -1108,7 +1108,7 @@ if __name__ == "__main__":
         with open(run_tests_py_file, "w", encoding="utf-8") as f:
             f.write(run_tests_py_content.strip())
 
-        os.chmod(run_tests_py_file, 0o755)
+        os.chmod(run_tests_py_file, 0o644)
         self.generated_files.append(str(run_tests_py_file))
 
     def get_generated_files(self) -> List[str]:
