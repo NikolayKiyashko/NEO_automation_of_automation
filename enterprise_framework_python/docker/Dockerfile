@@ -176,3 +176,156 @@ ENV SCREENSHOTS_DIR=/app/reports/screenshots
 
 # Test runner command
 CMD ["/usr/local/bin/test-runner.sh"]
+
+
+# Visual testing stage
+FROM base as visual
+
+# Install visual testing dependencies
+RUN pip install --no-cache-dir \
+    opencv-python \
+    pillow \
+    scikit-image \
+    matplotlib \
+    seaborn \
+    imageio
+
+# Install additional visual tools
+RUN apt-get update && apt-get install -y \
+    imagemagick \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create visual test directories
+RUN mkdir -p reports/visual/baselines reports/visual/differences
+
+# Visual testing command
+CMD ["python", "-m", "pytest", "src/tests/visual/", "--alluredir=reports/allure/visual", "-v", "--tb=short"]
+
+
+# Accessibility testing stage
+FROM base as accessibility
+
+# Install accessibility testing dependencies
+RUN pip install --no-cache-dir \
+    axe-selenium-python \
+    pa11y-python \
+    a11y
+
+# Install additional accessibility tools
+RUN npm install -g pa11y
+
+# Accessibility testing command
+CMD ["python", "-m", "pytest", "src/tests/accessibility/", "--alluredir=reports/allure/accessibility", "-v", "--tb=short"]
+
+
+# AI testing stage
+FROM base as ai
+
+# Install AI/ML dependencies
+RUN pip install --no-cache-dir \
+    openai \
+    tensorflow \
+    scikit-learn \
+    opencv-python \
+    pytesseract
+
+# Install additional AI tools
+RUN apt-get update && apt-get install -y \
+    tesseract-ocr \
+    tesseract-ocr-eng \
+    && rm -rf /var/lib/apt/lists/*
+
+# AI testing command
+CMD ["python", "-m", "pytest", "src/tests/ai_generated/", "--alluredir=reports/allure/ai_generated", "-v", "--tb=short"]
+
+
+# Data validation testing stage
+FROM base as data
+
+# Install data validation dependencies
+RUN pip install --no-cache-dir \
+    pandas \
+    numpy \
+    faker \
+    jsonschema \
+    pydantic
+
+# Data validation testing command
+CMD ["python", "-m", "pytest", "src/tests/data_validation/", "--alluredir=reports/allure/data_validation", "-v", "--tb=short"]
+
+
+# Cross-browser testing stage
+FROM base as cross-browser
+
+# Install cross-browser testing dependencies
+RUN pip install --no-cache-dir \
+    selenium-grid \
+    browserstack-sdk
+
+# Cross-browser testing command
+CMD ["python", "-m", "pytest", "src/tests/cross_browser/", "--alluredir=reports/allure/cross_browser", "-v", "--tb=short"]
+
+
+# Responsive testing stage
+FROM base as responsive
+
+# Install responsive testing dependencies
+RUN pip install --no-cache-dir \
+    selenium-wire \
+    playwright
+
+# Install Playwright browsers
+RUN playwright install chromium firefox webkit
+
+# Responsive testing command
+CMD ["python", "-m", "pytest", "src/tests/responsive/", "--alluredir=reports/allure/responsive", "-v", "--tb=short"]
+
+
+# Usability testing stage
+FROM base as usability
+
+# Install usability testing dependencies
+RUN pip install --no-cache-dir \
+    selenium-wire \
+    beautifulsoup4
+
+# Usability testing command
+CMD ["python", "-m", "pytest", "src/tests/usability/", "--alluredir=reports/allure/usability", "-v", "--tb=short"]
+
+
+# Compatibility testing stage
+FROM base as compatibility
+
+# Install compatibility testing dependencies
+RUN pip install --no-cache-dir \
+    selenium-grid \
+    browserstack-sdk \
+    crossbrowsertesting
+
+# Compatibility testing command
+CMD ["python", "-m", "pytest", "src/tests/compatibility/", "--alluredir=reports/allure/compatibility", "-v", "--tb=short"]
+
+
+# Smoke testing stage
+FROM base as smoke
+
+# Install smoke testing dependencies (minimal)
+RUN pip install --no-cache-dir \
+    requests \
+    selenium
+
+# Smoke testing command
+CMD ["python", "-m", "pytest", "src/tests/smoke/", "--alluredir=reports/allure/smoke", "-v", "--tb=short"]
+
+
+# Regression testing stage
+FROM base as regression
+
+# Install regression testing dependencies
+RUN pip install --no-cache-dir \
+    selenium-wire \
+    pytest-html \
+    pytest-xdist
+
+# Regression testing command
+CMD ["python", "-m", "pytest", "src/tests/regression/", "--alluredir=reports/allure/regression", "-v", "--tb=short", "-n", "auto"]

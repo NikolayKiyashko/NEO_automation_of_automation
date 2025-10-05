@@ -172,15 +172,22 @@ ultimate_test_framework/
    allure serve reports/allure
    ```
 
-### Docker Quick Start
+### Docker Quick Start (Recommended)
 
 ```bash
-# Start all services
-docker-compose up -d
+# Option 1: Full test suite with proper sequence
+./scripts/run_test_suite.sh
 
-# Run specific test type
-docker-compose run unit-test-runner
-docker-compose run e2e-test-runner
+# Option 2: Infrastructure only
+./scripts/run_test_suite.sh --infrastructure
+
+# Option 3: Specific test type
+./scripts/run_test_suite.sh --test-type unit
+./scripts/run_test_suite.sh --test-type visual
+./scripts/run_test_suite.sh --test-type ai_generated
+
+# Option 4: Parallel execution (experimental)
+./scripts/run_test_suite.sh --parallel
 
 # View reports
 open http://localhost:5050  # Allure
@@ -189,7 +196,15 @@ open http://localhost:3000  # Grafana
 
 ## 🧪 Test Types
 
-### Unit Tests
+The framework supports comprehensive testing across multiple dimensions with **sequential execution** in the following order:
+
+### Test Execution Sequence
+
+1. **Unit Tests** → 2. **Integration Tests** → 3. **Performance Tests** → 4. **Security Tests** → 5. **Visual Tests** → 6. **Accessibility Tests** → 7. **AI Generated Tests** → 8. **Data Validation Tests** → 9. **Cross Browser Tests** → 10. **Responsive Tests** → 11. **Usability Tests** → 12. **Compatibility Tests** → 13. **Smoke Tests** → 14. **Regression Tests** → 15. **E2E Tests**
+
+### Available Test Types
+
+#### Unit Tests
 ```python
 @pytest.mark.unit
 class TestUserModel:
