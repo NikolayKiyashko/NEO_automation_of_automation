@@ -22,11 +22,18 @@ This index provides a comprehensive overview of all NEO Framework documentation 
   - Authentication and error handling
 
 ### **Architecture & Technical**
+- **[ARCHITECTURE_V2.md](ARCHITECTURE_V2.md)** - **NEW** Unified Architecture v2.0 (Core generates frameworks directly)
 - **[TECHNICAL_DOCUMENTATION.md](TECHNICAL_DOCUMENTATION.md)** - Technical architecture details
 - **[WORKFLOW_GUIDE.md](WORKFLOW_GUIDE.md)** - Detailed workflow documentation
 - **[universal-testing-framework-concept.md](universal-testing-framework-concept.md)** - Framework concept overview
 
 ## 🆕 **New Features (Latest)**
+
+### **🚀 Architecture v2.0 (NEW)**
+- **[ARCHITECTURE_V2.md](ARCHITECTURE_V2.md)** - **BREAKING CHANGE** Unified Architecture where Core generates frameworks directly
+- **Migration Guide** - Complete migration from v1.0 to v2.0
+- **FrameworkGenerator** - Universal framework generation for any website
+- **Enterprise Templates** - Built-in Python/JavaScript framework templates
 
 ### **Requirements Evolution Workflow**
 - **[REQUIREMENTS_EVOLUTION_WORKFLOW.md](REQUIREMENTS_EVOLUTION_WORKFLOW.md)** - Complete entry point for requirements changes
@@ -72,9 +79,9 @@ This index provides a comprehensive overview of all NEO Framework documentation 
 
 | Service | Main Endpoints | Purpose |
 |---------|---------------|---------|
-| **NEO-Core** | `/comprehensive-analysis`<br>`/requirements-evolution-workflow`<br>`/process-requirements-changes` | AI analysis, requirements evolution |
+| **NEO-Core** | `/comprehensive-analysis`<br>`/requirements-evolution-workflow`<br>`/process-requirements-changes`<br>`/generate-framework` | AI analysis, requirements evolution, **framework generation** |
 | **NEO-Parser** | `/parse-stealth`<br>`/parse-advanced` | Website parsing and analysis |
-| **NEO-Generator** | `/generate-enterprise-framework` | Test framework generation |
+| **NEO-Generator** | `/generate-enterprise-framework` | **DEPRECATED** - Use Core `/generate-framework` instead |
 
 ### **Workflow Types**
 
@@ -107,12 +114,13 @@ This index provides a comprehensive overview of all NEO Framework documentation 
 
 ## 🎯 **Common Use Cases**
 
-### **1. New Project Setup**
+### **1. New Project Setup (v2.0)**
 ```bash
 # Read these docs:
-1. ENVIRONMENT_SETUP.md
-2. COMPLETE_WORKFLOW_GUIDE.md (Steps 1-5)
-3. API_REFERENCE.md (NEO-Core section)
+1. ARCHITECTURE_V2.md (NEW - Read first!)
+2. ENVIRONMENT_SETUP.md
+3. COMPLETE_WORKFLOW_GUIDE.md (Steps 1-5)
+4. API_REFERENCE.md (NEO-Core section)
 ```
 
 ### **2. Requirements Changes**

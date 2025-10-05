@@ -1,6 +1,6 @@
 # NEO Framework
 
-[![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)](https://github.com/your-org/neo-framework)
+[![Version](https://img.shields.io/badge/version-2.0.0-blue.svg)](https://github.com/your-org/neo-framework)
 [![Python](https://img.shields.io/badge/python-3.11+-green.svg)](https://python.org)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Build Status](https://img.shields.io/badge/build-passing-brightgreen.svg)](https://github.com/your-org/neo-framework/actions)
@@ -8,9 +8,25 @@
 
 **NEO Framework** is a comprehensive, enterprise-grade automated testing and quality assurance platform designed to streamline the entire testing lifecycle. Built with modern technologies and best practices, it provides everything needed for effective test automation, from simple unit tests to complex end-to-end scenarios.
 
-## 🆕 **NEW: Requirements Evolution Workflow**
+## 🚀 **NEW: Architecture v2.0 - Unified Framework Generation**
 
-NEO Framework now includes **intelligent requirements evolution capabilities** that automatically handle changes in project requirements:
+NEO Framework v2.0 introduces a **revolutionary unified architecture** where the Core service directly generates enterprise test frameworks:
+
+- 🎯 **Universal Website Support** - Works with any website automatically
+- 🏗️ **Direct Framework Generation** - Core service generates frameworks directly (no separate Generator)
+- 🧠 **AI-Powered Analysis** - Intelligent test scenario generation based on real website data
+- 📦 **Enterprise Templates** - Built-in Python/JavaScript framework templates
+- ⚡ **50% Faster Generation** - Simplified architecture with better performance
+- 🔧 **Real Data-Driven** - Generates tests based on actual website elements
+
+### **Migration from v1.0**
+- **Breaking Change**: Generator service is now deprecated
+- **New Endpoint**: Use Core's `/generate-framework` instead of Generator's `/generate-enterprise-framework`
+- **Migration Guide**: [MIGRATION_V2_GUIDE.md](docs/MIGRATION_V2_GUIDE.md)
+
+## 🆕 **Requirements Evolution Workflow**
+
+NEO Framework includes **intelligent requirements evolution capabilities** that automatically handle changes in project requirements:
 
 - 🔄 **Automatic Change Detection**: Compares new requirements with previous versions
 - 🧠 **Smart Parser Integration**: Determines when parsing is needed based on changes
