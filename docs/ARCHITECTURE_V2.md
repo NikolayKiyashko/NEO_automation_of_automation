@@ -39,6 +39,8 @@ Enterprise framework templates are now embedded in Core:
 
 ### 3. Generated Framework Structure
 
+**Output Location**: `white_rabbit/` (project root directory)
+
 ```
 white_rabbit/
 ├── src/

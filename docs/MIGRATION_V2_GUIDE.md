@@ -102,6 +102,11 @@ def test_framework_generation(analysis_data):
 # Update service health checks
 ```
 
+#### Framework Output Location
+- **v1.0**: Generated in `local_services/neo-generator/` subdirectories
+- **v2.0**: Generated in `white_rabbit/` (project root)
+- **Action**: Update any scripts that expect frameworks in Generator directory
+
 #### Update Service URLs
 ```python
 # Before
