@@ -41,14 +41,14 @@ log_error() {
 # Cleanup function
 cleanup() {
     log_info "Cleaning up test containers..."
-    
+
     # Stop and remove test containers
     docker-compose -f "$PROJECT_ROOT/docker/docker-compose.ci.yml" stop test-runner 2>/dev/null || true
     docker-compose -f "$PROJECT_ROOT/docker/docker-compose.ci.yml" rm -f test-runner 2>/dev/null || true
-    
+
     # Clean up dangling containers
     docker container prune -f >/dev/null 2>&1 || true
-    
+
     log_success "Cleanup completed"
 }
 
@@ -58,43 +58,43 @@ trap cleanup EXIT INT TERM
 # Check if infrastructure is running
 check_infrastructure() {
     log_info "Checking infrastructure health..."
-    
+
     # Check Selenium Hub
     if ! curl -s -f http://localhost:4444/wd/hub/status >/dev/null 2>&1; then
         log_error "Selenium Hub is not running. Please start infrastructure first:"
         log_error "docker-compose -f docker/docker-compose.ci.yml up -d"
         exit 1
     fi
-    
+
     # Check Allure Server
     if ! curl -s -f http://localhost:5050 >/dev/null 2>&1; then
         log_error "Allure Server is not running. Please start infrastructure first:"
         log_error "docker-compose -f docker/docker-compose.ci.yml up -d"
         exit 1
     fi
-    
+
     log_success "Infrastructure is healthy"
 }
 
 # Wait for infrastructure to be ready
 wait_for_infrastructure() {
     log_info "Waiting for infrastructure to be ready..."
-    
+
     local max_attempts=30
     local attempt=1
-    
+
     while [ $attempt -le $max_attempts ]; do
         if curl -s -f http://localhost:4444/wd/hub/status >/dev/null 2>&1 && \
            curl -s -f http://localhost:5050 >/dev/null 2>&1; then
             log_success "Infrastructure is ready"
             return 0
         fi
-        
+
         log_info "Attempt $attempt/$max_attempts - waiting for infrastructure..."
         sleep 10
         ((attempt++))
     done
-    
+
     log_error "Infrastructure failed to become ready within expected time"
     exit 1
 }
@@ -107,7 +107,7 @@ run_tests() {
     log_info "Headless: $HEADLESS"
     log_info "Parallel Workers: $PARALLEL_WORKERS"
     log_info "Timeout: ${TIMEOUT}s"
-    
+
     # Create test runner container
     docker-compose -f "$PROJECT_ROOT/docker/docker-compose.ci.yml" run --rm \
         -e TEST_TYPE="$TEST_TYPE" \
@@ -131,25 +131,25 @@ run_tests() {
             "--dist=worksteal" \
             "--strict-markers" \
             "--disable-warnings"
-    
+
     local test_exit_code=$?
-    
+
     if [ $test_exit_code -eq 0 ]; then
         log_success "Tests completed successfully"
     else
         log_warning "Tests completed with exit code: $test_exit_code"
     fi
-    
+
     return $test_exit_code
 }
 
 # Generate Allure report
 generate_report() {
     log_info "Generating Allure report..."
-    
+
     # Wait a moment for results to be written
     sleep 5
-    
+
     # Generate report using Allure Server API
     local report_id
     report_id=$(curl -s -X POST \
@@ -157,7 +157,7 @@ generate_report() {
         -d "{\"results_directory\": \"$TEST_TYPE\"}" \
         http://localhost:5050/generate-report | \
         jq -r '.data.uuid' 2>/dev/null || echo "unknown")
-    
+
     if [ "$report_id" != "unknown" ] && [ "$report_id" != "null" ]; then
         log_success "Report generated with ID: $report_id"
         log_info "View report at: http://localhost:5050/latest-report"
@@ -171,7 +171,7 @@ generate_report() {
 main() {
     log_info "NEO Framework CI/CD Test Runner"
     log_info "=================================="
-    
+
     # Parse command line arguments
     while [[ $# -gt 0 ]]; do
         case $1 in
@@ -218,7 +218,7 @@ main() {
                 ;;
         esac
     done
-    
+
     # Validate test type
     case "$TEST_TYPE" in
         smoke|e2e|integration|unit|performance|security|visual|accessibility|data_validation|ai_generated)
@@ -229,26 +229,26 @@ main() {
             exit 1
             ;;
     esac
-    
+
     # Check if test directory exists
     if [ ! -d "$PROJECT_ROOT/src/tests/$TEST_TYPE" ]; then
         log_error "Test directory not found: $PROJECT_ROOT/src/tests/$TEST_TYPE"
         exit 1
     fi
-    
+
     # Check infrastructure
     check_infrastructure
-    
+
     # Wait for infrastructure to be ready
     wait_for_infrastructure
-    
+
     # Run tests
     run_tests
     local test_result=$?
-    
+
     # Generate report
     generate_report
-    
+
     # Exit with test result
     exit $test_result
 }

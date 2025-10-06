@@ -1,14 +1,7 @@
-# NEO Framework CI/CD Infrastructure
-# Persistent services for test execution
-
 version: '3.8'
 
 services:
-  # =============================================================================
-  # PERSISTENT INFRASTRUCTURE (Always Online)
-  # =============================================================================
-
-  # Selenium Grid Hub - Always available
+  # Selenium Hub - Central point for browser management
   selenium-hub:
     image: selenium/hub:4.15.0
     container_name: neo-selenium-hub
@@ -16,15 +9,8 @@ services:
       - "4444:4444"
       - "4442:4442"
       - "4443:4443"
-    environment:
-      - GRID_MAX_SESSION=20
-      - GRID_BROWSER_TIMEOUT=300
-      - GRID_TIMEOUT=300
-      - GRID_CLEAN_UP_CYCLE=2000
-      - GRID_UNREGISTER_IF_STILL_DOWN_AFTER=30000
     networks:
       - neo-ci-network
-    restart: unless-stopped
     healthcheck:
       test: [ "CMD", "curl", "-f", "http://localhost:4444/wd/hub/status" ]
       interval: 10s
@@ -85,21 +71,20 @@ services:
       selenium-hub:
         condition: service_healthy
     environment:
-      - HUB_HOST=selenium-hub
-      - HUB_PORT=4444
-      - NODE_MAX_INSTANCES=2
-      - NODE_MAX_SESSION=2
+      - SE_EVENT_BUS_HOST=selenium-hub
+      - SE_EVENT_BUS_PUBLISH_PORT=4442
+      - SE_EVENT_BUS_SUBSCRIBE_PORT=4443
     networks:
       - neo-ci-network
     restart: unless-stopped
     deploy:
       resources:
         limits:
-          memory: 1G
+          memory: 2G
         reservations:
-          memory: 512M
+          memory: 1G
 
-  # Allure Server - Always available for reports
+  # Allure Server - Test reporting
   allure-server:
     image: frankescobar/allure-docker-service:latest
     container_name: neo-allure-server
@@ -107,65 +92,58 @@ services:
       - "5050:5050"
     volumes:
       - allure_results:/app/allure-results
-      - allure_reports:/app/default-reports
     environment:
       - CHECK_RESULTS_EVERY_SECONDS=3
       - KEEP_HISTORY=1
       - ALLURE_SERVER_PORT=5050
-      - RESULTS_DIRECTORY=/app/allure-results
     networks:
       - neo-ci-network
-    restart: unless-stopped
     healthcheck:
       test: [ "CMD", "curl", "-f", "http://localhost:5050" ]
       interval: 30s
       timeout: 10s
       retries: 3
+    restart: unless-stopped
 
-  # Redis Cache - For test coordination
+  # Redis - For caching and session management
   redis:
     image: redis:7-alpine
     container_name: neo-redis
     ports:
       - "6379:6379"
-    volumes:
-      - redis_data:/data
     networks:
       - neo-ci-network
-    restart: unless-stopped
     healthcheck:
       test: [ "CMD", "redis-cli", "ping" ]
       interval: 10s
       timeout: 5s
       retries: 3
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
 
-  # Test Database - For integration tests
-  test-database:
+  # PostgreSQL - For test data storage
+  postgres:
     image: postgres:15-alpine
     container_name: neo-test-db
+    ports:
+      - "5432:5432"
     environment:
       - POSTGRES_DB=test_db
       - POSTGRES_USER=test_user
-      - POSTGRES_PASSWORD=test_password
-      - POSTGRES_INITDB_ARGS=--encoding=UTF-8 --lc-collate=C --lc-ctype=C
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - POSTGRES_PASSWORD=test_pass
     networks:
       - neo-ci-network
-    restart: unless-stopped
     healthcheck:
       test: [ "CMD-SHELL", "pg_isready -U test_user -d test_db" ]
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 3
+    restart: unless-stopped
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
 
-  # =============================================================================
-  # MONITORING & OBSERVABILITY
-  # =============================================================================
-
-  # Prometheus for metrics
+  # Prometheus - Metrics collection
   prometheus:
     image: prom/prometheus:latest
     container_name: neo-prometheus
@@ -174,16 +152,13 @@ services:
     volumes:
       - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
       - prometheus_data:/prometheus
-    command:
-      - '--config.file=/etc/prometheus/prometheus.yml'
-      - '--storage.tsdb.path=/prometheus'
-      - '--storage.tsdb.retention.time=200h'
-      - '--web.enable-lifecycle'
     networks:
       - neo-ci-network
     restart: unless-stopped
+    profiles:
+      - monitoring
 
-  # Grafana for dashboards
+  # Grafana - Metrics visualization
   grafana:
     image: grafana/grafana:latest
     container_name: neo-grafana
@@ -191,22 +166,15 @@ services:
       - "3000:3000"
     environment:
       - GF_SECURITY_ADMIN_PASSWORD=admin
-      - GF_USERS_ALLOW_SIGN_UP=false
     volumes:
       - grafana_data:/var/lib/grafana
-      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards
-      - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources
     networks:
       - neo-ci-network
     restart: unless-stopped
-    depends_on:
-      - prometheus
+    profiles:
+      - monitoring
 
-  # =============================================================================
-  # TEST RUNNER (On-demand execution)
-  # =============================================================================
-
-  # Generic test runner - executed on-demand via CI/CD
+  # Test Runner - Generic test execution container
   test-runner:
     build:
       context: ..
@@ -233,20 +201,15 @@ services:
         condition: service_healthy
     profiles:
       - test-execution
-    # This service is not started by default - only when explicitly requested
 
 networks:
   neo-ci-network:
     driver: bridge
-    ipam:
-      config:
-        - subnet: 172.20.0.0/16
 
 volumes:
-  selenium_hub_data:
   allure_results:
-  allure_reports:
-  redis_data:
   postgres_data:
+  redis_data:
   prometheus_data:
   grafana_data:
+  selenium_hub_data:

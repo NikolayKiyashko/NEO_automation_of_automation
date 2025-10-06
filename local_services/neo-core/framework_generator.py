@@ -316,7 +316,7 @@ class {site_name.title()}Page(BasePage):
 const {{ BasePage }} = require('./base/BasePage');
 const {{ LocatorFactory }} = require('../locators/LocatorFactory');
 
-class {site_name.charAt(0).toUpperCase() + site_name.slice(1)}Page extends BasePage {{
+class {site_name[0].upper() + site_name[1:]}Page extends BasePage {{
     constructor(page) {{
         super(page);
         this.url = "{website_info['url']}";
@@ -346,7 +346,7 @@ class {site_name.charAt(0).toUpperCase() + site_name.slice(1)}Page extends BaseP
     }}
 }}
 
-module.exports = {{ {site_name.charAt(0).toUpperCase() + site_name.slice(1)}Page }};
+module.exports = {{ {site_name[0].upper() + site_name[1:]}Page }};
 '''
 
         # Write Page Object file
@@ -538,7 +538,7 @@ module.exports = {{ {site_name.charAt(0).toUpperCase() + site_name.slice(1)}Page
             # Generate standard E2E tests
             e2e_test = self._generate_e2e_form_tests(site_name, website_info, forms, output_path)
             generated_files.append(e2e_test)
-            
+
             # Generate enhanced E2E tests with utilities
             enhanced_e2e_test = self._generate_enhanced_e2e_form_tests(site_name, website_info, forms, output_path)
             generated_files.append(enhanced_e2e_test)
@@ -670,7 +670,7 @@ class Test{site_name.title()}EnhancedSmoke:
         """Test using mock utilities decorators"""
         with allure.step("Verify mock driver"):
             TestAssertions.assert_page_loaded(driver)
-            
+
         with allure.step("Verify test data"):
             assert test_data is not None
             assert "fields" in test_data
@@ -684,14 +684,14 @@ class Test{site_name.title()}EnhancedSmoke:
             ctx.add_data("driver", self.driver)
             ctx.add_data("page", self.page)
             ctx.add_data("test_data", TestDataFactory.create_user_data())
-        
+
         with TestContext(setup_func=setup_test_context) as ctx:
             with allure.step("Navigate to page"):
                 ctx.get_data("page").navigate_to_page()
-            
+
             with allure.step("Verify page elements"):
                 TestAssertions.assert_page_loaded(ctx.get_data("driver"))
-                
+
             with allure.step("Verify test data"):
                 test_data = ctx.get_data("test_data")
                 assert test_data["fields"]["email"] == "user@example.com"
@@ -811,21 +811,21 @@ class Test{site_name.title()}Forms:
         """Generate enhanced E2E form tests with utilities"""
         # Generate form test content based on real forms
         form_tests = []
-        
+
         for i, form in enumerate(forms, 1):
             form_inputs = form.get("inputs", [])
             if form_inputs:
                 # Create test for this specific form
                 field_names = [inp.get("name", f"field_{j}") for j, inp in enumerate(form_inputs, 1)]
                 field_types = [inp.get("type", "text") for j, inp in enumerate(form_inputs, 1)]
-                
+
                 form_test = f'''    @allure.severity(allure.severity_level.CRITICAL)
     @allure.description("Test form {i} submission with utilities")
     def test_form_{i}_submission_with_utilities(self):
         """Test form {i} submission using test utilities"""
         # Arrange - Create test data using utilities
         test_data = TestDataFactory.create_user_data()
-        
+
         with allure.step("Navigate to page"):
             self.page.navigate_to_page()
 
@@ -837,7 +837,7 @@ class Test{site_name.title()}Forms:
         with allure.step("Fill form {i} with test data"):
             # Fill form fields with test data
             form_data = {{'''
-                
+
                 for j, (field_name, field_type) in enumerate(zip(field_names, field_types)):
                     if field_type == "range":
                         form_test += f'''
@@ -851,17 +851,17 @@ class Test{site_name.title()}Forms:
                     else:
                         form_test += f'''
                 "{field_name}": "test_value_{j}",'''
-                
+
                 form_test += f'''
             }}
-            
+
             # Fill form using page object
             for field_name, value in form_data.items():
                 try:
                     element = self.page.find_element_by_name(field_name)
                     element.clear()
                     element.send_keys(value)
-                    
+
                     allure.attach(
                         f"{{field_name}}: {{value}}",
                         name="Form Data",
@@ -874,7 +874,7 @@ class Test{site_name.title()}Forms:
             # Submit form
             submit_button = self.page.find_submit_button()
             submit_button.click()
-            
+
             # Wait for response
             WebDriverWait(self.driver, 10).until(
                 lambda driver: driver.execute_script("return document.readyState") == "complete"
@@ -933,7 +933,7 @@ class Test{site_name.title()}EnhancedForms:
         with allure.step("Verify form elements using utilities"):
             # Use TestAssertions for verification
             TestAssertions.assert_page_loaded(self.driver)
-            
+
             elements = self.page.verify_page_elements_present()
             assert elements["forms"]["present"], "Forms should be present on page"
 
@@ -973,14 +973,14 @@ class Test{site_name.title()}EnhancedForms:
             ],
             expected_result="Form submits successfully"
         )
-        
+
         with allure.step("Execute scenario"):
             # Execute the scenario steps
             for step in scenario["steps"]:
                 with allure.step(step):
                     # Execute step logic
                     pass
-            
+
             # Verify expected result
             assert scenario["expected_result"] == "Form submits successfully"
 '''
@@ -1061,8 +1061,101 @@ class Test{site_name.title()}Visual:
                                    website_info: Dict[str, Any], output_path: Path) -> List[str]:
         """Generate JavaScript tests"""
         generated_files = []
-        # Implementation for JavaScript tests would go here
+        site_name = website_info["site_name"]
+
+        # Generate smoke test
+        smoke_test = self._generate_javascript_smoke_test(site_name, website_info, output_path)
+        generated_files.append(smoke_test)
+
+        # Generate E2E tests based on forms
+        forms = parsing_data.get("forms", [])
+        if forms:
+            e2e_test = self._generate_javascript_e2e_tests(site_name, website_info, forms, output_path)
+            generated_files.append(e2e_test)
+
         return generated_files
+
+    def _generate_javascript_smoke_test(self, site_name: str, website_info: Dict[str, Any], output_path: Path) -> str:
+        """Generate JavaScript smoke test"""
+        test_content = f'''/**
+ * Smoke tests for {website_info['domain']}
+ * Generated by NEO Framework Generator
+ */
+
+const {{ test, expect }} = require('@playwright/test');
+const {site_name[0].upper() + site_name[1:]}Page = require('../pages/{site_name}_page');
+
+test.describe('{site_name[0].upper() + site_name[1:]} Smoke Tests', () => {{
+    test('should load page successfully', async ({{ page }}) => {{
+        const {site_name}Page = new {site_name[0].upper() + site_name[1:]}(page);
+        await {site_name}Page.navigateToPage();
+        await expect(page).toHaveURL(/{website_info['url'].replace('https://', '').replace('http://', '')}/);
+        await expect(page).toHaveTitle(/{website_info.get('title', '')}/);
+    }});
+
+    test('should have basic page elements', async ({{ page }}) => {{
+        const {site_name}Page = new {site_name[0].upper() + site_name[1:]}(page);
+        await {site_name}Page.navigateToPage();
+        await {site_name}Page.verifyPageElementsPresent();
+    }});
+}});
+'''
+
+        # Write smoke test file
+        smoke_dir = output_path / "src" / "tests" / "smoke"
+        smoke_dir.mkdir(parents=True, exist_ok=True)
+
+        test_file = smoke_dir / f"{site_name}_smoke.spec.js"
+        test_file.write_text(test_content, encoding="utf-8")
+
+        logger.info(f"Generated JavaScript smoke test: {test_file}")
+        return str(test_file)
+
+    def _generate_javascript_e2e_tests(self, site_name: str, website_info: Dict[str, Any],
+                                       forms: List[Dict], output_path: Path) -> str:
+        """Generate JavaScript E2E tests"""
+        form_tests = []
+
+        for i, form in enumerate(forms, 1):
+            form_inputs = form.get("inputs", [])
+            if form_inputs:
+                form_test = f'''    test('should submit form {i}', async ({{ page }}) => {{
+        const {site_name}Page = new {site_name[0].upper() + site_name[1:]}(page);
+        await {site_name}Page.navigateToPage();
+
+        // Fill form fields
+        {chr(10).join([f'        await {site_name}Page.fillField("{inp.get("name", f"field_{j}")}", "test_value_{j}");' for j, inp in enumerate(form_inputs, 1)])}
+
+        // Submit form
+        await {site_name}Page.submitForm();
+
+        // Verify submission
+        await expect(page).toHaveURL(/{website_info['url'].replace('https://', '').replace('http://', '')}/);
+    }});'''
+                form_tests.append(form_test)
+
+        test_content = f'''/**
+ * E2E tests for {website_info['domain']}
+ * Generated by NEO Framework Generator
+ */
+
+const {{ test, expect }} = require('@playwright/test');
+const {site_name[0].upper() + site_name[1:]}Page = require('../pages/{site_name}_page');
+
+test.describe('{site_name[0].upper() + site_name[1:]} E2E Tests', () => {{
+{chr(10).join(form_tests)}
+}});
+'''
+
+        # Write E2E test file
+        e2e_dir = output_path / "src" / "tests" / "e2e"
+        e2e_dir.mkdir(parents=True, exist_ok=True)
+
+        test_file = e2e_dir / f"{site_name}_e2e.spec.js"
+        test_file.write_text(test_content, encoding="utf-8")
+
+        logger.info(f"Generated JavaScript E2E tests: {test_file}")
+        return str(test_file)
 
     def _generate_config_files(self, website_info: Dict[str, Any], output_path: Path, framework_type: str) -> List[str]:
         """Generate configuration files"""
