@@ -53,7 +53,12 @@ export default defineConfig({
         ['allure-playwright', {
             detail: true,
             outputFolder: 'reports/allure',
-            suiteTitle: false
+            suiteTitle: false,
+            environmentInfo: {
+                framework: 'playwright',
+                version: '1.40.0',
+                browser: 'chromium'
+            }
         }],
 
         // JUnit Reporter

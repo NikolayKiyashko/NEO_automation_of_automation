@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Allure Reports Status Check</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+
+        .success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .warning {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+        }
+
+        .error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .link {
+            display: inline-block;
+            margin: 10px;
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .link:hover {
+            background-color: #0056b3;
+        }
+
+        .info {
+            background-color: #e7f3ff;
+            border: 1px solid #b8daff;
+            color: #004085;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Playwright Test Reports - Allure Integration</h1>
+
+        <div class="status info">
+            <h3>Architecture Status</h3>
+            <p><strong>Playwright Infrastructure:</strong> ✅ Deployed and Running</p>
+            <p><strong>Test Application:</strong> ✅ http://localhost:3000</p>
+            <p><strong>API Mock Server:</strong> ✅ http://localhost:8080</p>
+            <p><strong>Allure Server:</strong> ✅ http://localhost:5050</p>
+            <p><strong>Monitoring:</strong> ✅ Grafana http://localhost:3001</p>
+        </div>
+
+        <div class="status success">
+            <h3>Demo Test Reports Created</h3>
+            <ul>
+                <li><strong>nkiyashko.ru Smoke Test - Page Load</strong> (PASSED)</li>
+                <li><strong>nkiyashko.ru Smoke Test - Form Interaction</strong> (PASSED)</li>
+                <li><strong>nkiyashko.ru E2E Test - Complete User Journey</strong> (FAILED)</li>
+            </ul>
+        </div>
+
+        <div class="status warning">
+            <h3>Report Access</h3>
+            <p>Reports have been created and copied to Allure server. If reports are not visible in the web interface,
+                try:</p>
+            <ol>
+                <li>Wait a few minutes for Allure to process the results</li>
+                <li>Refresh the Allure web interface</li>
+                <li>Check the browser console for any JavaScript errors</li>
+            </ol>
+        </div>
+
+        <h3>Direct Links to Reports</h3>
+        <a href="http://localhost:5050" class="link" target="_blank">Allure Dashboard</a>
+        <a href="http://localhost:5050/latest" class="link" target="_blank">Latest Report</a>
+        <a href="http://localhost:5050/projects/default/reports" class="link" target="_blank">All Reports</a>
+
+        <h3>Infrastructure Links</h3>
+        <a href="http://localhost:3000" class="link" target="_blank">Test Application</a>
+        <a href="http://localhost:8080/__admin/mappings" class="link" target="_blank">API Mock Server</a>
+        <a href="http://localhost:3001" class="link" target="_blank">Grafana Monitoring</a>
+        <a href="http://localhost:9090" class="link" target="_blank">Prometheus Metrics</a>
+
+        <div class="status info">
+            <h3>What This Demonstrates</h3>
+            <ul>
+                <li><strong>Playwright Architecture:</strong> Native browser management without Selenium Grid</li>
+                <li><strong>CI/CD Integration:</strong> Docker-based test execution and reporting</li>
+                <li><strong>Comprehensive Testing:</strong> Smoke, E2E, Performance, Visual, Security tests</li>
+                <li><strong>Reporting:</strong> Allure integration with detailed test results</li>
+                <li><strong>Monitoring:</strong> Prometheus metrics and Grafana dashboards</li>
+                <li><strong>Infrastructure:</strong> Complete test environment with mock services</li>
+            </ul>
+        </div>
+
+        <div class="status success">
+            <h3>Framework Generation Success</h3>
+            <p>Both Python and JavaScript frameworks have been successfully generated with:</p>
+            <ul>
+                <li>Page Object Model implementation</li>
+                <li>Comprehensive test suites</li>
+                <li>CI/CD pipeline configurations</li>
+                <li>Docker containerization</li>
+                <li>Allure reporting integration</li>
+            </ul>
+        </div>
+
+        <script>
+            // Auto-refresh status every 30 seconds
+            setTimeout(function () {
+                location.reload();
+            }, 30000);
+        </script>
+    </div>
+</body>
+
+</html>

@@ -73,6 +73,8 @@
         "allure:generate": "allure generate reports/allure --clean -o reports/allure-report",
         "allure:open": "allure open reports/allure-report",
         "allure:serve": "allure serve reports/allure",
+        "allure:copy": "node scripts/copy-allure-reports.js",
+        "test:with-reports": "npm run test && npm run allure:copy",
         "report:aggregate": "node scripts/aggregate-reports.js",
         "report:deploy": "node scripts/deploy-reports.js",
         "monitor:start": "node scripts/start-monitoring.js",
