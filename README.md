@@ -8,9 +8,9 @@
 
 **NEO Framework** is a comprehensive, enterprise-grade automated testing and quality assurance platform designed to streamline the entire testing lifecycle. Built with modern technologies and best practices, it provides everything needed for effective test automation, from simple unit tests to complex end-to-end scenarios.
 
-## 🚀 **NEW: Architecture v2.1 - Unified Framework Generation**
+## 🚀 **NEW: Architecture v2.1 - Unified Framework Generation with Test Utilities**
 
-NEO Framework v2.1 introduces a **revolutionary unified architecture** where the Core service directly generates enterprise test frameworks:
+NEO Framework v2.1 introduces a **revolutionary unified architecture** with comprehensive test utilities for generating clean, readable, and maintainable tests:
 
 - 🎯 **Universal Website Support** - Works with any website automatically
 - 🏗️ **Direct Framework Generation** - Core service generates frameworks directly (no separate Generator)
@@ -18,11 +18,23 @@ NEO Framework v2.1 introduces a **revolutionary unified architecture** where the
 - 📦 **Enterprise Templates** - Built-in Python/JavaScript framework templates
 - ⚡ **50% Faster Generation** - Simplified architecture with better performance
 - 🔧 **Real Data-Driven** - Generates tests based on actual website elements
+- 🛠️ **Test Utilities** - High-level utilities for clean, readable test generation
+- 📚 **Builder Pattern** - Fluent interfaces for creating test objects
+- 🏭 **Factory Pattern** - Pre-built common test scenarios
+- 🎭 **Smart Mocking** - Advanced mocking utilities and decorators
+
+### **Test Utilities Features**
+- **Builder Pattern**: `WebElementBuilder`, `FormBuilder`, `WebDriverBuilder`, `TestDataBuilder`
+- **Factory Pattern**: `WebElementFactory`, `FormFactory`, `WebDriverFactory`, `TestDataFactory`
+- **Helper Classes**: `TestAssertions`, `MockManager`, `TestContext`
+- **Decorators**: `@with_mock_driver`, `@with_test_data`, `@with_mock_service`
+- **Utility Functions**: `create_test_scenario`, `create_validation_test`, `create_performance_test`
 
 ### **Migration from v1.0**
 - **Breaking Change**: Generator service has been removed
 - **New Endpoint**: Use Core's `/generate-framework` instead of Generator's `/generate-enterprise-framework`
 - **Migration Guide**: [MIGRATION_V2_GUIDE.md](docs/MIGRATION_V2_GUIDE.md)
+- **Test Utilities Guide**: [TEST_UTILITIES_GUIDE.md](local_services/neo-core/templates/python_framework/docs/TEST_UTILITIES_GUIDE.md)
 
 ## 🆕 **Requirements Evolution Workflow**
 

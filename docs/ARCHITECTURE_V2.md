@@ -90,7 +90,7 @@ white_rabbit/
 ```python
 class NkiyashkoRuPage(BasePage):
     """Page Object Model for nkiyashko.ru website"""
-    
+
     def __init__(self, driver):
         super().__init__(driver)
         self.telegram_id_field = self.locator_factory.create_locator(
@@ -111,7 +111,7 @@ class NkiyashkoRuPage(BasePage):
 @allure.feature("Smoke Tests")
 class TestNkiyashkoRuSmoke:
     """Smoke tests for nkiyashko.ru"""
-    
+
     @allure.severity(allure.severity_level.CRITICAL)
     def test_page_loads_successfully(self):
         """Test that the main page loads without errors"""
@@ -198,7 +198,7 @@ testpaths = src/tests
 python_files = test_*.py
 python_classes = Test*
 python_functions = test_*
-addopts = 
+addopts =
     --strict-markers
     --strict-config
     --verbose
@@ -292,6 +292,6 @@ markers =
 
 ---
 
-**Version:** 2.0  
-**Last Updated:** December 2024  
+**Version:** 2.0
+**Last Updated:** December 2024
 **Status:** Production Ready
