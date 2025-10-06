@@ -1,5 +1,5 @@
 # Ultimate Playwright Enterprise Framework Docker Compose
-# Complete test environment orchestration
+# Optimized for Playwright native browser management and CI/CD
 
 version: '3.8'
 
@@ -8,106 +8,50 @@ services:
   # TEST RUNNER SERVICES
   # =============================================================================
 
-  # Unit Test Runner
-  unit-tests:
+  # Smoke Test Runner
+  smoke-tests:
     build:
       context: ..
       dockerfile: docker/Dockerfile
       target: testing
-    container_name: unit-test-runner
+    container_name: smoke-test-runner
     environment:
       - NODE_ENV=test
-      - TEST_TYPE=unit
+      - TEST_TYPE=smoke
+      - HEADLESS=true
+      - WORKERS=2
+      - BASE_URL=http://test-app:3000
+    volumes:
+      - ../src:/app/src:ro
+      - ../reports:/app/reports
+      - /dev/shm:/dev/shm
+    command: npm run test:smoke
+    depends_on:
+      - test-app
+    networks:
+      - test-network
+    restart: "no"
+
+  # E2E Test Runner - Cross Browser
+  e2e-tests:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: testing
+    container_name: e2e-test-runner
+    environment:
+      - NODE_ENV=test
+      - TEST_TYPE=e2e
       - HEADLESS=true
       - WORKERS=4
-    volumes:
-      - ../src:/app/src:ro
-      - ../reports:/app/reports
-      - ../node_modules:/app/node_modules
-    command: npm run test:unit
-    depends_on:
-      - postgres
-      - redis
-    networks:
-      - test-network
-    restart: "no"
-
-  # Integration Test Runner
-  integration-tests:
-    build:
-      context: ..
-      dockerfile: docker/Dockerfile
-      target: testing
-    container_name: integration-test-runner
-    environment:
-      - NODE_ENV=test
-      - TEST_TYPE=integration
-      - HEADLESS=true
-      - WORKERS=2
-      - API_BASE_URL=http://api-mock:8080
-    volumes:
-      - ../src:/app/src:ro
-      - ../reports:/app/reports
-      - ../node_modules:/app/node_modules
-    command: npm run test:api
-    depends_on:
-      - postgres
-      - redis
-      - api-mock
-    networks:
-      - test-network
-    restart: "no"
-
-  # E2E Test Runner - Chromium
-  e2e-tests-chromium:
-    build:
-      context: ..
-      dockerfile: docker/Dockerfile
-      target: testing
-    container_name: e2e-test-runner-chromium
-    environment:
-      - NODE_ENV=test
-      - TEST_TYPE=e2e
-      - BROWSER=chromium
-      - HEADLESS=true
-      - WORKERS=2
       - BASE_URL=http://test-app:3000
     volumes:
       - ../src:/app/src:ro
       - ../reports:/app/reports
-      - ../node_modules:/app/node_modules
       - /dev/shm:/dev/shm
-    command: npm run test:smoke -- --project=chromium
+    command: npm run test:e2e
     depends_on:
       - test-app
-      - selenium-hub
-    networks:
-      - test-network
-    restart: "no"
-
-  # E2E Test Runner - Firefox
-  e2e-tests-firefox:
-    build:
-      context: ..
-      dockerfile: docker/Dockerfile
-      target: testing
-    container_name: e2e-test-runner-firefox
-    environment:
-      - NODE_ENV=test
-      - TEST_TYPE=e2e
-      - BROWSER=firefox
-      - HEADLESS=true
-      - WORKERS=2
-      - BASE_URL=http://test-app:3000
-    volumes:
-      - ../src:/app/src:ro
-      - ../reports:/app/reports
-      - ../node_modules:/app/node_modules
-      - /dev/shm:/dev/shm
-    command: npm run test:regression -- --project=firefox
-    depends_on:
-      - test-app
-      - selenium-hub
     networks:
       - test-network
     restart: "no"
@@ -128,36 +72,54 @@ services:
     volumes:
       - ../src:/app/src:ro
       - ../reports:/app/reports
-      - ../node_modules:/app/node_modules
       - /dev/shm:/dev/shm
     command: npm run test:performance
     depends_on:
       - test-app
-      - prometheus
     networks:
       - test-network
     restart: "no"
 
-  # Security Test Runner
-  security-tests:
+  # Visual Test Runner
+  visual-tests:
     build:
       context: ..
       dockerfile: docker/Dockerfile
-      target: security
-    container_name: security-test-runner
+      target: testing
+    container_name: visual-test-runner
     environment:
       - NODE_ENV=test
-      - TEST_TYPE=security
+      - TEST_TYPE=visual
       - HEADLESS=true
-      - SECURITY_SCANNING=true
       - BASE_URL=http://test-app:3000
     volumes:
       - ../src:/app/src:ro
       - ../reports:/app/reports
-      - ../node_modules:/app/node_modules
-    command: npm run test:security
+      - /dev/shm:/dev/shm
+    command: npm run test:visual
     depends_on:
       - test-app
+    networks:
+      - test-network
+    restart: "no"
+
+  # API Test Runner
+  api-tests:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: testing
+    container_name: api-test-runner
+    environment:
+      - NODE_ENV=test
+      - TEST_TYPE=api
+      - API_BASE_URL=http://api-mock:8080
+    volumes:
+      - ../src:/app/src:ro
+      - ../reports:/app/reports
+    command: npm run test:api
+    depends_on:
+      - api-mock
     networks:
       - test-network
     restart: "no"
@@ -166,7 +128,7 @@ services:
   # INFRASTRUCTURE SERVICES
   # =============================================================================
 
-  # Test Application
+  # Test Application (Simple HTML server for testing)
   test-app:
     image: nginx:alpine
     container_name: test-application
@@ -174,87 +136,6 @@ services:
       - "3000:80"
     volumes:
       - ./test-app:/usr/share/nginx/html:ro
-    networks:
-      - test-network
-    restart: unless-stopped
-
-  # Selenium Grid Hub
-  selenium-hub:
-    image: selenium/hub:4.15.0
-    container_name: selenium-hub
-    ports:
-      - "4444:4444"
-      - "4442:4442"
-      - "4443:4443"
-    environment:
-      - GRID_MAX_SESSION=16
-      - GRID_BROWSER_TIMEOUT=300
-      - GRID_TIMEOUT=300
-    networks:
-      - test-network
-    restart: unless-stopped
-
-  # Selenium Chrome Node
-  selenium-chrome:
-    image: selenium/node-chrome:4.15.0
-    container_name: selenium-chrome
-    shm_size: 2gb
-    environment:
-      - HUB_HOST=selenium-hub
-      - HUB_PORT=4444
-      - NODE_MAX_INSTANCES=4
-      - NODE_MAX_SESSION=4
-    volumes:
-      - /dev/shm:/dev/shm
-    depends_on:
-      - selenium-hub
-    networks:
-      - test-network
-    restart: unless-stopped
-
-  # Selenium Firefox Node
-  selenium-firefox:
-    image: selenium/node-firefox:4.15.0
-    container_name: selenium-firefox
-    shm_size: 2gb
-    environment:
-      - HUB_HOST=selenium-hub
-      - HUB_PORT=4444
-      - NODE_MAX_INSTANCES=4
-      - NODE_MAX_SESSION=4
-    volumes:
-      - /dev/shm:/dev/shm
-    depends_on:
-      - selenium-hub
-    networks:
-      - test-network
-    restart: unless-stopped
-
-  # PostgreSQL Database
-  postgres:
-    image: postgres:15-alpine
-    container_name: test-postgres
-    environment:
-      - POSTGRES_DB=test_db
-      - POSTGRES_USER=test_user
-      - POSTGRES_PASSWORD=test_password
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-      - ./init-scripts:/docker-entrypoint-initdb.d:ro
-    networks:
-      - test-network
-    restart: unless-stopped
-
-  # Redis Cache
-  redis:
-    image: redis:7-alpine
-    container_name: test-redis
-    ports:
-      - "6379:6379"
-    volumes:
-      - redis_data:/data
     networks:
       - test-network
     restart: unless-stopped
@@ -267,6 +148,34 @@ services:
       - "8080:8080"
     volumes:
       - ./wiremock:/home/wiremock:ro
+    networks:
+      - test-network
+    restart: unless-stopped
+
+  # PostgreSQL Database (for integration tests)
+  postgres:
+    image: postgres:15-alpine
+    container_name: test-postgres
+    environment:
+      - POSTGRES_DB=test_db
+      - POSTGRES_USER=test_user
+      - POSTGRES_PASSWORD=test_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - test-network
+    restart: unless-stopped
+
+  # Redis Cache (for integration tests)
+  redis:
+    image: redis:7-alpine
+    container_name: test-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
     networks:
       - test-network
     restart: unless-stopped
@@ -304,7 +213,6 @@ services:
     volumes:
       - ../reports:/app/reports
       - ../src:/app/src:ro
-      - ../node_modules:/app/node_modules
     command: npm run report:aggregate
     depends_on:
       - allure-server
@@ -313,10 +221,10 @@ services:
     restart: "no"
 
   # =============================================================================
-  # MONITORING SERVICES
+  # MONITORING SERVICES (Optional)
   # =============================================================================
 
-  # Prometheus
+  # Prometheus (for performance metrics)
   prometheus:
     image: prom/prometheus:latest
     container_name: prometheus
@@ -336,7 +244,7 @@ services:
       - test-network
     restart: unless-stopped
 
-  # Grafana
+  # Grafana (for performance dashboards)
   grafana:
     image: grafana/grafana:latest
     container_name: grafana
@@ -354,66 +262,6 @@ services:
       - test-network
     restart: unless-stopped
 
-  # =============================================================================
-  # UTILITY SERVICES
-  # =============================================================================
-
-  # Mailhog (Email Testing)
-  mailhog:
-    image: mailhog/mailhog:latest
-    container_name: mailhog
-    ports:
-      - "1025:1025"
-      - "8025:8025"
-    networks:
-      - test-network
-    restart: unless-stopped
-
-  # FTP Server (File Testing)
-  ftp-server:
-    image: delfer/alpine-ftp-server:latest
-    container_name: ftp-server
-    ports:
-      - "21:21"
-      - "21000-21010:21000-21010"
-    environment:
-      - USERS=testuser|testpass|/home/testuser
-    volumes:
-      - ftp_data:/home/testuser
-    networks:
-      - test-network
-    restart: unless-stopped
-
-  # Elasticsearch (Log Analysis)
-  elasticsearch:
-    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
-    container_name: elasticsearch
-    environment:
-      - discovery.type=single-node
-      - xpack.security.enabled=false
-      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
-    ports:
-      - "9200:9200"
-    volumes:
-      - elasticsearch_data:/usr/share/elasticsearch/data
-    networks:
-      - test-network
-    restart: unless-stopped
-
-  # Kibana (Log Visualization)
-  kibana:
-    image: docker.elastic.co/kibana/kibana:8.11.0
-    container_name: kibana
-    environment:
-      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
-    ports:
-      - "5601:5601"
-    depends_on:
-      - elasticsearch
-    networks:
-      - test-network
-    restart: unless-stopped
-
 # =============================================================================
 # VOLUMES
 # =============================================================================
@@ -423,12 +271,10 @@ volumes:
   allure_data:
   prometheus_data:
   grafana_data:
-  ftp_data:
-  elasticsearch_data:
 
-    # =============================================================================
-    # NETWORKS
-    # =============================================================================
+# =============================================================================
+# NETWORKS
+# =============================================================================
 networks:
   test-network:
     driver: bridge

@@ -1,516 +1,441 @@
-name: Ultimate Playwright Framework - Full Test Suite
+# Ultimate Playwright Framework - GitHub Actions CI/CD Pipeline
+# Complete CI/CD pipeline for Playwright test automation
+
+name: 'Ultimate Playwright Framework - Full Test Suite'
 
 on:
   push:
     branches: [ main, develop ]
   pull_request:
-    branches: [ main, develop ]
-  schedule:
-    - cron: '0 2 * * *'  # Daily at 2 AM UTC
+    branches: [ main ]
   workflow_dispatch:
     inputs:
       test_type:
         description: 'Test type to run'
-        required: false
+        required: true
         default: 'all'
         type: choice
         options:
-          - all
-          - smoke
-          - regression
-          - performance
-          - security
-          - visual
-          - api
-          - unit
-      browser:
-        description: 'Browser to test'
-        required: false
-        default: 'all'
-        type: choice
-        options:
-          - all
-          - chromium
-          - firefox
-          - webkit
-      environment:
-        description: 'Environment to test against'
-        required: false
-        default: 'staging'
-        type: choice
-        options:
-          - staging
-          - production
+        - all
+        - smoke
+        - e2e
+        - performance
+        - visual
+        - api
 
 env:
-  NODE_VERSION: '20.x'
-  PLAYWRIGHT_VERSION: '1.40.0'
+  NODE_VERSION: '20'
+  WORKERS: 4
+  HEADLESS: true
 
 jobs:
   # =============================================================================
-  # SETUP AND VALIDATION
+  # SETUP AND LINTING
   # =============================================================================
+  
   setup:
-    name: Setup and Validation
+    name: 'Setup and Linting'
     runs-on: ubuntu-latest
-    outputs:
-      test-matrix: ${{ steps.set-matrix.outputs.matrix }}
-      should-run-tests: ${{ steps.check-changes.outputs.tests }}
     
     steps:
-    - name: Checkout code
+    - name: 'Checkout code'
       uses: actions/checkout@v4
-      with:
-        fetch-depth: 0
-    
-    - name: Setup Node.js
+      
+    - name: 'Setup Node.js'
       uses: actions/setup-node@v4
       with:
         node-version: ${{ env.NODE_VERSION }}
         cache: 'npm'
-    
-    - name: Install dependencies
+        
+    - name: 'Install dependencies'
       run: npm ci
-    
-    - name: Check for test changes
-      id: check-changes
-      run: |
-        if git diff --name-only HEAD~1 | grep -E '\.(js|ts|spec|test)\.(js|ts)$|src/|tests/|playwright\.config'; then
-          echo "tests=true" >> $GITHUB_OUTPUT
-        else
-          echo "tests=false" >> $GITHUB_OUTPUT
-        fi
-    
-    - name: Set test matrix
-      id: set-matrix
-      run: |
-        if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-          if [ "${{ github.event.inputs.test_type }}" = "all" ]; then
-            echo "matrix={\"include\":[{\"test_type\":\"smoke\"},{\"test_type\":\"regression\"},{\"test_type\":\"performance\"},{\"test_type\":\"security\"},{\"test_type\":\"visual\"},{\"test_type\":\"api\"},{\"test_type\":\"unit\"}]}" >> $GITHUB_OUTPUT
-          else
-            echo "matrix={\"include\":[{\"test_type\":\"${{ github.event.inputs.test_type }}\"}]}" >> $GITHUB_OUTPUT
-          fi
-        else
-          echo "matrix={\"include\":[{\"test_type\":\"smoke\"},{\"test_type\":\"regression\"},{\"test_type\":\"performance\"},{\"test_type\":\"security\"},{\"test_type\":\"visual\"},{\"test_type\":\"api\"},{\"test_type\":\"unit\"}]}" >> $GITHUB_OUTPUT
-        fi
+      
+    - name: 'Install Playwright browsers'
+      run: npx playwright install --with-deps
+      
+    - name: 'Lint code'
+      run: npm run lint
+      
+    - name: 'Type check'
+      run: npm run type-check
+      
+    - name: 'Format check'
+      run: npm run format:check
 
   # =============================================================================
   # UNIT TESTS
   # =============================================================================
+  
   unit-tests:
-    name: Unit Tests
+    name: 'Unit Tests'
     runs-on: ubuntu-latest
     needs: setup
-    if: needs.setup.outputs.should-run-tests == 'true'
-    strategy:
-      matrix: ${{ fromJson(needs.setup.outputs.test-matrix) }}
-      matrix:
-        include:
-          - test_type: unit
     
     steps:
-    - name: Checkout code
+    - name: 'Checkout code'
       uses: actions/checkout@v4
-    
-    - name: Setup Node.js
+      
+    - name: 'Setup Node.js'
       uses: actions/setup-node@v4
       with:
         node-version: ${{ env.NODE_VERSION }}
         cache: 'npm'
-    
-    - name: Install dependencies
+        
+    - name: 'Install dependencies'
       run: npm ci
-    
-    - name: Run unit tests
+      
+    - name: 'Run unit tests'
       run: npm run test:unit
-    
-    - name: Upload unit test results
-      uses: actions/upload-artifact@v4
-      if: always()
+      
+    - name: 'Upload coverage to Codecov'
+      uses: codecov/codecov-action@v3
       with:
-        name: unit-test-results
-        path: |
-          reports/json/
-          reports/coverage/
-        retention-days: 30
+        file: ./reports/coverage/lcov.info
+        flags: unittests
+        name: codecov-umbrella
 
   # =============================================================================
-  # API TESTS
+  # INTEGRATION TESTS
   # =============================================================================
-  api-tests:
-    name: API Tests
+  
+  integration-tests:
+    name: 'Integration Tests'
     runs-on: ubuntu-latest
     needs: setup
-    if: needs.setup.outputs.should-run-tests == 'true'
-    strategy:
-      matrix: ${{ fromJson(needs.setup.outputs.test-matrix) }}
-      matrix:
-        include:
-          - test_type: api
+    
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: test_password
+          POSTGRES_USER: test_user
+          POSTGRES_DB: test_db
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+          
+      redis:
+        image: redis:7
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 6379:6379
     
     steps:
-    - name: Checkout code
+    - name: 'Checkout code'
       uses: actions/checkout@v4
-    
-    - name: Setup Node.js
+      
+    - name: 'Setup Node.js'
       uses: actions/setup-node@v4
       with:
         node-version: ${{ env.NODE_VERSION }}
         cache: 'npm'
-    
-    - name: Install dependencies
+        
+    - name: 'Install dependencies'
       run: npm ci
-    
-    - name: Start test server
-      run: npm run start:test &
+      
+    - name: 'Install Playwright browsers'
+      run: npx playwright install --with-deps
+      
+    - name: 'Run integration tests'
+      run: npm run test:integration
       env:
-        NODE_ENV: test
+        DATABASE_URL: postgresql://test_user:test_password@localhost:5432/test_db
+        REDIS_URL: redis://localhost:6379
+
+  # =============================================================================
+  # E2E TESTS - SMOKE
+  # =============================================================================
+  
+  smoke-tests:
+    name: 'Smoke Tests'
+    runs-on: ubuntu-latest
+    needs: setup
     
-    - name: Wait for server
-      run: npx wait-on http://localhost:3000 --timeout 60000
-    
-    - name: Run API tests
-      run: npm run test:api
-    
-    - name: Upload API test results
-      uses: actions/upload-artifact@v4
+    steps:
+    - name: 'Checkout code'
+      uses: actions/checkout@v4
+      
+    - name: 'Setup Node.js'
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ env.NODE_VERSION }}
+        cache: 'npm'
+        
+    - name: 'Install dependencies'
+      run: npm ci
+      
+    - name: 'Install Playwright browsers'
+      run: npx playwright install --with-deps
+      
+    - name: 'Run smoke tests'
+      run: npm run test:smoke
+      env:
+        HEADLESS: ${{ env.HEADLESS }}
+        WORKERS: ${{ env.WORKERS }}
+        
+    - name: 'Upload Playwright Report'
+      uses: actions/upload-artifact@v3
       if: always()
       with:
-        name: api-test-results
-        path: |
-          reports/json/
-          reports/allure/
+        name: playwright-report-smoke
+        path: playwright-report/
         retention-days: 30
 
   # =============================================================================
   # E2E TESTS - CROSS BROWSER
   # =============================================================================
-  e2e-tests:
-    name: E2E Tests - ${{ matrix.browser }} - ${{ matrix.test_type }}
+  
+  cross-browser-tests:
+    name: 'Cross Browser Tests'
     runs-on: ubuntu-latest
     needs: setup
-    if: needs.setup.outputs.should-run-tests == 'true'
     strategy:
-      fail-fast: false
       matrix:
-        include:
-          - test_type: smoke
-            browser: chromium
-          - test_type: smoke
-            browser: firefox
-          - test_type: smoke
-            browser: webkit
-          - test_type: regression
-            browser: chromium
-          - test_type: regression
-            browser: firefox
-          - test_type: visual
-            browser: chromium
+        browser: [chromium, firefox, webkit]
     
     steps:
-    - name: Checkout code
+    - name: 'Checkout code'
       uses: actions/checkout@v4
-    
-    - name: Setup Node.js
+      
+    - name: 'Setup Node.js'
       uses: actions/setup-node@v4
       with:
         node-version: ${{ env.NODE_VERSION }}
         cache: 'npm'
-    
-    - name: Install dependencies
+        
+    - name: 'Install dependencies'
       run: npm ci
-    
-    - name: Install Playwright browsers
-      run: npx playwright install --with-deps ${{ matrix.browser }}
-    
-    - name: Start test server
-      run: npm run start:test &
+      
+    - name: 'Install Playwright browsers'
+      run: npx playwright install --with-deps
+      
+    - name: 'Run cross browser tests'
+      run: npm run test:cross-browser -- --project=${{ matrix.browser }}
       env:
-        NODE_ENV: test
-    
-    - name: Wait for server
-      run: npx wait-on http://localhost:3000 --timeout 60000
-    
-    - name: Run E2E tests
-      run: npm run test:${{ matrix.test_type }} -- --project=${{ matrix.browser }}
-      env:
-        HEADLESS: true
+        HEADLESS: ${{ env.HEADLESS }}
         WORKERS: 2
-    
-    - name: Upload E2E test results
-      uses: actions/upload-artifact@v4
+        
+    - name: 'Upload Playwright Report'
+      uses: actions/upload-artifact@v3
       if: always()
       with:
-        name: e2e-test-results-${{ matrix.browser }}-${{ matrix.test_type }}
-        path: |
-          reports/html/
-          reports/json/
-          reports/allure/
-          reports/screenshots/
-          reports/videos/
+        name: playwright-report-${{ matrix.browser }}
+        path: playwright-report/
         retention-days: 30
 
   # =============================================================================
   # PERFORMANCE TESTS
   # =============================================================================
+  
   performance-tests:
-    name: Performance Tests
+    name: 'Performance Tests'
     runs-on: ubuntu-latest
     needs: setup
-    if: needs.setup.outputs.should-run-tests == 'true'
-    strategy:
-      matrix: ${{ fromJson(needs.setup.outputs.test-matrix) }}
-      matrix:
-        include:
-          - test_type: performance
     
     steps:
-    - name: Checkout code
+    - name: 'Checkout code'
       uses: actions/checkout@v4
-    
-    - name: Setup Node.js
+      
+    - name: 'Setup Node.js'
       uses: actions/setup-node@v4
       with:
         node-version: ${{ env.NODE_VERSION }}
         cache: 'npm'
-    
-    - name: Install dependencies
+        
+    - name: 'Install dependencies'
       run: npm ci
-    
-    - name: Install Playwright browsers
-      run: npx playwright install --with-deps chromium
-    
-    - name: Start test server
-      run: npm run start:test &
-      env:
-        NODE_ENV: test
-    
-    - name: Wait for server
-      run: npx wait-on http://localhost:3000 --timeout 60000
-    
-    - name: Run performance tests
+      
+    - name: 'Install Playwright browsers'
+      run: npx playwright install --with-deps
+      
+    - name: 'Run performance tests'
       run: npm run test:performance
       env:
-        HEADLESS: true
+        HEADLESS: ${{ env.HEADLESS }}
         PERFORMANCE_MONITORING: true
-    
-    - name: Upload performance results
-      uses: actions/upload-artifact@v4
+        
+    - name: 'Upload Performance Report'
+      uses: actions/upload-artifact@v3
       if: always()
       with:
-        name: performance-test-results
-        path: |
-          reports/performance/
-          reports/allure/
+        name: performance-report
+        path: reports/performance/
+        retention-days: 30
+
+  # =============================================================================
+  # VISUAL TESTS
+  # =============================================================================
+  
+  visual-tests:
+    name: 'Visual Tests'
+    runs-on: ubuntu-latest
+    needs: setup
+    
+    steps:
+    - name: 'Checkout code'
+      uses: actions/checkout@v4
+      
+    - name: 'Setup Node.js'
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ env.NODE_VERSION }}
+        cache: 'npm'
+        
+    - name: 'Install dependencies'
+      run: npm ci
+      
+    - name: 'Install Playwright browsers'
+      run: npx playwright install --with-deps
+      
+    - name: 'Run visual tests'
+      run: npm run test:visual
+      env:
+        HEADLESS: ${{ env.HEADLESS }}
+        
+    - name: 'Upload Visual Report'
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: visual-report
+        path: reports/screenshots/
         retention-days: 30
 
   # =============================================================================
   # SECURITY TESTS
   # =============================================================================
+  
   security-tests:
-    name: Security Tests
+    name: 'Security Tests'
     runs-on: ubuntu-latest
     needs: setup
-    if: needs.setup.outputs.should-run-tests == 'true'
-    strategy:
-      matrix: ${{ fromJson(needs.setup.outputs.test-matrix) }}
-      matrix:
-        include:
-          - test_type: security
     
     steps:
-    - name: Checkout code
+    - name: 'Checkout code'
       uses: actions/checkout@v4
-    
-    - name: Setup Node.js
+      
+    - name: 'Setup Node.js'
       uses: actions/setup-node@v4
       with:
         node-version: ${{ env.NODE_VERSION }}
         cache: 'npm'
-    
-    - name: Install dependencies
+        
+    - name: 'Install dependencies'
       run: npm ci
-    
-    - name: Install Playwright browsers
-      run: npx playwright install --with-deps chromium
-    
-    - name: Start test server
-      run: npm run start:test &
-      env:
-        NODE_ENV: test
-    
-    - name: Wait for server
-      run: npx wait-on http://localhost:3000 --timeout 60000
-    
-    - name: Run security tests
+      
+    - name: 'Install Playwright browsers'
+      run: npx playwright install --with-deps
+      
+    - name: 'Run security tests'
       run: npm run test:security
       env:
-        HEADLESS: true
+        HEADLESS: ${{ env.HEADLESS }}
         SECURITY_SCANNING: true
-    
-    - name: Upload security results
-      uses: actions/upload-artifact@v4
+        
+    - name: 'Upload Security Report'
+      uses: actions/upload-artifact@v3
       if: always()
       with:
-        name: security-test-results
-        path: |
-          reports/security/
-          reports/allure/
+        name: security-report
+        path: reports/security/
         retention-days: 30
 
   # =============================================================================
-  # MOBILE TESTS
+  # API TESTS
   # =============================================================================
-  mobile-tests:
-    name: Mobile Tests - ${{ matrix.device }}
+  
+  api-tests:
+    name: 'API Tests'
     runs-on: ubuntu-latest
     needs: setup
-    if: needs.setup.outputs.should-run-tests == 'true'
-    strategy:
-      matrix:
-        device: [mobile-chrome, mobile-safari, tablet]
     
     steps:
-    - name: Checkout code
+    - name: 'Checkout code'
       uses: actions/checkout@v4
-    
-    - name: Setup Node.js
+      
+    - name: 'Setup Node.js'
       uses: actions/setup-node@v4
       with:
         node-version: ${{ env.NODE_VERSION }}
         cache: 'npm'
-    
-    - name: Install dependencies
+        
+    - name: 'Install dependencies'
       run: npm ci
-    
-    - name: Install Playwright browsers
-      run: npx playwright install --with-deps
-    
-    - name: Start test server
-      run: npm run start:test &
+      
+    - name: 'Run API tests'
+      run: npm run test:api
       env:
-        NODE_ENV: test
-    
-    - name: Wait for server
-      run: npx wait-on http://localhost:3000 --timeout 60000
-    
-    - name: Run mobile tests
-      run: npm run test:mobile -- --project=${{ matrix.device }}
-      env:
-        HEADLESS: true
-    
-    - name: Upload mobile test results
-      uses: actions/upload-artifact@v4
-      if: always()
-      with:
-        name: mobile-test-results-${{ matrix.device }}
-        path: |
-          reports/html/
-          reports/screenshots/
-        retention-days: 30
+        API_BASE_URL: http://localhost:8080
 
   # =============================================================================
-  # AGGREGATE REPORTS
+  # ALLURE REPORT GENERATION
   # =============================================================================
-  aggregate-reports:
-    name: Aggregate Test Reports
+  
+  allure-report:
+    name: 'Generate Allure Report'
     runs-on: ubuntu-latest
-    needs: [unit-tests, api-tests, e2e-tests, performance-tests, security-tests, mobile-tests]
+    needs: [smoke-tests, cross-browser-tests, performance-tests, visual-tests, security-tests, api-tests]
     if: always()
     
     steps:
-    - name: Checkout code
+    - name: 'Checkout code'
       uses: actions/checkout@v4
-    
-    - name: Setup Node.js
+      
+    - name: 'Setup Node.js'
       uses: actions/setup-node@v4
       with:
         node-version: ${{ env.NODE_VERSION }}
         cache: 'npm'
-    
-    - name: Install dependencies
+        
+    - name: 'Install dependencies'
       run: npm ci
-    
-    - name: Download all test results
-      uses: actions/download-artifact@v4
-      with:
-        path: artifacts/
-    
-    - name: Aggregate reports
-      run: npm run report:aggregate
-    
-    - name: Generate Allure report
-      run: npm run allure:generate
-      if: always()
-    
-    - name: Upload aggregated report
-      uses: actions/upload-artifact@v4
+      
+    - name: 'Download all artifacts'
+      uses: actions/download-artifact@v3
+      
+    - name: 'Generate Allure Report'
+      run: |
+        npm run allure:generate
+        npm run allure:serve &
+        sleep 10
+        
+    - name: 'Upload Allure Report'
+      uses: actions/upload-artifact@v3
       if: always()
       with:
-        name: aggregated-test-report
-        path: |
-          reports/allure-report/
-          reports/combined/
+        name: allure-report
+        path: reports/allure-report/
         retention-days: 30
 
   # =============================================================================
-  # DEPLOY REPORTS
+  # DEPLOYMENT
   # =============================================================================
-  deploy-reports:
-    name: Deploy Test Reports
+  
+  deploy:
+    name: 'Deploy Reports'
     runs-on: ubuntu-latest
-    needs: aggregate-reports
-    if: github.ref == 'refs/heads/main' && always()
+    needs: [allure-report]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     
     steps:
-    - name: Checkout code
+    - name: 'Checkout code'
       uses: actions/checkout@v4
-    
-    - name: Download aggregated report
-      uses: actions/download-artifact@v4
+      
+    - name: 'Download Allure Report'
+      uses: actions/download-artifact@v3
       with:
-        name: aggregated-test-report
-    
-    - name: Deploy to GitHub Pages
+        name: allure-report
+        
+    - name: 'Deploy to GitHub Pages'
       uses: peaceiris/actions-gh-pages@v3
       with:
         github_token: ${{ secrets.GITHUB_TOKEN }}
         publish_dir: ./reports/allure-report
-        destination_dir: allure-reports
-        cname: test-reports.your-domain.com
-
-  # =============================================================================
-  # NOTIFICATIONS
-  # =============================================================================
-  notify:
-    name: Send Notifications
-    runs-on: ubuntu-latest
-    needs: [unit-tests, api-tests, e2e-tests, performance-tests, security-tests, mobile-tests]
-    if: always() && (github.event_name == 'push' || github.event_name == 'pull_request')
-    
-    steps:
-    - name: Notify Slack
-      if: env.SLACK_WEBHOOK_URL
-      uses: 8398a7/action-slack@v3
-      with:
-        status: ${{ job.status }}
-        channel: '#test-automation'
-        text: |
-          Test execution completed for ${{ github.ref_name }}
-          Status: ${{ job.status }}
-          Commit: ${{ github.sha }}
-          Author: ${{ github.actor }}
-      env:
-        SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
-    
-    - name: Notify Teams
-      if: env.TEAMS_WEBHOOK_URL
-      uses: skitionek/notify-microsoft-teams@master
-      with:
-        webhook_url: ${{ secrets.TEAMS_WEBHOOK_URL }}
-        title: 'Test Execution Results'
-        summary: |
-          Test execution completed for ${{ github.ref_name }}
-          Status: ${{ job.status }}
-          Commit: ${{ github.sha }}
-          Author: ${{ github.actor }}
+        destination_dir: test-reports

@@ -1,5 +1,5 @@
 # Ultimate Playwright Enterprise Framework Dockerfile
-# Multi-stage build for optimized production image
+# Multi-stage build optimized for CI/CD and different test types
 
 # =============================================================================
 # STAGE 1: Base Image with Node.js and System Dependencies
@@ -12,7 +12,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 
-# Install system dependencies
+# Install system dependencies required for Playwright
 RUN apt-get update && apt-get install -y \
     # Essential tools
     curl \
@@ -23,7 +23,7 @@ RUN apt-get update && apt-get install -y \
     build-essential \
     python3 \
     python3-pip \
-    # Graphics and fonts
+    # Graphics and fonts for browser rendering
     libnss3 \
     libatk-bridge2.0-0 \
     libdrm2 \
@@ -34,7 +34,7 @@ RUN apt-get update && apt-get install -y \
     libgbm1 \
     libxss1 \
     libasound2 \
-    # Fonts
+    # Fonts for consistent rendering
     fonts-liberation \
     fonts-noto-color-emoji \
     fonts-noto-cjk \
@@ -43,9 +43,9 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # =============================================================================
-# STAGE 2: Development Dependencies
+# STAGE 2: Dependencies Installation
 # =============================================================================
-FROM base AS development
+FROM base AS dependencies
 
 # Set working directory
 WORKDIR /app
@@ -53,48 +53,21 @@ WORKDIR /app
 # Copy package files
 COPY package*.json ./
 
-# Install all dependencies (including dev dependencies)
+# Install dependencies
 RUN npm ci --include=dev
 
-# Install Playwright browsers
-RUN npx playwright install --with-deps
-
-# Copy source code
-COPY . .
-
-# Create necessary directories
-RUN mkdir -p reports/{html,json,allure,screenshots,videos,performance,security,coverage,combined,logs}
-
-# Set permissions
-RUN chmod -R 755 reports/
-
-# Expose ports
-EXPOSE 3000 9323 9090
-
-# Development command
-CMD ["npm", "run", "test:headed"]
-
 # =============================================================================
-# STAGE 3: Production Dependencies
+# STAGE 3: Testing Image (Main image for running tests)
 # =============================================================================
-FROM base AS production
+FROM dependencies AS testing
 
-# Set working directory
-WORKDIR /app
-
-# Copy package files
-COPY package*.json ./
-
-# Install production dependencies only
-RUN npm ci --only=production && npm cache clean --force
-
-# Install Playwright browsers
+# Install Playwright browsers with system dependencies
 RUN npx playwright install --with-deps chromium firefox webkit
 
 # Copy source code
 COPY . .
 
-# Create necessary directories
+# Create necessary directories for reports
 RUN mkdir -p reports/{html,json,allure,screenshots,videos,performance,security,coverage,combined,logs}
 
 # Set permissions
@@ -109,84 +82,70 @@ RUN groupadd -r playwright && useradd -r -g playwright -G audio,video playwright
 # Switch to non-root user
 USER playwright
 
-# Expose ports
-EXPOSE 3000 9323 9090
-
-# Health check
-HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-    CMD curl -f http://localhost:3000/health || exit 1
-
-# Production command
-CMD ["npm", "run", "test"]
-
-# =============================================================================
-# STAGE 4: Testing Image
-# =============================================================================
-FROM base AS testing
-
-# Set working directory
-WORKDIR /app
-
-# Copy package files
-COPY package*.json ./
-
-# Install all dependencies
-RUN npm ci
-
-# Install Playwright browsers with dependencies
-RUN npx playwright install --with-deps
-
-# Copy source code
-COPY . .
-
-# Create necessary directories
-RUN mkdir -p reports/{html,json,allure,screenshots,videos,performance,security,coverage,combined,logs}
-
-# Set permissions
-RUN chmod -R 755 reports/
-
-# Create test user
-RUN groupadd -r testuser && useradd -r -g testuser testuser \
-    && mkdir -p /home/testuser/Downloads \
-    && chown -R testuser:testuser /home/testuser \
-    && chown -R testuser:testuser /app
-
-# Switch to test user
-USER testuser
-
 # Set environment variables for testing
 ENV NODE_ENV=test
 ENV HEADLESS=true
 ENV WORKERS=4
 
-# Testing command
-CMD ["npm", "run", "test:ci"]
+# Expose ports for reporting
+EXPOSE 9323
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD curl -f http://localhost:9323 || exit 1
+
+# Default command for testing
+CMD ["npm", "run", "test"]
 
 # =============================================================================
-# STAGE 5: CI/CD Image
+# STAGE 4: Performance Testing Image
 # =============================================================================
-FROM base AS ci
+FROM testing AS performance
 
-# Set working directory
-WORKDIR /app
+# Install additional performance monitoring tools
+USER root
+RUN apt-get update && apt-get install -y \
+    htop \
+    iotop \
+    sysstat \
+    && rm -rf /var/lib/apt/lists/*
 
-# Copy package files
-COPY package*.json ./
+# Switch back to playwright user
+USER playwright
 
-# Install dependencies
-RUN npm ci
+# Set environment variables for performance testing
+ENV PERFORMANCE_MONITORING=true
+ENV WORKERS=2
 
-# Install Playwright browsers
-RUN npx playwright install --with-deps
+# Performance testing command
+CMD ["npm", "run", "test:performance"]
 
-# Copy source code
-COPY . .
+# =============================================================================
+# STAGE 5: Security Testing Image
+# =============================================================================
+FROM testing AS security
 
-# Create necessary directories
-RUN mkdir -p reports/{html,json,allure,screenshots,videos,performance,security,coverage,combined,logs}
+# Install security testing tools
+USER root
+RUN apt-get update && apt-get install -y \
+    nmap \
+    nikto \
+    && rm -rf /var/lib/apt/lists/*
 
-# Set permissions
-RUN chmod -R 755 reports/
+# Switch back to playwright user
+USER playwright
+
+# Set environment variables for security testing
+ENV SECURITY_SCANNING=true
+ENV WORKERS=1
+
+# Security testing command
+CMD ["npm", "run", "test:security"]
+
+# =============================================================================
+# STAGE 6: CI/CD Image
+# =============================================================================
+FROM testing AS ci
 
 # Set environment variables for CI
 ENV CI=true
@@ -199,100 +158,9 @@ ENV RETRIES=2
 CMD ["npm", "run", "test:ci"]
 
 # =============================================================================
-# STAGE 6: Performance Testing Image
+# STAGE 7: Development Image
 # =============================================================================
-FROM base AS performance
-
-# Set working directory
-WORKDIR /app
-
-# Copy package files
-COPY package*.json ./
-
-# Install dependencies
-RUN npm ci
-
-# Install Playwright browsers
-RUN npx playwright install --with-deps chromium
-
-# Install additional performance tools
-RUN apt-get update && apt-get install -y \
-    htop \
-    iotop \
-    sysstat \
-    && rm -rf /var/lib/apt/lists/*
-
-# Copy source code
-COPY . .
-
-# Create necessary directories
-RUN mkdir -p reports/{performance,allure,logs}
-
-# Set permissions
-RUN chmod -R 755 reports/
-
-# Set environment variables for performance testing
-ENV NODE_ENV=test
-ENV HEADLESS=true
-ENV PERFORMANCE_MONITORING=true
-
-# Performance testing command
-CMD ["npm", "run", "test:performance"]
-
-# =============================================================================
-# STAGE 7: Security Testing Image
-# =============================================================================
-FROM base AS security
-
-# Set working directory
-WORKDIR /app
-
-# Copy package files
-COPY package*.json ./
-
-# Install dependencies
-RUN npm ci
-
-# Install Playwright browsers
-RUN npx playwright install --with-deps chromium
-
-# Install security tools
-RUN apt-get update && apt-get install -y \
-    nmap \
-    nikto \
-    sqlmap \
-    && rm -rf /var/lib/apt/lists/*
-
-# Copy source code
-COPY . .
-
-# Create necessary directories
-RUN mkdir -p reports/{security,allure,logs}
-
-# Set permissions
-RUN chmod -R 755 reports/
-
-# Set environment variables for security testing
-ENV NODE_ENV=test
-ENV HEADLESS=true
-ENV SECURITY_SCANNING=true
-
-# Security testing command
-CMD ["npm", "run", "test:security"]
-
-# =============================================================================
-# STAGE 8: Multi-Architecture Image
-# =============================================================================
-FROM base AS multi-arch
-
-# Set working directory
-WORKDIR /app
-
-# Copy package files
-COPY package*.json ./
-
-# Install dependencies
-RUN npm ci
+FROM dependencies AS development
 
 # Install Playwright browsers
 RUN npx playwright install --with-deps
@@ -306,18 +174,22 @@ RUN mkdir -p reports/{html,json,allure,screenshots,videos,performance,security,c
 # Set permissions
 RUN chmod -R 755 reports/
 
-# Create non-root user
-RUN groupadd -r playwright && useradd -r -g playwright playwright \
-    && chown -R playwright:playwright /app
+# Create development user
+RUN groupadd -r dev && useradd -r -g dev dev \
+    && chown -R dev:dev /app
 
-# Switch to non-root user
-USER playwright
+# Switch to development user
+USER dev
 
-# Expose ports
-EXPOSE 3000 9323 9090
+# Set environment variables for development
+ENV NODE_ENV=development
+ENV HEADLESS=false
 
-# Multi-architecture command
-CMD ["npm", "run", "test"]
+# Expose ports for development
+EXPOSE 3000 9323
+
+# Development command
+CMD ["npm", "run", "test:headed"]
 
 # =============================================================================
 # METADATA AND LABELS

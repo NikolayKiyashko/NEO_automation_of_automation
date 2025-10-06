@@ -1,0 +1,77 @@
+# Ultimate Playwright Test Runner Dockerfile
+# Optimized for CI/CD test execution
+
+FROM node:20-bullseye-slim AS test-runner
+
+# Set environment variables
+ENV NODE_ENV=test
+ENV DEBIAN_FRONTEND=noninteractive
+ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+
+# Install system dependencies required for Playwright
+RUN apt-get update && apt-get install -y \
+    # Essential tools
+    curl \
+    wget \
+    git \
+    unzip \
+    # Build tools
+    build-essential \
+    python3 \
+    python3-pip \
+    # Graphics and fonts for browser rendering
+    libnss3 \
+    libatk-bridge2.0-0 \
+    libdrm2 \
+    libxkbcommon0 \
+    libxcomposite1 \
+    libxdamage1 \
+    libxrandr2 \
+    libgbm1 \
+    libxss1 \
+    libasound2 \
+    # Fonts for consistent rendering
+    fonts-liberation \
+    fonts-noto-color-emoji \
+    fonts-noto-cjk \
+    # Additional dependencies
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# Set working directory
+WORKDIR /app
+
+# Copy package files
+COPY package*.json ./
+
+# Install dependencies
+RUN npm ci --include=dev
+
+# Install Playwright browsers with system dependencies
+RUN npx playwright install --with-deps chromium firefox webkit
+
+# Copy source code
+COPY . .
+
+# Create necessary directories for reports
+RUN mkdir -p reports/{html,json,allure,screenshots,videos,performance,security,coverage,combined,logs}
+
+# Set permissions
+RUN chmod -R 755 reports/
+
+# Create non-root user for security
+RUN groupadd -r playwright && useradd -r -g playwright -G audio,video playwright \
+    && mkdir -p /home/playwright/Downloads \
+    && chown -R playwright:playwright /home/playwright \
+    && chown -R playwright:playwright /app
+
+# Switch to non-root user
+USER playwright
+
+# Set environment variables for testing
+ENV HEADLESS=true
+ENV WORKERS=4
+
+# Default command for test execution
+CMD ["npm", "run", "test"]
