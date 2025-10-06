@@ -15,6 +15,8 @@ from pydantic import BaseModel
 from ai_analyzer import AIAnalyzer
 from security_middleware import security_middleware
 from framework_generator import FrameworkGenerator
+from web_analyzer import WebAnalyzer
+from prompts import WebAnalyzerPrompts, FrameworkGeneratorPrompts, AIAnalysisPrompts
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -22,8 +24,8 @@ logger = logging.getLogger(__name__)
 
 app = FastAPI(
     title="NEO Core Service",
-    description="AI-powered test generation core service",
-    version="0.1.0",
+    description="AI-powered test generation core service with Playwright integration",
+    version="2.0.0",
 )
 
 # CORS middleware
@@ -100,6 +102,10 @@ except Exception as e:
 framework_generator = FrameworkGenerator()
 print("Framework Generator initialized successfully")
 
+# Initialize web analyzer
+web_analyzer = WebAnalyzer()
+print("Web Analyzer initialized successfully")
+
 
 class ProjectConfig(BaseModel):
     """Project configuration model"""
@@ -158,6 +164,25 @@ class FrameworkRecommendationRequest(BaseModel):
     application_type: str = "Web Application"
 
 
+class WebAnalysisRequest(BaseModel):
+    """Web analysis request using Playwright"""
+
+    url: str
+    analysis_level: str = "comprehensive"  # basic, medium, comprehensive
+    auth_credentials: Optional[Dict[str, Any]] = None
+    max_pages: int = 50
+    headless: bool = True
+
+
+class WebAnalysisResponse(BaseModel):
+    """Web analysis response"""
+
+    status: str
+    analysis_data: Optional[Dict[str, Any]] = None
+    test_framework_data: Optional[Dict[str, Any]] = None
+    error: Optional[str] = None
+
+
 class SecurityAnalysisRequest(BaseModel):
     """Security analysis request"""
 
@@ -177,7 +202,7 @@ async def health_check():
 @app.get("/")
 async def root():
     """Root endpoint"""
-    return {"message": "NEO Core Service", "version": "0.1.0", "status": "running"}
+    return {"message": "NEO Core Service", "version": "2.0.0", "status": "running"}
 
 
 @app.post("/analyze-project")
@@ -1184,6 +1209,303 @@ async def generate_framework(request: FrameworkGenerationRequest):
     except Exception as e:
         logger.error(f"Framework generation failed: {e}")
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post("/analyze-website", response_model=WebAnalysisResponse)
+async def analyze_website(request: WebAnalysisRequest):
+    """
+    Comprehensive website analysis using Playwright
+    Replaces neo-parser functionality with modern browser automation
+    """
+    try:
+        logger.info(f"Starting website analysis: {request.url}")
+
+        # Perform comprehensive website analysis
+        analysis_result = await web_analyzer.analyze_website(
+            url=request.url,
+            analysis_level=request.analysis_level,
+            auth_credentials=request.auth_credentials,
+            max_pages=request.max_pages
+        )
+
+        if analysis_result.get("status") == "error":
+            return WebAnalysisResponse(
+                status="error",
+                error=analysis_result.get("error", "Unknown error")
+            )
+
+        # Generate test framework data
+        test_framework_data = await web_analyzer.generate_test_framework_data()
+
+        logger.info(f"Website analysis completed: {request.url}")
+
+        return WebAnalysisResponse(
+            status="success",
+            analysis_data=analysis_result,
+            test_framework_data=test_framework_data
+        )
+
+    except Exception as e:
+        logger.error(f"Website analysis failed: {e}")
+        return WebAnalysisResponse(
+            status="error",
+            error=str(e)
+        )
+
+
+@app.post("/analyze-website-and-generate-framework")
+async def analyze_website_and_generate_framework(
+    analysis_request: WebAnalysisRequest,
+    framework_type: str = "python",
+    output_dir: str = "white_rabbit"
+):
+    """
+    Complete workflow: analyze website and generate test framework
+    """
+    try:
+        logger.info(f"Starting complete workflow for: {analysis_request.url}")
+
+        # Step 1: Analyze website
+        analysis_result = await web_analyzer.analyze_website(
+            url=analysis_request.url,
+            analysis_level=analysis_request.analysis_level,
+            auth_credentials=analysis_request.auth_credentials,
+            max_pages=analysis_request.max_pages
+        )
+
+        if analysis_result.get("status") == "error":
+            raise HTTPException(
+                status_code=500,
+                detail=f"Website analysis failed: {analysis_result.get('error')}"
+            )
+
+        # Step 2: Generate test framework data
+        test_framework_data = await web_analyzer.generate_test_framework_data()
+
+        # Step 3: Generate test plan from analysis
+        test_plan = {
+            "project_name": f"Test Framework for {analysis_request.url}",
+            "test_scenarios": analysis_result.get("test_scenarios", []),
+            "estimated_time": "2-4 hours",
+            "priority": "high",
+            "complexity": analysis_result.get("comprehensive_data", {}).get("total_elements", 0) > 50 and "high" or "medium"
+        }
+
+        # Step 4: Generate framework
+        framework_result = framework_generator.generate_framework(
+            parsing_data=test_framework_data,
+            test_plan=test_plan,
+            framework_type=framework_type,
+            output_dir=output_dir
+        )
+
+        logger.info(f"Complete workflow finished: {analysis_request.url}")
+
+        return {
+            "status": "success",
+            "analysis_result": analysis_result,
+            "test_framework_data": test_framework_data,
+            "framework_generation": framework_result,
+            "summary": {
+                "pages_analyzed": analysis_result.get("pages_analyzed", 0),
+                "test_scenarios_generated": len(analysis_result.get("test_scenarios", [])),
+                "api_endpoints_found": len(analysis_result.get("api_endpoints", [])),
+                "framework_generated": framework_result.get("status") == "success"
+            }
+        }
+
+    except Exception as e:
+        logger.error(f"Complete workflow failed: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/web-analyzer/status")
+async def get_web_analyzer_status():
+    """Get WebAnalyzer status and capabilities"""
+    try:
+        return {
+            "status": "active",
+            "capabilities": [
+                "Website analysis with Playwright",
+                "Automatic selector discovery",
+                "Authentication handling",
+                "API request/response interception",
+                "Performance data collection",
+                "Security analysis",
+                "Accessibility testing",
+                "Test scenario generation"
+            ],
+            "supported_auth_methods": [
+                "form_login",
+                "oauth",
+                "basic_auth",
+                "api_key",
+                "custom"
+            ],
+            "analysis_levels": [
+                "basic",
+                "medium",
+                "comprehensive"
+            ]
+        }
+    except Exception as e:
+        logger.error(f"Error getting WebAnalyzer status: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post("/web-analyzer/export-data")
+async def export_web_analysis_data(
+    format: str = "json",
+    include_screenshots: bool = False
+):
+    """Export collected web analysis data"""
+    try:
+        if not web_analyzer.analysis_data:
+            raise HTTPException(
+                status_code=400,
+                detail="No analysis data available. Run website analysis first."
+            )
+
+        export_data = {
+            "analysis_data": web_analyzer.analysis_data,
+            "test_framework_data": await web_analyzer.generate_test_framework_data(),
+            "export_timestamp": datetime.now().isoformat(),
+            "format": format
+        }
+
+        if format == "json":
+            return JSONResponse(content=export_data)
+        elif format == "yaml":
+            import yaml
+            return yaml.dump(export_data, default_flow_style=False)
+        else:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Unsupported format: {format}. Supported: json, yaml"
+            )
+
+    except Exception as e:
+        logger.error(f"Error exporting data: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/prompts/{module_name}")
+async def get_module_prompts(module_name: str):
+    """Get specialized prompts for a specific module"""
+    try:
+        if module_name == "web_analyzer":
+            prompts = WebAnalyzerPrompts()
+            return {
+                "module": "web_analyzer",
+                "prompts": {
+                    "site_analysis": prompts.SITE_ANALYSIS_PROMPT[:200] + "...",
+                    "selector_generation": prompts.SELECTOR_GENERATION_PROMPT[:200] + "...",
+                    "performance_analysis": prompts.PERFORMANCE_ANALYSIS_PROMPT[:200] + "...",
+                    "security_analysis": prompts.SECURITY_ANALYSIS_PROMPT[:200] + "...",
+                    "test_scenario_generation": prompts.TEST_SCENARIO_GENERATION_PROMPT[:200] + "...",
+                    "accessibility_analysis": prompts.ACCESSIBILITY_ANALYSIS_PROMPT[:200] + "..."
+                },
+                "total_prompts": 6
+            }
+        elif module_name == "framework_generator":
+            prompts = FrameworkGeneratorPrompts()
+            return {
+                "module": "framework_generator",
+                "prompts": {
+                    "framework_generation": prompts.FRAMEWORK_GENERATION_PROMPT[:200] + "...",
+                    "page_object_generation": prompts.PAGE_OBJECT_GENERATION_PROMPT[:200] + "...",
+                    "test_data_generation": prompts.TEST_DATA_GENERATION_PROMPT[:200] + "...",
+                    "configuration_generation": prompts.CONFIGURATION_GENERATION_PROMPT[:200] + "...",
+                    "utilities_generation": prompts.UTILITIES_GENERATION_PROMPT[:200] + "..."
+                },
+                "total_prompts": 5
+            }
+        elif module_name == "ai_analysis":
+            prompts = AIAnalysisPrompts()
+            return {
+                "module": "ai_analysis",
+                "prompts": {
+                    "ai_analysis": prompts.AI_ANALYSIS_PROMPT[:200] + "...",
+                    "user_scenario_analysis": prompts.USER_SCENARIO_ANALYSIS_PROMPT[:200] + "...",
+                    "performance_ai_analysis": prompts.PERFORMANCE_AI_ANALYSIS_PROMPT[:200] + "...",
+                    "security_ai_analysis": prompts.SECURITY_AI_ANALYSIS_PROMPT[:200] + "...",
+                    "test_strategy_generation": prompts.TEST_STRATEGY_GENERATION_PROMPT[:200] + "..."
+                },
+                "total_prompts": 5
+            }
+        else:
+            raise HTTPException(status_code=404, detail=f"Module '{module_name}' not found")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error retrieving prompts: {str(e)}")
+
+
+@app.post("/prompts/{module_name}/generate")
+async def generate_with_prompts(
+    module_name: str,
+    prompt_type: str,
+    context: Dict[str, Any]
+):
+    """Generate content using specialized prompts for a module"""
+    try:
+        if module_name == "web_analyzer":
+            prompts = WebAnalyzerPrompts()
+            if prompt_type == "site_analysis":
+                result = prompts.get_site_analysis_prompt(**context)
+            elif prompt_type == "selector_generation":
+                result = prompts.get_selector_generation_prompt(context)
+            elif prompt_type == "performance_analysis":
+                result = prompts.get_performance_analysis_prompt(**context)
+            elif prompt_type == "security_analysis":
+                result = prompts.get_security_analysis_prompt(**context)
+            elif prompt_type == "test_scenario_generation":
+                result = prompts.get_test_scenario_prompt(**context)
+            elif prompt_type == "accessibility_analysis":
+                result = prompts.get_accessibility_analysis_prompt(**context)
+            else:
+                raise HTTPException(status_code=400, detail=f"Unknown prompt type: {prompt_type}")
+
+        elif module_name == "framework_generator":
+            prompts = FrameworkGeneratorPrompts()
+            if prompt_type == "framework_generation":
+                result = prompts.get_framework_generation_prompt(**context)
+            elif prompt_type == "page_object_generation":
+                result = prompts.get_page_object_prompt(**context)
+            elif prompt_type == "test_data_generation":
+                result = prompts.get_test_data_prompt(**context)
+            elif prompt_type == "configuration_generation":
+                result = prompts.get_configuration_prompt(**context)
+            elif prompt_type == "utilities_generation":
+                result = prompts.get_utilities_prompt(**context)
+            else:
+                raise HTTPException(status_code=400, detail=f"Unknown prompt type: {prompt_type}")
+
+        elif module_name == "ai_analysis":
+            prompts = AIAnalysisPrompts()
+            if prompt_type == "ai_analysis":
+                result = prompts.get_ai_analysis_prompt(**context)
+            elif prompt_type == "user_scenario_analysis":
+                result = prompts.get_user_scenario_prompt(**context)
+            elif prompt_type == "performance_ai_analysis":
+                result = prompts.get_performance_ai_prompt(**context)
+            elif prompt_type == "security_ai_analysis":
+                result = prompts.get_security_ai_prompt(**context)
+            elif prompt_type == "test_strategy_generation":
+                result = prompts.get_test_strategy_prompt(**context)
+            else:
+                raise HTTPException(status_code=400, detail=f"Unknown prompt type: {prompt_type}")
+
+        else:
+            raise HTTPException(status_code=404, detail=f"Module '{module_name}' not found")
+
+        return {
+            "module": module_name,
+            "prompt_type": prompt_type,
+            "generated_prompt": result,
+            "context_used": context
+        }
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error generating prompt: {str(e)}")
 
 
 if __name__ == "__main__":

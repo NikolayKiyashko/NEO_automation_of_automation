@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Dict, Any, List
 from urllib.parse import urlparse
 import logging
+from .prompts import FrameworkGeneratorPrompts
 
 logger = logging.getLogger(__name__)
 
@@ -19,6 +20,7 @@ class FrameworkGenerator:
         self.templates_dir = Path(__file__).parent / "templates"
         self.python_template = self.templates_dir / "python_framework"
         self.javascript_template = self.templates_dir / "javascript_framework"
+        self.prompts = FrameworkGeneratorPrompts()
 
     def generate_framework(
         self,
@@ -44,6 +46,20 @@ class FrameworkGenerator:
             website_info = self._extract_website_info(parsing_data)
             logger.info(f"Generating framework for: {website_info['domain']}")
 
+            # Generate AI-enhanced framework using prompts
+            ai_prompt = self.prompts.get_framework_generation_prompt(
+                target_url=parsing_data.get("url", "unknown"),
+                language=framework_type,
+                technology="playwright" if framework_type == "javascript" else "selenium",
+                site_analysis=parsing_data,
+                user_requirements=test_plan,
+                discovered_elements=parsing_data.get("elements", []),
+                api_endpoints=parsing_data.get("api_endpoints", []),
+                test_scenarios=test_plan.get("test_scenarios", [])
+            )
+
+            logger.info(f"Using AI prompt for framework generation: {len(ai_prompt)} characters")
+
             # Choose template
             if framework_type == "python":
                 template_dir = self.python_template
@@ -52,51 +68,71 @@ class FrameworkGenerator:
             else:
                 raise ValueError(f"Unsupported framework type: {framework_type}")
 
-            # Create output directory (absolute path from project root)
+            # Create new folder structure (absolute path from project root)
             if not Path(output_dir).is_absolute():
                 # Get project root (go up from neo-core to project root)
                 project_root = Path(__file__).parent.parent.parent
-                output_path = project_root / output_dir
+                base_output_path = project_root / output_dir
             else:
-                output_path = Path(output_dir)
+                base_output_path = Path(output_dir)
 
-            logger.info(f"Creating output directory: {output_path}")
-            logger.info(f"Output path exists: {output_path.exists()}")
+            # Create new folder structure
+            frameworks_dir = base_output_path / "frameworks"
+            backups_dir = base_output_path / "backups"
+            framework_specific_dir = frameworks_dir / f"{framework_type}_framework"
+            backup_framework_dir = backups_dir / f"{framework_type}_framework"
 
-            if output_path.exists():
-                logger.info(f"Removing existing directory: {output_path}")
-                shutil.rmtree(output_path)
+            logger.info(f"Base output directory: {base_output_path}")
+            logger.info(f"Framework directory: {framework_specific_dir}")
+            logger.info(f"Backup directory: {backup_framework_dir}")
 
-            logger.info(f"Creating directory: {output_path}")
-            output_path.mkdir(parents=True, exist_ok=True)
-            logger.info(f"Directory created successfully: {output_path.exists()}")
+            # Create directory structure
+            frameworks_dir.mkdir(parents=True, exist_ok=True)
+            backups_dir.mkdir(parents=True, exist_ok=True)
+            backup_framework_dir.mkdir(parents=True, exist_ok=True)
+
+            # Backup existing framework if it exists
+            if framework_specific_dir.exists():
+                self._backup_existing_framework(framework_specific_dir, backup_framework_dir)
+
+            # Remove existing framework directory
+            if framework_specific_dir.exists():
+                logger.info(f"Removing existing framework directory: {framework_specific_dir}")
+                shutil.rmtree(framework_specific_dir)
+
+            # Create new framework directory
+            logger.info(f"Creating framework directory: {framework_specific_dir}")
+            framework_specific_dir.mkdir(parents=True, exist_ok=True)
+            logger.info(f"Framework directory created successfully: {framework_specific_dir.exists()}")
 
             # Copy template framework
-            self._copy_template_framework(template_dir, output_path)
+            self._copy_template_framework(template_dir, framework_specific_dir)
 
             # Generate website-specific components
             generated_files = []
 
             # Generate Page Objects based on real website elements
-            page_objects = self._generate_page_objects(parsing_data, website_info, output_path, framework_type)
+            page_objects = self._generate_page_objects(parsing_data, website_info, framework_specific_dir, framework_type)
             generated_files.extend(page_objects)
 
             # Generate tests based on real website functionality
-            tests = self._generate_tests(parsing_data, test_plan, website_info, output_path, framework_type)
+            tests = self._generate_tests(parsing_data, test_plan, website_info, framework_specific_dir, framework_type)
             generated_files.extend(tests)
 
             # Generate configuration files
-            config_files = self._generate_config_files(website_info, output_path, framework_type)
+            config_files = self._generate_config_files(website_info, framework_specific_dir, framework_type)
             generated_files.extend(config_files)
 
             # Update framework configuration
-            self._update_framework_config(website_info, output_path, framework_type)
+            self._update_framework_config(website_info, framework_specific_dir, framework_type)
 
             return {
                 "status": "success",
                 "website": website_info['domain'],
                 "framework_type": framework_type,
-                "output_directory": str(output_path),
+                "output_directory": str(framework_specific_dir),
+                "frameworks_directory": str(frameworks_dir),
+                "backups_directory": str(backups_dir),
                 "generated_files": generated_files,
                 "total_files": len(generated_files),
                 "features": self._get_framework_features(framework_type)
@@ -137,6 +173,40 @@ class FrameworkGenerator:
                 shutil.copy2(item, output_path / item.name)
             elif item.is_dir():
                 shutil.copytree(item, output_path / item.name, dirs_exist_ok=True)
+
+    def _backup_existing_framework(self, framework_dir: Path, backup_dir: Path) -> None:
+        """Create backup of existing framework with timestamp"""
+        from datetime import datetime
+
+        # Create timestamp for backup
+        timestamp = datetime.now().strftime("%Y_%m_%d_%H_%M_%S")
+        backup_name = f"backup_{timestamp}"
+        backup_path = backup_dir / backup_name
+
+        logger.info(f"Creating backup of existing framework: {framework_dir} -> {backup_path}")
+
+        try:
+            # Copy framework to backup location
+            shutil.copytree(framework_dir, backup_path, dirs_exist_ok=True)
+            logger.info(f"Backup created successfully: {backup_path}")
+
+            # Create backup info file
+            backup_info = {
+                "original_path": str(framework_dir),
+                "backup_path": str(backup_path),
+                "backup_time": timestamp,
+                "backup_reason": "Framework regeneration",
+                "framework_type": framework_dir.parent.name.replace("_framework", "")
+            }
+
+            info_file = backup_path / "backup_info.json"
+            import json
+            with open(info_file, 'w', encoding='utf-8') as f:
+                json.dump(backup_info, f, indent=2, ensure_ascii=False)
+
+        except Exception as e:
+            logger.error(f"Failed to create backup: {e}")
+            raise
 
     def _generate_page_objects(self, parsing_data: Dict[str, Any], website_info: Dict[str, Any],
                                output_path: Path, framework_type: str) -> List[str]:

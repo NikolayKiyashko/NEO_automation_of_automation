@@ -1,0 +1,487 @@
+// Ultimate Playwright Framework - Jenkins Pipeline
+// Complete CI/CD pipeline for Playwright test automation
+
+pipeline {
+    agent any
+    
+    environment {
+        NODE_VERSION = '20'
+        WORKERS = '4'
+        HEADLESS = 'true'
+        DOCKER_COMPOSE_FILE = 'docker/docker-compose.ci.yml'
+        TEST_RESULTS_DIR = 'reports'
+    }
+    
+    options {
+        buildDiscarder(logRotator(numToKeepStr: '10'))
+        timeout(time: 60, unit: 'MINUTES')
+        timestamps()
+        ansiColor('xterm')
+    }
+    
+    parameters {
+        choice(
+            name: 'TEST_TYPE',
+            choices: ['all', 'smoke', 'e2e', 'performance', 'visual', 'security', 'api'],
+            description: 'Test type to run'
+        )
+        booleanParam(
+            name: 'HEADED_MODE',
+            defaultValue: false,
+            description: 'Run tests in headed mode'
+        )
+        string(
+            name: 'WORKERS',
+            defaultValue: '4',
+            description: 'Number of workers for parallel execution'
+        )
+        string(
+            name: 'BASE_URL',
+            defaultValue: 'http://test-app:3000',
+            description: 'Base URL for tests'
+        )
+    }
+    
+    stages {
+        // =============================================================================
+        // SETUP AND PREPARATION
+        // =============================================================================
+        
+        stage('Setup') {
+            steps {
+                script {
+                    echo "🚀 Starting Ultimate Playwright Framework Pipeline"
+                    echo "Test Type: ${params.TEST_TYPE}"
+                    echo "Headed Mode: ${params.HEADED_MODE}"
+                    echo "Workers: ${params.WORKERS}"
+                    echo "Base URL: ${params.BASE_URL}"
+                }
+                
+                // Checkout code
+                checkout scm
+                
+                // Setup Node.js
+                sh '''
+                    echo "📦 Setting up Node.js environment..."
+                    nvm use ${NODE_VERSION} || nvm install ${NODE_VERSION}
+                    node --version
+                    npm --version
+                '''
+                
+                // Install dependencies
+                sh '''
+                    echo "📥 Installing dependencies..."
+                    npm ci
+                '''
+                
+                // Install Playwright browsers
+                sh '''
+                    echo "🌐 Installing Playwright browsers..."
+                    npx playwright install --with-deps
+                '''
+            }
+            
+            post {
+                always {
+                    archiveArtifacts artifacts: 'package*.json', fingerprint: true
+                }
+            }
+        }
+        
+        // =============================================================================
+        // LINTING AND CODE QUALITY
+        // =============================================================================
+        
+        stage('Code Quality') {
+            parallel {
+                stage('Lint') {
+                    steps {
+                        sh '''
+                            echo "🔍 Running ESLint..."
+                            npm run lint
+                        '''
+                    }
+                }
+                
+                stage('Type Check') {
+                    steps {
+                        sh '''
+                            echo "🔧 Running TypeScript type check..."
+                            npm run type-check
+                        '''
+                    }
+                }
+                
+                stage('Format Check') {
+                    steps {
+                        sh '''
+                            echo "🎨 Checking code formatting..."
+                            npm run format:check
+                        '''
+                    }
+                }
+            }
+            
+            post {
+                failure {
+                    echo "❌ Code quality checks failed"
+                }
+                success {
+                    echo "✅ Code quality checks passed"
+                }
+            }
+        }
+        
+        // =============================================================================
+        // START INFRASTRUCTURE
+        // =============================================================================
+        
+        stage('Start Infrastructure') {
+            steps {
+                sh '''
+                    echo "🏗️ Starting infrastructure services..."
+                    cd docker
+                    chmod +x scripts/ci-cd/start-infrastructure.sh
+                    ./scripts/ci-cd/start-infrastructure.sh
+                '''
+                
+                // Wait for services to be ready
+                sh '''
+                    echo "⏳ Waiting for services to be ready..."
+                    sleep 30
+                    
+                    # Check service health
+                    echo "🔍 Checking service health..."
+                    curl -f http://localhost:3000 || echo "Test app not ready"
+                    curl -f http://localhost:8080 || echo "API mock not ready"
+                    curl -f http://localhost:5050 || echo "Allure server not ready"
+                '''
+            }
+            
+            post {
+                failure {
+                    echo "❌ Failed to start infrastructure"
+                }
+                success {
+                    echo "✅ Infrastructure started successfully"
+                }
+            }
+        }
+        
+        // =============================================================================
+        // UNIT TESTS
+        // =============================================================================
+        
+        stage('Unit Tests') {
+            steps {
+                sh '''
+                    echo "🧪 Running unit tests..."
+                    npm run test:unit
+                '''
+            }
+            
+            post {
+                always {
+                    publishTestResults testResultsPattern: 'reports/junit/unit-results.xml'
+                    publishCoverage adapters: [
+                        jacocoAdapter('reports/coverage/coverage.xml')
+                    ], sourceFileResolver: sourceFiles('STORE_LAST_BUILD')
+                }
+                failure {
+                    echo "❌ Unit tests failed"
+                }
+                success {
+                    echo "✅ Unit tests passed"
+                }
+            }
+        }
+        
+        // =============================================================================
+        // INTEGRATION TESTS
+        // =============================================================================
+        
+        stage('Integration Tests') {
+            steps {
+                sh '''
+                    echo "🔗 Running integration tests..."
+                    npm run test:integration
+                '''
+            }
+            
+            post {
+                always {
+                    publishTestResults testResultsPattern: 'reports/junit/integration-results.xml'
+                }
+                failure {
+                    echo "❌ Integration tests failed"
+                }
+                success {
+                    echo "✅ Integration tests passed"
+                }
+            }
+        }
+        
+        // =============================================================================
+        // E2E TESTS
+        // =============================================================================
+        
+        stage('E2E Tests') {
+            when {
+                anyOf {
+                    params.TEST_TYPE == 'all'
+                    params.TEST_TYPE == 'e2e'
+                    params.TEST_TYPE == 'smoke'
+                }
+            }
+            
+            parallel {
+                stage('Smoke Tests') {
+                    steps {
+                        sh '''
+                            echo "💨 Running smoke tests..."
+                            cd docker
+                            chmod +x scripts/ci-cd/run-tests.sh
+                            ./scripts/ci-cd/run-tests.sh --type smoke --workers ${WORKERS}
+                        '''
+                    }
+                    
+                    post {
+                        always {
+                            archiveArtifacts artifacts: 'reports/allure/smoke/**/*', fingerprint: true
+                        }
+                    }
+                }
+                
+                stage('Cross Browser Tests') {
+                    steps {
+                        sh '''
+                            echo "🌐 Running cross browser tests..."
+                            cd docker
+                            ./scripts/ci-cd/run-tests.sh --type e2e --workers ${WORKERS}
+                        '''
+                    }
+                    
+                    post {
+                        always {
+                            archiveArtifacts artifacts: 'reports/allure/e2e/**/*', fingerprint: true
+                        }
+                    }
+                }
+            }
+        }
+        
+        // =============================================================================
+        // SPECIALIZED TESTS
+        // =============================================================================
+        
+        stage('Specialized Tests') {
+            when {
+                anyOf {
+                    params.TEST_TYPE == 'all'
+                    params.TEST_TYPE == 'performance'
+                    params.TEST_TYPE == 'visual'
+                    params.TEST_TYPE == 'security'
+                    params.TEST_TYPE == 'api'
+                }
+            }
+            
+            parallel {
+                stage('Performance Tests') {
+                    when {
+                        anyOf {
+                            params.TEST_TYPE == 'all'
+                            params.TEST_TYPE == 'performance'
+                        }
+                    }
+                    
+                    steps {
+                        sh '''
+                            echo "⚡ Running performance tests..."
+                            cd docker
+                            ./scripts/ci-cd/run-tests.sh --type performance --workers 2
+                        '''
+                    }
+                    
+                    post {
+                        always {
+                            archiveArtifacts artifacts: 'reports/performance/**/*', fingerprint: true
+                        }
+                    }
+                }
+                
+                stage('Visual Tests') {
+                    when {
+                        anyOf {
+                            params.TEST_TYPE == 'all'
+                            params.TEST_TYPE == 'visual'
+                        }
+                    }
+                    
+                    steps {
+                        sh '''
+                            echo "👁️ Running visual tests..."
+                            cd docker
+                            ./scripts/ci-cd/run-tests.sh --type visual --workers 2
+                        '''
+                    }
+                    
+                    post {
+                        always {
+                            archiveArtifacts artifacts: 'reports/screenshots/**/*', fingerprint: true
+                        }
+                    }
+                }
+                
+                stage('Security Tests') {
+                    when {
+                        anyOf {
+                            params.TEST_TYPE == 'all'
+                            params.TEST_TYPE == 'security'
+                        }
+                    }
+                    
+                    steps {
+                        sh '''
+                            echo "🔒 Running security tests..."
+                            cd docker
+                            ./scripts/ci-cd/run-tests.sh --type security --workers 1
+                        '''
+                    }
+                    
+                    post {
+                        always {
+                            archiveArtifacts artifacts: 'reports/security/**/*', fingerprint: true
+                        }
+                    }
+                }
+                
+                stage('API Tests') {
+                    when {
+                        anyOf {
+                            params.TEST_TYPE == 'all'
+                            params.TEST_TYPE == 'api'
+                        }
+                    }
+                    
+                    steps {
+                        sh '''
+                            echo "🔌 Running API tests..."
+                            cd docker
+                            ./scripts/ci-cd/run-tests.sh --type api --workers 2
+                        '''
+                    }
+                    
+                    post {
+                        always {
+                            archiveArtifacts artifacts: 'reports/api/**/*', fingerprint: true
+                        }
+                    }
+                }
+            }
+        }
+        
+        // =============================================================================
+        // REPORT GENERATION
+        // =============================================================================
+        
+        stage('Generate Reports') {
+            steps {
+                sh '''
+                    echo "📊 Generating comprehensive reports..."
+                    
+                    # Generate Allure report
+                    echo "🎨 Generating Allure report..."
+                    npm run allure:generate
+                    
+                    # Aggregate all test results
+                    echo "📈 Aggregating test results..."
+                    npm run report:aggregate
+                '''
+            }
+            
+            post {
+                always {
+                    // Archive all reports
+                    archiveArtifacts artifacts: 'reports/**/*', fingerprint: true, allowEmptyArchive: true
+                    
+                    // Publish Allure report
+                    allure([
+                        includeProperties: false,
+                        jdk: '',
+                        properties: [],
+                        reportBuildPolicy: 'ALWAYS',
+                        results: [[path: 'reports/allure']]
+                    ])
+                    
+                    // Publish test results
+                    publishTestResults testResultsPattern: 'reports/junit/**/*.xml'
+                }
+            }
+        }
+        
+        // =============================================================================
+        // NOTIFICATION
+        // =============================================================================
+        
+        stage('Notification') {
+            steps {
+                script {
+                    def status = currentBuild.result ?: 'SUCCESS'
+                    def color = status == 'SUCCESS' ? 'good' : 'danger'
+                    def message = "Ultimate Playwright Framework Pipeline ${status}"
+                    
+                    // Slack notification
+                    if (env.SLACK_WEBHOOK_URL) {
+                        slackSend(
+                            color: color,
+                            message: message,
+                            channel: '#test-automation',
+                            teamDomain: 'your-team',
+                            token: env.SLACK_TOKEN
+                        )
+                    }
+                    
+                    // Email notification
+                    emailext(
+                        subject: "${message} - ${env.JOB_NAME} - ${env.BUILD_NUMBER}",
+                        body: "Pipeline ${status} for ${env.JOB_NAME} build ${env.BUILD_NUMBER}",
+                        to: "${env.CHANGE_AUTHOR_EMAIL ?: env.BUILD_USER_EMAIL}"
+                    )
+                }
+            }
+        }
+    }
+    
+    // =============================================================================
+    // POST BUILD ACTIONS
+    // =============================================================================
+    
+    post {
+        always {
+            // Clean up infrastructure
+            sh '''
+                echo "🧹 Cleaning up infrastructure..."
+                cd docker
+                docker-compose -f docker-compose.ci.yml down || true
+            '''
+            
+            // Archive artifacts
+            archiveArtifacts artifacts: 'reports/**/*', fingerprint: true, allowEmptyArchive: true
+            
+            // Clean workspace
+            cleanWs()
+        }
+        
+        success {
+            echo "✅ Pipeline completed successfully!"
+        }
+        
+        failure {
+            echo "❌ Pipeline failed!"
+        }
+        
+        unstable {
+            echo "⚠️ Pipeline completed with warnings!"
+        }
+    }
+}

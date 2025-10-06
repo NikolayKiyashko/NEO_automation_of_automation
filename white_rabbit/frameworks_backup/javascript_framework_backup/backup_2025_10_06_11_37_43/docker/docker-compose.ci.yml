@@ -1,0 +1,134 @@
+# Ultimate Playwright Enterprise Framework CI/CD Docker Compose
+# Persistent infrastructure for continuous testing
+
+version: '3.8'
+
+services:
+  # =============================================================================
+  # PERSISTENT INFRASTRUCTURE SERVICES
+  # =============================================================================
+
+  # Test Application
+  test-app:
+    image: nginx:alpine
+    container_name: test-application
+    ports:
+      - "3000:80"
+    volumes:
+      - ./test-app:/usr/share/nginx/html:ro
+    networks:
+      - test-network
+    restart: unless-stopped
+
+  # API Mock Server
+  api-mock:
+    image: wiremock/wiremock:2.35.0
+    container_name: api-mock-server
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./wiremock:/home/wiremock:ro
+    networks:
+      - test-network
+    restart: unless-stopped
+
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: test-postgres
+    environment:
+      - POSTGRES_DB=test_db
+      - POSTGRES_USER=test_user
+      - POSTGRES_PASSWORD=test_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - test-network
+    restart: unless-stopped
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: test-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - test-network
+    restart: unless-stopped
+
+  # Allure Server (Persistent for report aggregation)
+  allure-server:
+    image: frankescobar/allure-docker-service:latest
+    container_name: allure-server
+    ports:
+      - "5050:5050"
+    environment:
+      - CHECK_RESULTS_EVERY_SECONDS=3
+      - KEEP_HISTORY=1
+    volumes:
+      - allure_data:/app/default-reports
+    networks:
+      - test-network
+    restart: unless-stopped
+
+  # Prometheus (for performance metrics)
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=200h'
+      - '--web.enable-lifecycle'
+    networks:
+      - test-network
+    restart: unless-stopped
+
+  # Grafana (for performance dashboards)
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3001:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana:/etc/grafana/provisioning:ro
+    depends_on:
+      - prometheus
+    networks:
+      - test-network
+    restart: unless-stopped
+
+# =============================================================================
+# VOLUMES
+# =============================================================================
+volumes:
+  postgres_data:
+  redis_data:
+  allure_data:
+  prometheus_data:
+  grafana_data:
+
+# =============================================================================
+# NETWORKS
+# =============================================================================
+networks:
+  test-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16

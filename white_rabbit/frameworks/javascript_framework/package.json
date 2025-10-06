@@ -1,0 +1,29 @@
+{
+  "name": "nkiyashko-ru-test-framework",
+  "version": "1.0.0",
+  "description": "Automated test framework for nkiyashko.ru",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:debug": "playwright test --debug",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:functional": "playwright test --grep @functional",
+    "test:ui": "playwright test --grep @ui",
+    "test:security": "playwright test --grep @security",
+    "test:mobile": "playwright test --grep @mobile",
+    "test:report": "playwright show-report",
+    "test:ui-mode": "playwright test --ui",
+    "install:browsers": "playwright install"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.40.0",
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0",
+    "allure-playwright": "^2.10.0",
+    "faker": "^6.6.6"
+  },
+  "dependencies": {
+    "dotenv": "^16.3.1"
+  }
+}

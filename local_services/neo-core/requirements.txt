@@ -18,6 +18,16 @@ python-multipart==0.0.6
 httpx==0.25.2
 aiohttp==3.9.1
 
+# Web Automation (Playwright Integration)
+playwright>=1.40.0
+
+# Data Analysis
+beautifulsoup4==4.12.2
+lxml==4.9.3
+
+# Security
+cryptography>=41.0.0
+
 # Logging
 loguru==0.7.2
 

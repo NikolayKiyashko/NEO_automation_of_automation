@@ -1,0 +1,283 @@
+# Ultimate Playwright Enterprise Framework Docker Compose
+# Optimized for Playwright native browser management and CI/CD
+
+version: '3.8'
+
+services:
+  # =============================================================================
+  # TEST RUNNER SERVICES
+  # =============================================================================
+
+  # Smoke Test Runner
+  smoke-tests:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: testing
+    container_name: smoke-test-runner
+    environment:
+      - NODE_ENV=test
+      - TEST_TYPE=smoke
+      - HEADLESS=true
+      - WORKERS=2
+      - BASE_URL=http://test-app:3000
+    volumes:
+      - ../src:/app/src:ro
+      - ../reports:/app/reports
+      - /dev/shm:/dev/shm
+    command: npm run test:smoke
+    depends_on:
+      - test-app
+    networks:
+      - test-network
+    restart: "no"
+
+  # E2E Test Runner - Cross Browser
+  e2e-tests:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: testing
+    container_name: e2e-test-runner
+    environment:
+      - NODE_ENV=test
+      - TEST_TYPE=e2e
+      - HEADLESS=true
+      - WORKERS=4
+      - BASE_URL=http://test-app:3000
+    volumes:
+      - ../src:/app/src:ro
+      - ../reports:/app/reports
+      - /dev/shm:/dev/shm
+    command: npm run test:e2e
+    depends_on:
+      - test-app
+    networks:
+      - test-network
+    restart: "no"
+
+  # Performance Test Runner
+  performance-tests:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: performance
+    container_name: performance-test-runner
+    environment:
+      - NODE_ENV=test
+      - TEST_TYPE=performance
+      - HEADLESS=true
+      - PERFORMANCE_MONITORING=true
+      - BASE_URL=http://test-app:3000
+    volumes:
+      - ../src:/app/src:ro
+      - ../reports:/app/reports
+      - /dev/shm:/dev/shm
+    command: npm run test:performance
+    depends_on:
+      - test-app
+    networks:
+      - test-network
+    restart: "no"
+
+  # Visual Test Runner
+  visual-tests:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: testing
+    container_name: visual-test-runner
+    environment:
+      - NODE_ENV=test
+      - TEST_TYPE=visual
+      - HEADLESS=true
+      - BASE_URL=http://test-app:3000
+    volumes:
+      - ../src:/app/src:ro
+      - ../reports:/app/reports
+      - /dev/shm:/dev/shm
+    command: npm run test:visual
+    depends_on:
+      - test-app
+    networks:
+      - test-network
+    restart: "no"
+
+  # API Test Runner
+  api-tests:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: testing
+    container_name: api-test-runner
+    environment:
+      - NODE_ENV=test
+      - TEST_TYPE=api
+      - API_BASE_URL=http://api-mock:8080
+    volumes:
+      - ../src:/app/src:ro
+      - ../reports:/app/reports
+    command: npm run test:api
+    depends_on:
+      - api-mock
+    networks:
+      - test-network
+    restart: "no"
+
+  # =============================================================================
+  # INFRASTRUCTURE SERVICES
+  # =============================================================================
+
+  # Test Application (Simple HTML server for testing)
+  test-app:
+    image: nginx:alpine
+    container_name: test-application
+    ports:
+      - "3000:80"
+    volumes:
+      - ./test-app:/usr/share/nginx/html:ro
+    networks:
+      - test-network
+    restart: unless-stopped
+
+  # API Mock Server
+  api-mock:
+    image: wiremock/wiremock:2.35.0
+    container_name: api-mock-server
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./wiremock:/home/wiremock:ro
+    networks:
+      - test-network
+    restart: unless-stopped
+
+  # PostgreSQL Database (for integration tests)
+  postgres:
+    image: postgres:15-alpine
+    container_name: test-postgres
+    environment:
+      - POSTGRES_DB=test_db
+      - POSTGRES_USER=test_user
+      - POSTGRES_PASSWORD=test_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - test-network
+    restart: unless-stopped
+
+  # Redis Cache (for integration tests)
+  redis:
+    image: redis:7-alpine
+    container_name: test-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - test-network
+    restart: unless-stopped
+
+  # =============================================================================
+  # REPORTING SERVICES
+  # =============================================================================
+
+  # Allure Server
+  allure-server:
+    image: frankescobar/allure-docker-service:latest
+    container_name: allure-server
+    ports:
+      - "5050:5050"
+    environment:
+      - CHECK_RESULTS_EVERY_SECONDS=3
+      - KEEP_HISTORY=1
+    volumes:
+      - ../reports/allure:/app/allure-results
+      - allure_data:/app/default-reports
+    networks:
+      - test-network
+    restart: unless-stopped
+
+  # Report Aggregator
+  report-aggregator:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: testing
+    container_name: report-aggregator
+    environment:
+      - NODE_ENV=production
+      - REPORT_MODE=aggregate
+    volumes:
+      - ../reports:/app/reports
+      - ../src:/app/src:ro
+    command: npm run report:aggregate
+    depends_on:
+      - allure-server
+    networks:
+      - test-network
+    restart: "no"
+
+  # =============================================================================
+  # MONITORING SERVICES (Optional)
+  # =============================================================================
+
+  # Prometheus (for performance metrics)
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=200h'
+      - '--web.enable-lifecycle'
+    networks:
+      - test-network
+    restart: unless-stopped
+
+  # Grafana (for performance dashboards)
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3001:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana:/etc/grafana/provisioning:ro
+    depends_on:
+      - prometheus
+    networks:
+      - test-network
+    restart: unless-stopped
+
+# =============================================================================
+# VOLUMES
+# =============================================================================
+volumes:
+  postgres_data:
+  redis_data:
+  allure_data:
+  prometheus_data:
+  grafana_data:
+
+# =============================================================================
+# NETWORKS
+# =============================================================================
+networks:
+  test-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
