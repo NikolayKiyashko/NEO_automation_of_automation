@@ -1,0 +1,478 @@
+// NEO Framework Jenkins Pipeline
+// Supports multiple test types with parallel execution
+
+pipeline {
+    agent none
+    
+    parameters {
+        choice(
+            name: 'TEST_TYPE',
+            choices: ['smoke', 'e2e', 'integration', 'performance', 'security', 'visual', 'accessibility', 'data_validation', 'ai_generated'],
+            description: 'Type of tests to run'
+        )
+        choice(
+            name: 'BROWSER',
+            choices: ['chrome', 'firefox'],
+            description: 'Browser to test'
+        )
+        string(
+            name: 'PARALLEL_WORKERS',
+            defaultValue: '4',
+            description: 'Number of parallel workers'
+        )
+        booleanParam(
+            name: 'HEADLESS',
+            defaultValue: true,
+            description: 'Run in headless mode'
+        )
+        string(
+            name: 'TIMEOUT',
+            defaultValue: '1800',
+            description: 'Test timeout in seconds'
+        )
+    }
+    
+    environment {
+        TEST_TYPE = "${params.TEST_TYPE}"
+        BROWSER = "${params.BROWSER}"
+        PARALLEL_WORKERS = "${params.PARALLEL_WORKERS}"
+        HEADLESS = "${params.HEADLESS}"
+        TIMEOUT = "${params.TIMEOUT}"
+        DOCKER_COMPOSE_FILE = 'docker/docker-compose.ci.yml'
+    }
+    
+    stages {
+        // =============================================================================
+        // Setup Infrastructure
+        // =============================================================================
+        stage('Setup Infrastructure') {
+            agent {
+                label 'docker'
+            }
+            
+            steps {
+                script {
+                    echo "Setting up NEO Framework infrastructure..."
+                    
+                    // Start infrastructure services
+                    sh '''
+                        docker-compose -f ${DOCKER_COMPOSE_FILE} up -d selenium-hub allure-server redis test-database prometheus grafana
+                        
+                        # Wait for services to be ready
+                        echo "Waiting for infrastructure to be ready..."
+                        
+                        # Wait for Selenium Hub
+                        timeout 300 bash -c 'until curl -f http://localhost:4444/wd/hub/status; do sleep 5; done'
+                        
+                        # Wait for Allure Server
+                        timeout 300 bash -c 'until curl -f http://localhost:5050; do sleep 5; done'
+                        
+                        # Wait for Redis
+                        timeout 300 bash -c 'until docker exec neo-redis redis-cli ping; do sleep 5; done'
+                        
+                        # Wait for PostgreSQL
+                        timeout 300 bash -c 'until docker exec neo-test-db pg_isready -U test_user -d test_db; do sleep 5; done'
+                        
+                        echo "Infrastructure is ready"
+                    '''
+                }
+            }
+            
+            post {
+                always {
+                    script {
+                        // Store infrastructure status
+                        env.INFRASTRUCTURE_READY = 'true'
+                    }
+                }
+            }
+        }
+        
+        // =============================================================================
+        // Parallel Test Execution
+        // =============================================================================
+        stage('Run Tests') {
+            parallel {
+                // Smoke Tests
+                stage('Smoke Tests') {
+                    when {
+                        anyOf {
+                            params.TEST_TYPE == 'smoke'
+                            params.TEST_TYPE == 'all'
+                        }
+                    }
+                    
+                    agent {
+                        label 'docker'
+                    }
+                    
+                    steps {
+                        script {
+                            runTestSuite('smoke')
+                        }
+                    }
+                    
+                    post {
+                        always {
+                            publishTestResults testResultsPattern: 'reports/allure/smoke/*.xml'
+                            publishHTML([
+                                allowMissing: false,
+                                alwaysLinkToLastBuild: true,
+                                keepAll: true,
+                                reportDir: 'reports/allure/smoke',
+                                reportFiles: 'index.html',
+                                reportName: 'Smoke Test Report'
+                            ])
+                            archiveArtifacts artifacts: 'reports/allure/smoke/**/*', fingerprint: true
+                        }
+                    }
+                }
+                
+                // E2E Tests
+                stage('E2E Tests') {
+                    when {
+                        anyOf {
+                            params.TEST_TYPE == 'e2e'
+                            params.TEST_TYPE == 'all'
+                        }
+                    }
+                    
+                    agent {
+                        label 'docker'
+                    }
+                    
+                    steps {
+                        script {
+                            runTestSuite('e2e')
+                        }
+                    }
+                    
+                    post {
+                        always {
+                            publishTestResults testResultsPattern: 'reports/allure/e2e/*.xml'
+                            publishHTML([
+                                allowMissing: false,
+                                alwaysLinkToLastBuild: true,
+                                keepAll: true,
+                                reportDir: 'reports/allure/e2e',
+                                reportFiles: 'index.html',
+                                reportName: 'E2E Test Report'
+                            ])
+                            archiveArtifacts artifacts: 'reports/allure/e2e/**/*', fingerprint: true
+                        }
+                    }
+                }
+                
+                // Integration Tests
+                stage('Integration Tests') {
+                    when {
+                        anyOf {
+                            params.TEST_TYPE == 'integration'
+                            params.TEST_TYPE == 'all'
+                        }
+                    }
+                    
+                    agent {
+                        label 'docker'
+                    }
+                    
+                    steps {
+                        script {
+                            runTestSuite('integration')
+                        }
+                    }
+                    
+                    post {
+                        always {
+                            publishTestResults testResultsPattern: 'reports/allure/integration/*.xml'
+                            publishHTML([
+                                allowMissing: false,
+                                alwaysLinkToLastBuild: true,
+                                keepAll: true,
+                                reportDir: 'reports/allure/integration',
+                                reportFiles: 'index.html',
+                                reportName: 'Integration Test Report'
+                            ])
+                            archiveArtifacts artifacts: 'reports/allure/integration/**/*', fingerprint: true
+                        }
+                    }
+                }
+                
+                // Performance Tests
+                stage('Performance Tests') {
+                    when {
+                        anyOf {
+                            params.TEST_TYPE == 'performance'
+                            params.TEST_TYPE == 'all'
+                        }
+                    }
+                    
+                    agent {
+                        label 'docker'
+                    }
+                    
+                    steps {
+                        script {
+                            runTestSuite('performance')
+                        }
+                    }
+                    
+                    post {
+                        always {
+                            publishTestResults testResultsPattern: 'reports/performance/*.xml'
+                            publishHTML([
+                                allowMissing: false,
+                                alwaysLinkToLastBuild: true,
+                                keepAll: true,
+                                reportDir: 'reports/performance',
+                                reportFiles: 'index.html',
+                                reportName: 'Performance Test Report'
+                            ])
+                            archiveArtifacts artifacts: 'reports/performance/**/*', fingerprint: true
+                        }
+                    }
+                }
+                
+                // Security Tests
+                stage('Security Tests') {
+                    when {
+                        anyOf {
+                            params.TEST_TYPE == 'security'
+                            params.TEST_TYPE == 'all'
+                        }
+                    }
+                    
+                    agent {
+                        label 'docker'
+                    }
+                    
+                    steps {
+                        script {
+                            runTestSuite('security')
+                        }
+                    }
+                    
+                    post {
+                        always {
+                            publishTestResults testResultsPattern: 'reports/security/*.xml'
+                            publishHTML([
+                                allowMissing: false,
+                                alwaysLinkToLastBuild: true,
+                                keepAll: true,
+                                reportDir: 'reports/security',
+                                reportFiles: 'index.html',
+                                reportName: 'Security Test Report'
+                            ])
+                            archiveArtifacts artifacts: 'reports/security/**/*', fingerprint: true
+                        }
+                    }
+                }
+                
+                // Visual Tests
+                stage('Visual Tests') {
+                    when {
+                        anyOf {
+                            params.TEST_TYPE == 'visual'
+                            params.TEST_TYPE == 'all'
+                        }
+                    }
+                    
+                    agent {
+                        label 'docker'
+                    }
+                    
+                    steps {
+                        script {
+                            runTestSuite('visual')
+                        }
+                    }
+                    
+                    post {
+                        always {
+                            publishTestResults testResultsPattern: 'reports/visual/*.xml'
+                            publishHTML([
+                                allowMissing: false,
+                                alwaysLinkToLastBuild: true,
+                                keepAll: true,
+                                reportDir: 'reports/visual',
+                                reportFiles: 'index.html',
+                                reportName: 'Visual Test Report'
+                            ])
+                            archiveArtifacts artifacts: 'reports/visual/**/*', fingerprint: true
+                        }
+                    }
+                }
+                
+                // Accessibility Tests
+                stage('Accessibility Tests') {
+                    when {
+                        anyOf {
+                            params.TEST_TYPE == 'accessibility'
+                            params.TEST_TYPE == 'all'
+                        }
+                    }
+                    
+                    agent {
+                        label 'docker'
+                    }
+                    
+                    steps {
+                        script {
+                            runTestSuite('accessibility')
+                        }
+                    }
+                    
+                    post {
+                        always {
+                            publishTestResults testResultsPattern: 'reports/accessibility/*.xml'
+                            publishHTML([
+                                allowMissing: false,
+                                alwaysLinkToLastBuild: true,
+                                keepAll: true,
+                                reportDir: 'reports/accessibility',
+                                reportFiles: 'index.html',
+                                reportName: 'Accessibility Test Report'
+                            ])
+                            archiveArtifacts artifacts: 'reports/accessibility/**/*', fingerprint: true
+                        }
+                    }
+                }
+            }
+        }
+        
+        // =============================================================================
+        // Generate Combined Reports
+        // =============================================================================
+        stage('Generate Combined Reports') {
+            agent {
+                label 'docker'
+            }
+            
+            steps {
+                script {
+                    echo "Generating combined test reports..."
+                    
+                    sh '''
+                        # Install Allure CLI
+                        curl -o allure-2.20.1.tgz -Ls https://github.com/allure-framework/allure2/releases/download/2.20.1/allure-2.20.1.tgz
+                        tar -zxf allure-2.20.1.tgz -C /usr/local --strip-components=1
+                        chmod -R +x /usr/local/bin/
+                        
+                        # Generate combined report
+                        allure generate --clean reports/allure/ -o reports/combined-report
+                        
+                        # Generate summary
+                        echo "# Test Execution Summary" > reports/test-summary.md
+                        echo "" >> reports/test-summary.md
+                        echo "## Test Types Executed" >> reports/test-summary.md
+                        echo "- ${TEST_TYPE}" >> reports/test-summary.md
+                        echo "" >> reports/test-summary.md
+                        echo "## Browser" >> reports/test-summary.md
+                        echo "- ${BROWSER}" >> reports/test-summary.md
+                        echo "" >> reports/test-summary.md
+                        echo "## Configuration" >> reports/test-summary.md
+                        echo "- Parallel Workers: ${PARALLEL_WORKERS}" >> reports/test-summary.md
+                        echo "- Headless Mode: ${HEADLESS}" >> reports/test-summary.md
+                        echo "- Timeout: ${TIMEOUT}s" >> reports/test-summary.md
+                        echo "" >> reports/test-summary.md
+                        echo "## Reports" >> reports/test-summary.md
+                        echo "- [Combined Allure Report](reports/combined-report/index.html)" >> reports/test-summary.md
+                        echo "- [Individual Reports](reports/allure/)" >> reports/test-summary.md
+                    '''
+                }
+            }
+            
+            post {
+                always {
+                    publishHTML([
+                        allowMissing: false,
+                        alwaysLinkToLastBuild: true,
+                        keepAll: true,
+                        reportDir: 'reports/combined-report',
+                        reportFiles: 'index.html',
+                        reportName: 'Combined Test Report'
+                    ])
+                    archiveArtifacts artifacts: 'reports/combined-report/**/*', fingerprint: true
+                    archiveArtifacts artifacts: 'reports/test-summary.md', fingerprint: true
+                }
+            }
+        }
+    }
+    
+    post {
+        always {
+            script {
+                echo "Cleaning up infrastructure..."
+                sh '''
+                    docker-compose -f ${DOCKER_COMPOSE_FILE} down -v --remove-orphans
+                    
+                    # Clean up any remaining containers
+                    docker container prune -f
+                    docker volume prune -f
+                    
+                    echo "Cleanup completed"
+                '''
+            }
+        }
+        
+        success {
+            echo "Pipeline completed successfully!"
+            // Send success notification
+            emailext (
+                subject: "NEO Framework Tests - SUCCESS",
+                body: """
+                NEO Framework test execution completed successfully!
+                
+                Test Type: ${params.TEST_TYPE}
+                Browser: ${params.BROWSER}
+                Parallel Workers: ${params.PARALLEL_WORKERS}
+                
+                Reports available in Jenkins build artifacts.
+                """,
+                to: "${env.CHANGE_AUTHOR_EMAIL ?: 'dev-team@company.com'}"
+            )
+        }
+        
+        failure {
+            echo "Pipeline failed!"
+            // Send failure notification
+            emailext (
+                subject: "NEO Framework Tests - FAILURE",
+                body: """
+                NEO Framework test execution failed!
+                
+                Test Type: ${params.TEST_TYPE}
+                Browser: ${params.BROWSER}
+                Parallel Workers: ${params.PARALLEL_WORKERS}
+                
+                Please check the Jenkins build logs for details.
+                Reports available in Jenkins build artifacts.
+                """,
+                to: "${env.CHANGE_AUTHOR_EMAIL ?: 'dev-team@company.com'}"
+            )
+        }
+        
+        unstable {
+            echo "Pipeline completed with warnings!"
+        }
+    }
+}
+
+// Helper function to run test suites
+def runTestSuite(testType) {
+    echo "Running ${testType} tests..."
+    
+    sh '''
+        # Make script executable
+        chmod +x scripts/ci-cd/run-tests.sh
+        
+        # Run tests
+        ./scripts/ci-cd/run-tests.sh \
+            --test-type ''' + testType + ''' \
+            --browser ${BROWSER} \
+            --workers ${PARALLEL_WORKERS} \
+            --timeout ${TIMEOUT}
+    '''
+    
+    echo "${testType} tests completed"
+}

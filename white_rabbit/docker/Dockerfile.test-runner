@@ -1,0 +1,255 @@
+# NEO Framework Test Runner Dockerfile
+# Multi-stage build for different test types
+
+# Base stage
+FROM python:3.11-slim as base
+
+# Set environment variables
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app \
+    DEBIAN_FRONTEND=noninteractive
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    curl \
+    wget \
+    gnupg \
+    unzip \
+    xvfb \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create app directory
+WORKDIR /app
+
+# Copy requirements first for better caching
+COPY requirements.txt .
+
+# Install Python dependencies
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -r requirements.txt
+
+# =============================================================================
+# Development stage
+# =============================================================================
+FROM base as development
+
+# Install additional development dependencies
+RUN pip install --no-cache-dir \
+    pytest-xdist \
+    pytest-timeout \
+    pytest-html \
+    pytest-cov \
+    pytest-mock \
+    allure-pytest \
+    selenium \
+    webdriver-manager \
+    requests \
+    psycopg2-binary \
+    redis \
+    faker \
+    factory-boy
+
+# Copy source code
+COPY . .
+
+# Set default command
+CMD ["python", "-m", "pytest", "--version"]
+
+# =============================================================================
+# Smoke tests stage
+# =============================================================================
+FROM development as smoke
+
+# Install smoke test specific dependencies
+RUN pip install --no-cache-dir \
+    pytest-smoke
+
+# Set test type
+ENV TEST_TYPE=smoke
+
+# Default command for smoke tests
+CMD ["python", "-m", "pytest", "src/tests/smoke/", "-v"]
+
+# =============================================================================
+# E2E tests stage
+# =============================================================================
+FROM development as e2e
+
+# Install E2E test specific dependencies
+RUN pip install --no-cache-dir \
+    pytest-e2e \
+    selenium \
+    webdriver-manager
+
+# Set test type
+ENV TEST_TYPE=e2e
+
+# Default command for E2E tests
+CMD ["python", "-m", "pytest", "src/tests/e2e/", "-v"]
+
+# =============================================================================
+# Integration tests stage
+# =============================================================================
+FROM development as integration
+
+# Install integration test specific dependencies
+RUN pip install --no-cache-dir \
+    pytest-integration \
+    requests \
+    psycopg2-binary
+
+# Set test type
+ENV TEST_TYPE=integration
+
+# Default command for integration tests
+CMD ["python", "-m", "pytest", "src/tests/integration/", "-v"]
+
+# =============================================================================
+# Performance tests stage
+# =============================================================================
+FROM development as performance
+
+# Install performance test specific dependencies
+RUN pip install --no-cache-dir \
+    pytest-performance \
+    locust \
+    asyncio \
+    aiohttp
+
+# Set test type
+ENV TEST_TYPE=performance
+
+# Default command for performance tests
+CMD ["python", "-m", "pytest", "src/tests/performance/", "-v"]
+
+# =============================================================================
+# Security tests stage
+# =============================================================================
+FROM development as security
+
+# Install security test specific dependencies
+RUN pip install --no-cache-dir \
+    pytest-security \
+    bandit \
+    safety \
+    semgrep
+
+# Set test type
+ENV TEST_TYPE=security
+
+# Default command for security tests
+CMD ["python", "-m", "pytest", "src/tests/security/", "-v"]
+
+# =============================================================================
+# Visual tests stage
+# =============================================================================
+FROM development as visual
+
+# Install visual test specific dependencies
+RUN pip install --no-cache-dir \
+    pytest-visual \
+    pillow \
+    opencv-python \
+    imagehash
+
+# Set test type
+ENV TEST_TYPE=visual
+
+# Default command for visual tests
+CMD ["python", "-m", "pytest", "src/tests/visual/", "-v"]
+
+# =============================================================================
+# Accessibility tests stage
+# =============================================================================
+FROM development as accessibility
+
+# Install accessibility test specific dependencies
+RUN pip install --no-cache-dir \
+    pytest-accessibility \
+    axe-selenium-python \
+    pa11y
+
+# Set test type
+ENV TEST_TYPE=accessibility
+
+# Default command for accessibility tests
+CMD ["python", "-m", "pytest", "src/tests/accessibility/", "-v"]
+
+# =============================================================================
+# AI Generated tests stage
+# =============================================================================
+FROM development as ai
+
+# Install AI test specific dependencies
+RUN pip install --no-cache-dir \
+    openai \
+    pytest-ai
+
+# Set test type
+ENV TEST_TYPE=ai_generated
+
+# Default command for AI tests
+CMD ["python", "-m", "pytest", "src/tests/ai_generated/", "-v"]
+
+# =============================================================================
+# Data validation tests stage
+# =============================================================================
+FROM development as data
+
+# Install data validation specific dependencies
+RUN pip install --no-cache-dir \
+    pytest-data-validation \
+    pandas \
+    numpy \
+    jsonschema
+
+# Set test type
+ENV TEST_TYPE=data_validation
+
+# Default command for data validation tests
+CMD ["python", "-m", "pytest", "src/tests/data_validation/", "-v"]
+
+# =============================================================================
+# Generic test runner (default)
+# =============================================================================
+FROM development as test-runner
+
+# Install all test dependencies
+RUN pip install --no-cache-dir \
+    pytest-xdist \
+    pytest-timeout \
+    pytest-html \
+    pytest-cov \
+    pytest-mock \
+    allure-pytest \
+    selenium \
+    webdriver-manager \
+    requests \
+    psycopg2-binary \
+    redis \
+    faker \
+    factory-boy \
+    locust \
+    asyncio \
+    aiohttp \
+    bandit \
+    safety \
+    pillow \
+    opencv-python \
+    imagehash \
+    axe-selenium-python \
+    openai \
+    pandas \
+    numpy \
+    jsonschema
+
+# Set default test type
+ENV TEST_TYPE=smoke
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD python -c "import requests; requests.get('http://selenium-hub:4444/wd/hub/status')" || exit 1
+
+# Default command
+CMD ["python", "-m", "pytest", "src/tests/smoke/", "-v"]

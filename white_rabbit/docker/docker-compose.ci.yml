@@ -1,0 +1,252 @@
+# NEO Framework CI/CD Infrastructure
+# Persistent services for test execution
+
+version: '3.8'
+
+services:
+  # =============================================================================
+  # PERSISTENT INFRASTRUCTURE (Always Online)
+  # =============================================================================
+
+  # Selenium Grid Hub - Always available
+  selenium-hub:
+    image: selenium/hub:4.15.0
+    container_name: neo-selenium-hub
+    ports:
+      - "4444:4444"
+      - "4442:4442"
+      - "4443:4443"
+    environment:
+      - GRID_MAX_SESSION=20
+      - GRID_BROWSER_TIMEOUT=300
+      - GRID_TIMEOUT=300
+      - GRID_CLEAN_UP_CYCLE=2000
+      - GRID_UNREGISTER_IF_STILL_DOWN_AFTER=30000
+    networks:
+      - neo-ci-network
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:4444/wd/hub/status" ]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    volumes:
+      - selenium_hub_data:/opt/selenium/hub
+
+  # Chrome Node Pool
+  chrome-node-1:
+    image: selenium/node-chrome:4.15.0
+    container_name: neo-chrome-node-1
+    shm_size: 2gb
+    depends_on:
+      selenium-hub:
+        condition: service_healthy
+    environment:
+      - SE_EVENT_BUS_HOST=selenium-hub
+      - SE_EVENT_BUS_PUBLISH_PORT=4442
+      - SE_EVENT_BUS_SUBSCRIBE_PORT=4443
+    networks:
+      - neo-ci-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 1G
+
+  chrome-node-2:
+    image: selenium/node-chrome:4.15.0
+    container_name: neo-chrome-node-2
+    shm_size: 2gb
+    depends_on:
+      selenium-hub:
+        condition: service_healthy
+    environment:
+      - SE_EVENT_BUS_HOST=selenium-hub
+      - SE_EVENT_BUS_PUBLISH_PORT=4442
+      - SE_EVENT_BUS_SUBSCRIBE_PORT=4443
+    networks:
+      - neo-ci-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 1G
+
+  # Firefox Node Pool
+  firefox-node-1:
+    image: selenium/node-firefox:4.15.0
+    container_name: neo-firefox-node-1
+    shm_size: 2gb
+    depends_on:
+      selenium-hub:
+        condition: service_healthy
+    environment:
+      - HUB_HOST=selenium-hub
+      - HUB_PORT=4444
+      - NODE_MAX_INSTANCES=2
+      - NODE_MAX_SESSION=2
+    networks:
+      - neo-ci-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 512M
+
+  # Allure Server - Always available for reports
+  allure-server:
+    image: frankescobar/allure-docker-service:latest
+    container_name: neo-allure-server
+    ports:
+      - "5050:5050"
+    volumes:
+      - allure_results:/app/allure-results
+      - allure_reports:/app/default-reports
+    environment:
+      - CHECK_RESULTS_EVERY_SECONDS=3
+      - KEEP_HISTORY=1
+      - ALLURE_SERVER_PORT=5050
+      - RESULTS_DIRECTORY=/app/allure-results
+    networks:
+      - neo-ci-network
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:5050" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Redis Cache - For test coordination
+  redis:
+    image: redis:7-alpine
+    container_name: neo-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - neo-ci-network
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # Test Database - For integration tests
+  test-database:
+    image: postgres:15-alpine
+    container_name: neo-test-db
+    environment:
+      - POSTGRES_DB=test_db
+      - POSTGRES_USER=test_user
+      - POSTGRES_PASSWORD=test_password
+      - POSTGRES_INITDB_ARGS=--encoding=UTF-8 --lc-collate=C --lc-ctype=C
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - neo-ci-network
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U test_user -d test_db" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # =============================================================================
+  # MONITORING & OBSERVABILITY
+  # =============================================================================
+
+  # Prometheus for metrics
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: neo-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=200h'
+      - '--web.enable-lifecycle'
+    networks:
+      - neo-ci-network
+    restart: unless-stopped
+
+  # Grafana for dashboards
+  grafana:
+    image: grafana/grafana:latest
+    container_name: neo-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards
+      - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources
+    networks:
+      - neo-ci-network
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+
+  # =============================================================================
+  # TEST RUNNER (On-demand execution)
+  # =============================================================================
+
+  # Generic test runner - executed on-demand via CI/CD
+  test-runner:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.test-runner
+      target: test-runner
+    container_name: neo-test-runner
+    environment:
+      - TEST_TYPE=${TEST_TYPE:-smoke}
+      - BROWSER=${BROWSER:-chrome}
+      - HEADLESS=${HEADLESS:-true}
+      - GRID_URL=http://selenium-hub:4444/wd/hub
+      - ALLURE_RESULTS_DIR=/app/reports/allure
+      - PYTHONPATH=/app
+      - PARALLEL_WORKERS=${PARALLEL_WORKERS:-4}
+    volumes:
+      - ../:/app
+      - allure_results:/app/reports/allure
+    networks:
+      - neo-ci-network
+    depends_on:
+      selenium-hub:
+        condition: service_healthy
+      allure-server:
+        condition: service_healthy
+    profiles:
+      - test-execution
+    # This service is not started by default - only when explicitly requested
+
+networks:
+  neo-ci-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+
+volumes:
+  selenium_hub_data:
+  allure_results:
+  allure_reports:
+  redis_data:
+  postgres_data:
+  prometheus_data:
+  grafana_data:
